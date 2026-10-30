@@ -1,0 +1,84 @@
+abstract final class AppStrings {
+  // App Info & Header
+  static const appName = 'PLAYiT';
+  static const appSubtitle = 'Clay Party Edition';
+  static const statusBadge = 'Party on';
+
+  // Hero Section
+  static const featuredBadge = 'Game unggulan';
+  static const featuredTitle = 'Mainkan Ludo';
+  static const playNow = 'Main sekarang';
+
+  // Sections
+  static const chooseGame = 'Pilih permainan';
+  static const challenges = 'Tantangan';
+
+  // Game Titles & Subtitles
+  static const ludo = 'Ludo';
+  static const ludoSubtitle = '2-4 pemain';
+
+  static const barricade = 'Barricade';
+  static const barricadeSubtitle = '2-4 pemain';
+
+  static const handSlap = 'Hand Slap';
+  static const handSlapSubtitle = '2 atau 4 pemain';
+
+  static const impostor = 'Impostor';
+  static const impostorSubtitle = '3-12 pemain';
+
+  // Challenge Titles & Subtitles
+  static const spinWheel = 'Spin Wheel';
+  static const spinWheelSubtitle = 'Putar roda';
+
+  static const truthOrDare = 'Truth or Dare';
+  static const truthOrDareSubtitle = 'Tarik kartu';
+
+  // Common & Placeholder
+  static const comingSoon = 'Segera hadir';
+  static const backToHome = 'Kembali ke Beranda';
+
+  // Accessibility / Semantics
+  static const statusSemanticLabel = 'Status: Party on';
+  static const featuredHeroSemanticLabel =
+      'Mainkan Ludo, game unggulan, tombol';
+  static const ludoSemanticLabel = 'Ludo, 2 sampai 4 pemain, tombol';
+  static const barricadeSemanticLabel = 'Barricade, 2 sampai 4 pemain, tombol';
+  static const handSlapSemanticLabel = 'Hand Slap, 2 atau 4 pemain, tombol';
+  static const impostorSemanticLabel = 'Impostor, 3 sampai 12 pemain, tombol';
+  static const spinWheelSemanticLabel = 'Spin Wheel, putar roda, tombol';
+  static const truthOrDareSemanticLabel = 'Truth or Dare, tarik kartu, tombol';
+
+  /// Daftar semua teks untuk diverifikasi dalam unit test no-emoji
+  static const List<String> all = [
+    appName,
+    appSubtitle,
+    statusBadge,
+    featuredBadge,
+    featuredTitle,
+    playNow,
+    chooseGame,
+    challenges,
+    ludo,
+    ludoSubtitle,
+    barricade,
+    barricadeSubtitle,
+    handSlap,
+    handSlapSubtitle,
+    impostor,
+    impostorSubtitle,
+    spinWheel,
+    spinWheelSubtitle,
+    truthOrDare,
+    truthOrDareSubtitle,
+    comingSoon,
+    backToHome,
+    statusSemanticLabel,
+    featuredHeroSemanticLabel,
+    ludoSemanticLabel,
+    barricadeSemanticLabel,
+    handSlapSemanticLabel,
+    impostorSemanticLabel,
+    spinWheelSemanticLabel,
+    truthOrDareSemanticLabel,
+  ];
+}
