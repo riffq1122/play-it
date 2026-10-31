@@ -15,12 +15,16 @@ class FeaturedGameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.clay;
+
     return ClayPressable(
       onTap: () => Navigator.of(context).pushNamed(AppRoutes.ludo),
       semanticLabel: AppStrings.featuredHeroSemanticLabel,
       builder: (context, pressed) {
         return ClaySurface(
-          color: ClayColors.royal,
+          color: ClayColors.lavenderDeep,
+          gradient: ClayColors.heroGradient,
+          shadowColor: ClayColors.lavenderDeep,
           radius: ClayRadius.lg,
           pressed: pressed,
           padding: const EdgeInsets.all(ClaySpace.s20),
@@ -34,7 +38,7 @@ class FeaturedGameCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Badge: Game unggulan (White clay, navy text - amber strictly forbidden here)
+                    // Badge: Game unggulan
                     const ClayBadge(
                       text: AppStrings.featuredBadge,
                       backgroundColor: ClayColors.white,
@@ -44,11 +48,11 @@ class FeaturedGameCard extends StatelessWidget {
                     Text(
                       AppStrings.featuredTitle,
                       style: ClayText.headline.copyWith(
-                        color: ClayColors.white,
+                        color: c.ink,
                       ),
                     ),
                     const SizedBox(height: ClaySpace.s12),
-                    // Compact Primary Button (Amber, navy text)
+                    // Compact Primary Button
                     _PlayNowButton(parentPressed: pressed),
                   ],
                 ),
@@ -56,29 +60,30 @@ class FeaturedGameCard extends StatelessWidget {
 
               const SizedBox(width: ClaySpace.s16),
 
-              // Right: 2x2 Player Spheres container
+              // Right: 2x2 Player Spheres raised white clay box (like "Today's workout" inner card)
               ClaySurface(
                 color: ClayColors.white,
+                shadowColor: ClayColors.lavenderDeep,
                 radius: ClayRadius.md,
-                padding: const EdgeInsets.all(ClaySpace.s10),
+                padding: const EdgeInsets.all(ClaySpace.s12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        ClaySphere(diameter: 30, color: ClayColors.player1),
+                        ClaySphere(diameter: 28, color: ClayColors.player1),
                         SizedBox(width: ClaySpace.s8),
-                        ClaySphere(diameter: 30, color: ClayColors.player2),
+                        ClaySphere(diameter: 28, color: ClayColors.player2),
                       ],
                     ),
                     const SizedBox(height: ClaySpace.s8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        ClaySphere(diameter: 30, color: ClayColors.player3),
+                        ClaySphere(diameter: 28, color: ClayColors.player3),
                         SizedBox(width: ClaySpace.s8),
-                        ClaySphere(diameter: 30, color: ClayColors.player4),
+                        ClaySphere(diameter: 28, color: ClayColors.player4),
                       ],
                     ),
                   ],
@@ -100,8 +105,9 @@ class _PlayNowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClaySurface(
-      color: ClayColors.primary,
-      radius: ClayRadius.md,
+      color: ClayColors.coralDeep,
+      shadowColor: ClayColors.coralDeep,
+      radius: ClayRadius.pill,
       pressed: parentPressed,
       padding: const EdgeInsets.symmetric(
         horizontal: ClaySpace.s16,
@@ -115,13 +121,21 @@ class _PlayNowButton extends StatelessWidget {
           children: [
             Text(
               AppStrings.playNow,
-              style: ClayText.button.copyWith(color: ClayColors.navy),
+              style: ClayText.button.copyWith(color: ClayColors.white),
             ),
             const SizedBox(width: ClaySpace.s8),
-            const Icon(
-              Icons.arrow_forward_rounded,
-              size: 16,
-              color: ClayColors.navy,
+            Container(
+              width: 20,
+              height: 20,
+              decoration: const BoxDecoration(
+                color: ClayColors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                size: 14,
+                color: ClayColors.coralDeep,
+              ),
             ),
           ],
         ),

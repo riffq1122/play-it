@@ -16,8 +16,8 @@ class GameCardData {
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.sphereColor,
-    required this.iconColor,
+    required this.gradient,
+    required this.accentColor,
     required this.route,
     required this.semanticLabel,
   });
@@ -25,8 +25,8 @@ class GameCardData {
   final String title;
   final String subtitle;
   final IconData icon;
-  final Color sphereColor;
-  final Color iconColor;
+  final LinearGradient gradient;
+  final Color accentColor;
   final String route;
   final String semanticLabel;
 }
@@ -36,8 +36,8 @@ const gameCardList = [
     title: AppStrings.ludo,
     subtitle: AppStrings.ludoSubtitle,
     icon: Icons.casino_rounded,
-    sphereColor: ClayColors.red,
-    iconColor: ClayColors.white,
+    gradient: ClayColors.handSlapGradient,
+    accentColor: ClayColors.skyDeep,
     route: AppRoutes.ludo,
     semanticLabel: AppStrings.ludoSemanticLabel,
   ),
@@ -45,8 +45,8 @@ const gameCardList = [
     title: AppStrings.barricade,
     subtitle: AppStrings.barricadeSubtitle,
     icon: Icons.shield_rounded,
-    sphereColor: ClayColors.primary,
-    iconColor: ClayColors.navy,
+    gradient: ClayColors.impostorGradient,
+    accentColor: ClayColors.mintDeep,
     route: AppRoutes.barricade,
     semanticLabel: AppStrings.barricadeSemanticLabel,
   ),
@@ -54,8 +54,8 @@ const gameCardList = [
     title: AppStrings.handSlap,
     subtitle: AppStrings.handSlapSubtitle,
     icon: Icons.back_hand_rounded,
-    sphereColor: ClayColors.sky,
-    iconColor: ClayColors.navy,
+    gradient: ClayColors.barricadeGradient,
+    accentColor: ClayColors.amberDeep,
     route: AppRoutes.handslap,
     semanticLabel: AppStrings.handSlapSemanticLabel,
   ),
@@ -63,8 +63,8 @@ const gameCardList = [
     title: AppStrings.impostor,
     subtitle: AppStrings.impostorSubtitle,
     icon: Icons.person_search_rounded,
-    sphereColor: ClayColors.royal,
-    iconColor: ClayColors.white,
+    gradient: ClayColors.ludoGradient,
+    accentColor: ClayColors.coralDeep,
     route: AppRoutes.impostor,
     semanticLabel: AppStrings.impostorSemanticLabel,
   ),
@@ -84,41 +84,56 @@ class GameCard extends StatelessWidget {
       semanticLabel: data.semanticLabel,
       builder: (context, pressed) {
         return ClaySurface(
-          color: c.surfaceRaised,
+          color: data.accentColor,
+          gradient: data.gradient,
+          shadowColor: data.accentColor,
           radius: ClayRadius.md,
           pressed: pressed,
           width: double.infinity,
           height: double.infinity,
-          padding: const EdgeInsets.all(ClaySpace.s16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ClaySpace.s12,
+            vertical: ClaySpace.s14,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ClaySphere(
-                diameter: 44,
-                color: data.sphereColor,
+                diameter: 48,
+                color: data.accentColor,
                 icon: data.icon,
-                iconColor: data.iconColor,
-                iconSize: 22,
+                iconColor: ClayColors.white,
+                iconSize: 24,
                 pressed: pressed,
               ),
-              const SizedBox(height: ClaySpace.s12),
               Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     data.title,
                     style: ClayText.cardTitle.copyWith(color: c.ink),
+                    textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: ClaySpace.s4),
-                  Text(
-                    data.subtitle,
-                    style: ClayText.caption.copyWith(color: c.secondaryText),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ClayColors.white.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(ClayRadius.pill),
+                    ),
+                    child: Text(
+                      data.subtitle,
+                      style: ClayText.caption.copyWith(color: c.ink),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -143,8 +158,8 @@ class GameGrid extends StatelessWidget {
         final cardWidth = (availableWidth - gap) / 2;
 
         final targetHeight = math.max(
-          cardWidth * 0.94,
-          (ClaySize.cardMinHeight + 6) * textScale,
+          cardWidth * 0.96,
+          150.0 * textScale,
         );
 
         return Column(

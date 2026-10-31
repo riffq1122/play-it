@@ -17,6 +17,7 @@ class ChallengeCardData {
     required this.subtitle,
     required this.icon,
     required this.surfaceColor,
+    required this.gradient,
     required this.route,
     required this.semanticLabel,
   });
@@ -25,6 +26,7 @@ class ChallengeCardData {
   final String subtitle;
   final IconData icon;
   final Color surfaceColor;
+  final LinearGradient gradient;
   final String route;
   final String semanticLabel;
 }
@@ -34,7 +36,8 @@ const challengeCardList = [
     title: AppStrings.spinWheel,
     subtitle: AppStrings.spinWheelSubtitle,
     icon: Icons.donut_large_rounded,
-    surfaceColor: ClayColors.royal,
+    surfaceColor: ClayColors.lavenderDeep,
+    gradient: ClayColors.spinWheelGradient,
     route: AppRoutes.spinwheel,
     semanticLabel: AppStrings.spinWheelSemanticLabel,
   ),
@@ -42,7 +45,8 @@ const challengeCardList = [
     title: AppStrings.truthOrDare,
     subtitle: AppStrings.truthOrDareSubtitle,
     icon: Icons.style_rounded,
-    surfaceColor: ClayColors.indigo,
+    surfaceColor: ClayColors.violetDeep,
+    gradient: ClayColors.todGradient,
     route: AppRoutes.tod,
     semanticLabel: AppStrings.truthOrDareSemanticLabel,
   ),
@@ -55,48 +59,63 @@ class ChallengeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.clay;
+
     return ClayPressable(
       onTap: () => Navigator.of(context).pushNamed(data.route),
       semanticLabel: data.semanticLabel,
       builder: (context, pressed) {
         return ClaySurface(
           color: data.surfaceColor,
+          gradient: data.gradient,
+          shadowColor: data.surfaceColor,
           radius: ClayRadius.md,
           pressed: pressed,
           width: double.infinity,
           height: double.infinity,
-          padding: const EdgeInsets.all(ClaySpace.s16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ClaySpace.s12,
+            vertical: ClaySpace.s14,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ClaySphere(
-                diameter: 40,
-                color: ClayColors.white,
+                diameter: 44,
+                color: data.surfaceColor,
                 icon: data.icon,
-                iconColor: ClayColors.navy,
-                iconSize: 20,
+                iconColor: ClayColors.white,
+                iconSize: 22,
                 pressed: pressed,
               ),
-              const SizedBox(height: ClaySpace.s12),
               Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     data.title,
-                    style: ClayText.cardTitleSm.copyWith(color: ClayColors.white),
+                    style: ClayText.cardTitleSm.copyWith(color: c.ink),
+                    textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: ClaySpace.s4),
-                  Text(
-                    data.subtitle,
-                    style: ClayText.caption.copyWith(
-                      color: ClayColors.white.withValues(alpha: 0.85),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    decoration: BoxDecoration(
+                      color: ClayColors.white.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(ClayRadius.pill),
+                    ),
+                    child: Text(
+                      data.subtitle,
+                      style: ClayText.caption.copyWith(color: c.ink),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -121,8 +140,8 @@ class ChallengeRow extends StatelessWidget {
         final cardWidth = (availableWidth - gap) / 2;
 
         final targetHeight = math.max(
-          cardWidth * 0.82,
-          126.0 * textScale,
+          cardWidth * 0.90,
+          144.0 * textScale,
         );
 
         return SizedBox(

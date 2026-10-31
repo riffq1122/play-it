@@ -24,6 +24,7 @@ class HomeHeader extends StatelessWidget {
             children: [
               ClaySurface(
                 color: ClayColors.royal,
+                shadowColor: ClayColors.royal,
                 radius: ClayRadius.sm,
                 width: 48,
                 height: 48,

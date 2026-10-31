@@ -4,6 +4,7 @@ import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
+import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
 import '../strings/app_strings.dart';
 
@@ -29,42 +30,48 @@ abstract final class AppRoutes {
         page = const PlaceholderGameScreen(
           title: AppStrings.ludo,
           icon: Icons.casino_rounded,
-          color: ClayColors.red,
+          color: ClayColors.skyDeep,
+          gradient: ClayColors.handSlapGradient,
         );
         break;
       case barricade:
         page = const PlaceholderGameScreen(
           title: AppStrings.barricade,
           icon: Icons.shield_rounded,
-          color: ClayColors.primary,
+          color: ClayColors.mintDeep,
+          gradient: ClayColors.impostorGradient,
         );
         break;
       case handslap:
         page = const PlaceholderGameScreen(
           title: AppStrings.handSlap,
           icon: Icons.back_hand_rounded,
-          color: ClayColors.sky,
+          color: ClayColors.amberDeep,
+          gradient: ClayColors.barricadeGradient,
         );
         break;
       case impostor:
         page = const PlaceholderGameScreen(
           title: AppStrings.impostor,
           icon: Icons.person_search_rounded,
-          color: ClayColors.royal,
+          color: ClayColors.coralDeep,
+          gradient: ClayColors.ludoGradient,
         );
         break;
       case spinwheel:
         page = const PlaceholderGameScreen(
           title: AppStrings.spinWheel,
           icon: Icons.donut_large_rounded,
-          color: ClayColors.royal,
+          color: ClayColors.lavenderDeep,
+          gradient: ClayColors.spinWheelGradient,
         );
         break;
       case tod:
         page = const PlaceholderGameScreen(
           title: AppStrings.truthOrDare,
           icon: Icons.style_rounded,
-          color: ClayColors.indigo,
+          color: ClayColors.violetDeep,
+          gradient: ClayColors.todGradient,
         );
         break;
       default:
@@ -129,11 +136,13 @@ class PlaceholderGameScreen extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.color,
+    this.gradient,
   });
 
   final String title;
   final IconData icon;
   final Color color;
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -150,18 +159,19 @@ class PlaceholderGameScreen extends StatelessWidget {
               children: [
                 ClaySurface(
                   color: color,
+                  gradient: gradient,
+                  shadowColor: color,
                   radius: ClayRadius.lg,
-                  width: 88,
-                  height: 88,
+                  width: 112,
+                  height: 112,
                   child: Center(
-                    child: Icon(
-                      icon,
-                      size: 44,
-                      color:
-                          (color == ClayColors.primary ||
-                              color == ClayColors.sky)
-                          ? ClayColors.navy
-                          : ClayColors.white,
+                    child: ClaySphere(
+                      diameter: 56,
+                      color: ClayColors.white,
+                      icon: icon,
+                      iconColor: color,
+                      iconSize: 28,
+                      hasHaloRing: true,
                     ),
                   ),
                 ),
@@ -184,6 +194,12 @@ class PlaceholderGameScreen extends StatelessWidget {
                   builder: (context, pressed) {
                     return ClaySurface(
                       color: ClayColors.primary,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFFFDF85), ClayColors.primary],
+                      ),
+                      shadowColor: ClayColors.amberDeep,
                       radius: ClayRadius.md,
                       pressed: pressed,
                       padding: const EdgeInsets.symmetric(
