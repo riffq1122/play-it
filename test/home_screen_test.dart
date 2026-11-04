@@ -15,7 +15,7 @@ void main() {
       // 1. Header
       expect(find.text(AppStrings.appName), findsOneWidget);
       expect(find.text(AppStrings.appSubtitle), findsOneWidget);
-      expect(find.text(AppStrings.statusBadge), findsOneWidget);
+      expect(find.text(AppStrings.statusBadge), findsNothing);
 
       // 2. Featured Hero Ludo
       expect(find.text(AppStrings.featuredBadge), findsOneWidget);
@@ -33,6 +33,10 @@ void main() {
       expect(find.text(AppStrings.challenges), findsOneWidget);
       expect(find.text(AppStrings.spinWheel), findsOneWidget);
       expect(find.text(AppStrings.truthOrDare), findsOneWidget);
+
+      // 5. Section Bank kata
+      expect(find.text(AppStrings.wordBankSection), findsOneWidget);
+      expect(find.text(AppStrings.wordBankTitle), findsOneWidget);
     });
 
     testWidgets(
@@ -56,7 +60,7 @@ void main() {
       },
     );
 
-    testWidgets('Tapping game card navigates to respective placeholder', (
+    testWidgets('Tapping Impostor card navigates to Impostor Setup screen', (
       tester,
     ) async {
       await tester.pumpWidget(const PlayItApp());
@@ -68,12 +72,7 @@ void main() {
       await tester.tap(impostorFinder);
       await tester.pumpAndSettle();
 
-      expect(find.text(AppStrings.comingSoon), findsOneWidget);
-
-      await tester.tap(find.text(AppStrings.backToHome));
-      await tester.pumpAndSettle();
-
-      expect(find.text(AppStrings.appName), findsOneWidget);
+      expect(find.text('Mulai Game'), findsOneWidget);
     });
 
     testWidgets(

@@ -7,6 +7,7 @@ abstract final class ClayRadius {
 
 abstract final class ClaySpace {
   static const s4 = 4.0;
+  static const s6 = 6.0;
   static const s8 = 8.0;
   static const s10 = 10.0;
   static const s12 = 12.0;

@@ -1,3 +1,5 @@
+import 'impostor_strings.dart';
+
 abstract final class AppStrings {
   // App Info & Header
   static const appName = 'PLAYiT';
@@ -12,6 +14,7 @@ abstract final class AppStrings {
   // Sections
   static const chooseGame = 'Pilih permainan';
   static const challenges = 'Tantangan';
+  static const wordBankSection = 'Bank kata';
 
   // Game Titles & Subtitles
   static const ludo = 'Ludo';
@@ -33,6 +36,11 @@ abstract final class AppStrings {
   static const truthOrDare = 'Truth or Dare';
   static const truthOrDareSubtitle = 'Tarik kartu';
 
+  // Word Bank Card on Home
+  static const wordBankTitle = 'Bank Kata Impostor';
+  static const wordBankSubtitle = 'Tambah pasangan kata buatanmu';
+  static String wordBankCountChip(int count) => '$count pasangan kata';
+
   // Common & Placeholder
   static const comingSoon = 'Segera hadir';
   static const backToHome = 'Kembali ke Beranda';
@@ -47,6 +55,8 @@ abstract final class AppStrings {
   static const impostorSemanticLabel = 'Impostor, 3 sampai 12 pemain, tombol';
   static const spinWheelSemanticLabel = 'Spin Wheel, putar roda, tombol';
   static const truthOrDareSemanticLabel = 'Truth or Dare, tarik kartu, tombol';
+  static const wordBankSemanticLabel =
+      'Bank Kata Impostor, kelola pasangan kata rahasia';
 
   /// Daftar semua teks untuk diverifikasi dalam unit test no-emoji
   static const List<String> all = [
@@ -58,6 +68,7 @@ abstract final class AppStrings {
     playNow,
     chooseGame,
     challenges,
+    wordBankSection,
     ludo,
     ludoSubtitle,
     barricade,
@@ -70,6 +81,8 @@ abstract final class AppStrings {
     spinWheelSubtitle,
     truthOrDare,
     truthOrDareSubtitle,
+    wordBankTitle,
+    wordBankSubtitle,
     comingSoon,
     backToHome,
     statusSemanticLabel,
@@ -80,5 +93,8 @@ abstract final class AppStrings {
     impostorSemanticLabel,
     spinWheelSemanticLabel,
     truthOrDareSemanticLabel,
+    wordBankSemanticLabel,
+    ...ImpostorStrings.all,
   ];
 }
+

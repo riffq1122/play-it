@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'features/impostor/providers/word_bank_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const PlayItApp());
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  final wordBankController = WordBankController();
+  await wordBankController.load();
+  runApp(PlayItApp(wordBankController: wordBankController));
 }

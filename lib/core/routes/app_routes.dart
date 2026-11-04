@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../features/impostor/screens/challenge_spin_wheel_screen.dart';
+import '../../features/impostor/screens/challenge_tod_screen.dart';
+import '../../features/impostor/screens/discussion_screen.dart';
+import '../../features/impostor/screens/elimination_screen.dart';
+import '../../features/impostor/screens/result_screen.dart';
+import '../../features/impostor/screens/setup_screen.dart';
+import '../../features/impostor/screens/voting_screen.dart';
+import '../../features/impostor/screens/word_bank_screen.dart';
+import '../../features/impostor/screens/word_reveal_screen.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
@@ -14,6 +23,14 @@ abstract final class AppRoutes {
   static const barricade = '/barricade';
   static const handslap = '/handslap';
   static const impostor = '/impostor';
+  static const impostorReveal = '/impostor/reveal';
+  static const impostorDiscussion = '/impostor/discussion';
+  static const impostorVoting = '/impostor/voting';
+  static const impostorElimination = '/impostor/elimination';
+  static const impostorResult = '/impostor/result';
+  static const impostorSpinWheel = '/impostor/challenge/spinwheel';
+  static const impostorTod = '/impostor/challenge/tod';
+  static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
   static const tod = '/tod';
 
@@ -51,12 +68,31 @@ abstract final class AppRoutes {
         );
         break;
       case impostor:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.impostor,
-          icon: Icons.person_search_rounded,
-          color: ClayColors.coralDeep,
-          gradient: ClayColors.ludoGradient,
-        );
+        page = const ImpostorSetupScreen();
+        break;
+      case impostorReveal:
+        page = const WordRevealScreen();
+        break;
+      case impostorDiscussion:
+        page = const DiscussionScreen();
+        break;
+      case impostorVoting:
+        page = const VotingScreen();
+        break;
+      case impostorElimination:
+        page = const EliminationScreen();
+        break;
+      case impostorResult:
+        page = const ResultScreen();
+        break;
+      case impostorSpinWheel:
+        page = const ChallengeSpinWheelScreen();
+        break;
+      case impostorTod:
+        page = const ChallengeTodScreen();
+        break;
+      case wordBank:
+        page = const WordBankScreen();
         break;
       case spinwheel:
         page = const PlaceholderGameScreen(
@@ -83,8 +119,8 @@ abstract final class AppRoutes {
       opaque: true,
       pageBuilder: (context, animation, secondaryAnimation) =>
           RepaintBoundary(child: page),
-      transitionDuration: const Duration(milliseconds: 280),
-      reverseTransitionDuration: const Duration(milliseconds: 210),
+      transitionDuration: ClayDurations.route,
+      reverseTransitionDuration: ClayDurations.route,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         if (MediaQuery.disableAnimationsOf(context)) {
           return child;

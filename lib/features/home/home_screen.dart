@@ -9,6 +9,7 @@ import 'featured_game_card.dart';
 import 'game_card.dart';
 import 'home_header.dart';
 import 'section_heading.dart';
+import 'word_bank_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -67,6 +68,21 @@ class HomeScreen extends StatelessWidget {
                         SectionTitle(AppStrings.challenges),
                         SizedBox(height: ClaySpace.s10),
                         ChallengeRow(),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: ClaySpace.s20),
+
+                  // 5. Section: Bank kata (Index 4)
+                  EntranceAnimation(
+                    index: 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        SectionTitle(AppStrings.wordBankSection),
+                        SizedBox(height: ClaySpace.s10),
+                        WordBankCard(),
                       ],
                     ),
                   ),
