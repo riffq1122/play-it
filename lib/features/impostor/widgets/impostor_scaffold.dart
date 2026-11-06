@@ -15,6 +15,7 @@ class ImpostorScaffold extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.trailingAction,
+    this.drawer,
     this.confirmExitOnBack = false,
     this.onBack,
   });
@@ -23,6 +24,7 @@ class ImpostorScaffold extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
   final Widget? trailingAction;
+  final Widget? drawer;
   final bool confirmExitOnBack;
   final VoidCallback? onBack;
 
@@ -139,8 +141,10 @@ class ImpostorScaffold extends StatelessWidget {
 
     final scaffold = Scaffold(
       backgroundColor: c.background,
+      drawer: drawer,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: ClaySize.maxContentWidth,
@@ -151,6 +155,7 @@ class ImpostorScaffold extends StatelessWidget {
               ),
               padding: const EdgeInsets.all(ClaySpace.s20),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(

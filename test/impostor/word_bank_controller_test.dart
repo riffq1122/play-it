@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:play_it_app/app.dart';
+import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/models/word_pair.dart';
@@ -54,6 +56,53 @@ void main() {
         await controller.addPair('teh', 'KOPI'),
         equals(ImpostorStrings.wordValidationDuplicate),
       );
+    });
+
+    testWidgets('Delete button shows confirmation dialog before deleting', (tester) async {
+      final wordBank = WordBankController();
+      await wordBank.load();
+      await wordBank.addPair('Jeruk', 'Lemon');
+
+      await tester.pumpWidget(
+        PlayItApp(
+          initialRoute: AppRoutes.wordBank,
+          wordBankController: wordBank,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Jeruk'), findsOneWidget);
+      expect(find.text('Lemon'), findsOneWidget);
+
+      // Tap delete button -> opens confirmation dialog
+      final deleteBtn = find.bySemanticsLabel(
+        ImpostorStrings.deletePairSemanticLabel('Jeruk', 'Lemon'),
+      );
+      await tester.tap(deleteBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsOneWidget);
+      expect(find.text(ImpostorStrings.cancel), findsOneWidget);
+      expect(find.text(ImpostorStrings.deleteWordButton), findsOneWidget);
+
+      // Tap "Batal" -> closes dialog without deleting
+      await tester.tap(find.text(ImpostorStrings.cancel));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsNothing);
+      expect(wordBank.customPairs.length, 1);
+      expect(find.text('Jeruk'), findsOneWidget);
+
+      // Tap delete button again -> tap "Hapus" -> deletes and closes dialog
+      await tester.tap(deleteBtn);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(ImpostorStrings.deleteWordButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsNothing);
+      expect(wordBank.customPairs, isEmpty);
+      expect(find.text('Jeruk'), findsNothing);
     });
   });
 }

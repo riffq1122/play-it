@@ -4,6 +4,7 @@ import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
+import '../../widgets/clay/clay_pressable.dart';
 import '../../widgets/clay/clay_surface.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -48,6 +49,30 @@ class HomeHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ],
+          ),
+        ),
+        const SizedBox(width: ClaySpace.s12),
+        Builder(
+          builder: (scaffoldContext) => ClayPressable(
+            onTap: () => Scaffold.of(scaffoldContext).openDrawer(),
+            semanticLabel: AppStrings.openMenuSemanticLabel,
+            builder: (context, pressed) => ClaySurface(
+              color: ClayColors.white,
+              shadowColor: ClayColors.skyDeep,
+              radius: ClayRadius.sm,
+              pressed: pressed,
+              width: ClaySize.minTouch,
+              height: ClaySize.minTouch,
+              child: Center(
+                child: ExcludeSemantics(
+                  child: Icon(
+                    Icons.menu_rounded,
+                    size: 22,
+                    color: c.ink,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],
