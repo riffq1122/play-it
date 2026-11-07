@@ -17,7 +17,7 @@ class DiscussionTimer extends StatefulWidget {
 }
 
 class _DiscussionTimerState extends State<DiscussionTimer> {
-  static const List<int> _minuteOptions = [1, 2, 3, 5];
+  static const List<int> _minuteOptions = [1, 2, 3];
 
   int _selectedMinutes = 2;
   int _remainingSeconds = 120;

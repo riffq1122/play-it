@@ -15,7 +15,11 @@ void main() {
   });
 
   testWidgets(
+<<<<<<< HEAD
     'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
+=======
+    'End-to-end 3-player UI flow: Setup -> Word Reveal -> Play Screen -> Discussion -> Voting -> Elimination -> Result',
+>>>>>>> develop
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
       gameController.setPlayerCount(3);
@@ -58,9 +62,22 @@ void main() {
       }
       expect(sawMrWhiteScreen, isTrue);
 
-      // Discussion Screen
+      // Play Screen (3 players * 30s = 1:30)
+      expect(find.text('1:30'), findsOneWidget);
+      expect(find.text(ImpostorStrings.proceedToDiscussion), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.text(ImpostorStrings.proceedToDiscussion),
+      );
+      await tester.tap(find.text(ImpostorStrings.proceedToDiscussion));
+      await tester.pumpAndSettle();
+
+      // Discussion Screen (no 5-minute option)
       expect(find.text(ImpostorStrings.roundTitle(1)), findsOneWidget);
-      expect(find.text(ImpostorStrings.discussionGuideHeader), findsOneWidget);
+      expect(find.text(ImpostorStrings.timerMinutesOption(1)), findsOneWidget);
+      expect(find.text(ImpostorStrings.timerMinutesOption(2)), findsOneWidget);
+      expect(find.text(ImpostorStrings.timerMinutesOption(3)), findsOneWidget);
+      expect(find.text(ImpostorStrings.timerMinutesOption(5)), findsNothing);
 
       await tester.ensureVisible(find.text(ImpostorStrings.proceedToVoting));
       await tester.tap(find.text(ImpostorStrings.proceedToVoting));

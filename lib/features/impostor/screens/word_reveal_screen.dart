@@ -33,7 +33,7 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
     setState(() => _isRevealed = false);
     final shouldStartDiscussion = controller.advanceRevealOrStartDiscussion();
     if (shouldStartDiscussion && mounted) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.impostorDiscussion);
+      Navigator.of(context).pushReplacementNamed(AppRoutes.impostorPlay);
     }
   }
 

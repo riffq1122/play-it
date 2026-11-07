@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/impostor/screens/challenge_placeholder_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
+import '../../features/impostor/screens/play_screen.dart';
 import '../../features/impostor/screens/result_screen.dart';
 import '../../features/impostor/screens/setup_screen.dart';
 import '../../features/impostor/screens/voting_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const handslap = '/handslap';
   static const impostor = '/impostor';
   static const impostorReveal = '/impostor/reveal';
+  static const impostorPlay = '/impostor/play';
   static const impostorDiscussion = '/impostor/discussion';
   static const impostorVoting = '/impostor/voting';
   static const impostorElimination = '/impostor/elimination';
@@ -70,6 +72,9 @@ abstract final class AppRoutes {
         break;
       case impostorReveal:
         page = const WordRevealScreen();
+        break;
+      case impostorPlay:
+        page = const PlayScreen();
         break;
       case impostorDiscussion:
         page = const DiscussionScreen();

@@ -66,21 +66,9 @@ abstract final class ImpostorStrings {
   static const hideAndNextButton = 'Sembunyikan dan Lanjut';
   static const hideAndStartDiscussionButton = 'Sembunyikan dan Mulai Diskusi';
 
-  // Discussion Screen
+  // Play & Discussion Screen
   static const clueOrderHeader = 'Urutan sebut petunjuk';
-  static const clueRuleText =
-      'Tiap pemain menyebut SATU kata petunjuk secara lisan sesuai urutan di bawah. Kata petunjuk tidak boleh sama dengan kata rahasia.';
-  static const discussionGuideHeader = 'Yang perlu didiskusikan';
-  static const discussionPoint1 =
-      'Petunjuk siapa yang terdengar sedikit melenceng dari kelompok?';
-  static const discussionPoint2 =
-      'Siapa yang ragu-ragu atau memberi petunjuk terlalu umum?';
-  static const discussionPoint3 =
-      'Siapa yang terkesan hanya mengikuti petunjuk pemain sebelumnya?';
-  static const discussionPoint4 =
-      'Jangan sebut kata rahasia secara langsung agar penyusup tidak mengetahuinya.';
-  static const discussionPoint5 =
-      'Sepakati satu pemain yang paling mencurigakan untuk dieliminasi.';
+  static const proceedToDiscussion = 'Lanjut ke Diskusi';
   static const timerHeader = 'Timer diskusi (opsional)';
   static const timerStart = 'Mulai';
   static const timerPause = 'Jeda';
@@ -263,13 +251,7 @@ abstract final class ImpostorStrings {
     hideAndNextButton,
     hideAndStartDiscussionButton,
     clueOrderHeader,
-    clueRuleText,
-    discussionGuideHeader,
-    discussionPoint1,
-    discussionPoint2,
-    discussionPoint3,
-    discussionPoint4,
-    discussionPoint5,
+    proceedToDiscussion,
     timerHeader,
     timerStart,
     timerPause,
