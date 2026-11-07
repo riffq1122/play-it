@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: c.background,
-      drawer: const _HomeDrawer(),
+      endDrawer: const _HomeDrawer(),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

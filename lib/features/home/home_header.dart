@@ -54,7 +54,7 @@ class HomeHeader extends StatelessWidget {
         const SizedBox(width: ClaySpace.s12),
         Builder(
           builder: (scaffoldContext) => ClayPressable(
-            onTap: () => Scaffold.of(scaffoldContext).openDrawer(),
+            onTap: () => Scaffold.of(scaffoldContext).openEndDrawer(),
             semanticLabel: AppStrings.openMenuSemanticLabel,
             builder: (context, pressed) => ClaySurface(
               color: ClayColors.white,
@@ -65,11 +65,7 @@ class HomeHeader extends StatelessWidget {
               height: ClaySize.minTouch,
               child: Center(
                 child: ExcludeSemantics(
-                  child: Icon(
-                    Icons.menu_rounded,
-                    size: 22,
-                    color: c.ink,
-                  ),
+                  child: Icon(Icons.menu_rounded, size: 22, color: c.ink),
                 ),
               ),
             ),

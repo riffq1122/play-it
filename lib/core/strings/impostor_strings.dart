@@ -19,6 +19,15 @@ abstract final class ImpostorStrings {
   static const playerCountLabel = 'Jumlah pemain';
   static const playerNamesLabel = 'Nama pemain';
   static const roleDistributionLabel = 'Pembagian peran';
+  static const wordBankSourceLabel = 'Sumber bank kata';
+  static const wordSourceDefault = 'Bawaan';
+  static const wordSourceCustom = 'Tambahan';
+  static const wordSourceMixed = 'Campuran';
+  static const wordSourceDefaultSemanticLabel = 'Sumber kata Bawaan';
+  static const wordSourceCustomSemanticLabel = 'Sumber kata Tambahan';
+  static const wordSourceMixedSemanticLabel = 'Sumber kata Campuran';
+  static const emptyCustomWordsSnackbar =
+      'Kata tambahan masih kosong. Silakan tambah kata di menu Bank Kata terlebih dahulu.';
   static const challengeSectionTitle = 'Tantangan hukuman';
   static const enableChallengeLabel = 'Aktifkan tantangan untuk yang kalah';
   static const enableChallengeSubtitle =
@@ -212,6 +221,14 @@ abstract final class ImpostorStrings {
     playerCountLabel,
     playerNamesLabel,
     roleDistributionLabel,
+    wordBankSourceLabel,
+    wordSourceDefault,
+    wordSourceCustom,
+    wordSourceMixed,
+    wordSourceDefaultSemanticLabel,
+    wordSourceCustomSemanticLabel,
+    wordSourceMixedSemanticLabel,
+    emptyCustomWordsSnackbar,
     challengeSectionTitle,
     enableChallengeLabel,
     enableChallengeSubtitle,

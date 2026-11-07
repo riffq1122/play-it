@@ -110,6 +110,35 @@ class ImpostorSetupScreen extends StatelessWidget {
     }
   }
 
+  void _onWordBankModeTapped(
+    BuildContext context,
+    WordBankController wordBank,
+    WordBankMode targetMode,
+  ) {
+    if ((targetMode == WordBankMode.customOnly ||
+            targetMode == WordBankMode.mixed) &&
+        wordBank.customPairs.isEmpty) {
+      final c = context.clay;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: ClayColors.navy,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(ClayRadius.sm),
+            ),
+            content: Text(
+              ImpostorStrings.emptyCustomWordsSnackbar,
+              style: ClayText.caption.copyWith(color: c.surface),
+            ),
+          ),
+        );
+      return;
+    }
+    wordBank.setMode(targetMode);
+  }
+
   void _startGame(BuildContext context) {
     final gameController = context.read<ImpostorGameController>();
     if (gameController.duplicateNameIndexes.isNotEmpty) return;
@@ -129,8 +158,10 @@ class ImpostorSetupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.clay;
     final controller = context.watch<ImpostorGameController>();
+    final wordBank = context.watch<WordBankController>();
     final activeNames = controller.activePlayerNames;
     final duplicates = controller.duplicateNameIndexes;
+    final hasCustomWords = wordBank.customPairs.isNotEmpty;
 
     return ImpostorScaffold(
       title: ImpostorStrings.title,
@@ -210,6 +241,23 @@ class ImpostorSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SectionLabel(ImpostorStrings.wordBankSourceLabel),
+              const SizedBox(height: ClaySpace.s10),
+              _WordBankSourceSelector(
+                selectedMode: wordBank.mode,
+                hasCustomWords: hasCustomWords,
+                onModeTapped: (mode) =>
+                    _onWordBankModeTapped(context, wordBank, mode),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: ClaySpace.s20),
+        EntranceAnimation(
+          index: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               const SectionTitle(ImpostorStrings.challengeSectionTitle),
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
@@ -221,7 +269,7 @@ class ImpostorSetupScreen extends StatelessWidget {
         ),
         const SizedBox(height: ClaySpace.s20),
         EntranceAnimation(
-          index: 3,
+          index: 4,
           child: ClayButton(
             label: ImpostorStrings.startGame,
             icon: Icons.play_arrow_rounded,
@@ -230,6 +278,137 @@ class ImpostorSetupScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _WordBankSourceSelector extends StatelessWidget {
+  const _WordBankSourceSelector({
+    required this.selectedMode,
+    required this.hasCustomWords,
+    required this.onModeTapped,
+  });
+
+  final WordBankMode selectedMode;
+  final bool hasCustomWords;
+  final ValueChanged<WordBankMode> onModeTapped;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return Container(
+      padding: const EdgeInsets.all(ClaySpace.s4),
+      decoration: BoxDecoration(
+        color: c.well,
+        borderRadius: BorderRadius.circular(ClayRadius.md),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _WordSourceSegmentOption(
+              label: ImpostorStrings.wordSourceDefault,
+              semanticLabel: ImpostorStrings.wordSourceDefaultSemanticLabel,
+              selected: selectedMode == WordBankMode.defaultOnly,
+              visuallyDisabled: false,
+              onTap: () => onModeTapped(WordBankMode.defaultOnly),
+            ),
+          ),
+          const SizedBox(width: ClaySpace.s8),
+          Expanded(
+            child: _WordSourceSegmentOption(
+              label: ImpostorStrings.wordSourceCustom,
+              semanticLabel: ImpostorStrings.wordSourceCustomSemanticLabel,
+              selected: selectedMode == WordBankMode.customOnly,
+              visuallyDisabled: !hasCustomWords,
+              onTap: () => onModeTapped(WordBankMode.customOnly),
+            ),
+          ),
+          const SizedBox(width: ClaySpace.s8),
+          Expanded(
+            child: _WordSourceSegmentOption(
+              label: ImpostorStrings.wordSourceMixed,
+              semanticLabel: ImpostorStrings.wordSourceMixedSemanticLabel,
+              selected: selectedMode == WordBankMode.mixed,
+              visuallyDisabled: !hasCustomWords,
+              onTap: () => onModeTapped(WordBankMode.mixed),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WordSourceSegmentOption extends StatelessWidget {
+  const _WordSourceSegmentOption({
+    required this.label,
+    required this.semanticLabel,
+    required this.selected,
+    required this.visuallyDisabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final bool selected;
+  final bool visuallyDisabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return Semantics(
+      selected: selected,
+      child: ClayPressable(
+        onTap: onTap,
+        semanticLabel: semanticLabel,
+        builder: (context, pressed) {
+          if (!selected) {
+            return Opacity(
+              opacity: visuallyDisabled ? 0.45 : 1.0,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: ClaySize.minTouch),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ClaySpace.s8,
+                      vertical: ClaySpace.s10,
+                    ),
+                    child: Text(
+                      label,
+                      style: ClayText.button.copyWith(color: c.secondaryText),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return ClaySurface(
+            color: ClayColors.primary,
+            shadowColor: ClayColors.amberDeep,
+            radius: ClayRadius.sm,
+            pressed: pressed,
+            padding: const EdgeInsets.symmetric(
+              horizontal: ClaySpace.s8,
+              vertical: ClaySpace.s10,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Center(
+                child: Text(
+                  label,
+                  style: ClayText.button.copyWith(color: ClayColors.navy),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

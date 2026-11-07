@@ -58,6 +58,37 @@ void main() {
       );
     });
 
+    test('WordBankMode controls randomPair source and prevents customOnly/mixed when customPairs is empty', () async {
+      final controller = WordBankController();
+      await controller.load();
+
+      // Default mode is defaultOnly
+      expect(controller.mode, WordBankMode.defaultOnly);
+
+      // Attempt to set customOnly or mixed while customPairs is empty -> stays defaultOnly
+      controller.setMode(WordBankMode.customOnly);
+      expect(controller.mode, WordBankMode.defaultOnly);
+      controller.setMode(WordBankMode.mixed);
+      expect(controller.mode, WordBankMode.defaultOnly);
+
+      // Add custom pair -> now customOnly and mixed are allowed
+      await controller.addPair('Jeruk', 'Lemon');
+      controller.setMode(WordBankMode.customOnly);
+      expect(controller.mode, WordBankMode.customOnly);
+      expect(
+        controller.randomPair(),
+        equals(const WordPair(first: 'Jeruk', second: 'Lemon', isCustom: true)),
+      );
+
+      controller.setMode(WordBankMode.defaultOnly);
+      expect(controller.randomPair().isCustom, isFalse);
+
+      // Removing the last custom pair resets mode to defaultOnly
+      controller.setMode(WordBankMode.customOnly);
+      await controller.removeCustomPair(controller.customPairs.first);
+      expect(controller.mode, WordBankMode.defaultOnly);
+    });
+
     testWidgets('Delete button shows confirmation dialog before deleting', (tester) async {
       final wordBank = WordBankController();
       await wordBank.load();
