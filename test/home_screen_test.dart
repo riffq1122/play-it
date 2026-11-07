@@ -68,6 +68,9 @@ void main() {
       final impostorFinder = find.widgetWithText(GameCard, AppStrings.impostor);
       expect(impostorFinder, findsOneWidget);
 
+      await tester.ensureVisible(impostorFinder);   
+      await tester.pumpAndSettle();
+
       await tester.tap(impostorFinder);
       await tester.pumpAndSettle();
 
