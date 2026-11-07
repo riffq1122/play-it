@@ -24,7 +24,7 @@ class EliminationScreen extends StatelessWidget {
     if (hasWinner) {
       Navigator.of(context).pushReplacementNamed(AppRoutes.impostorResult);
     } else {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.impostorDiscussion);
+      Navigator.of(context).pushReplacementNamed(AppRoutes.impostorPlay);
     }
   }
 

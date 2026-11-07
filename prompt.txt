@@ -1,0 +1,63 @@
+Buatkan aplikasi game "Impostor" (pass-and-play, satu HP dipakai bergantian)
+menggunakan Flutter, untuk 3-12 pemain.
+
+## DESAIN
+Gunakan panduan desain berikut sebagai acuan (warna, tipografi, komponen, spacing):
+
+
+## KONSEP GAME
+Setiap pemain mendapat satu kata rahasia, tetapi tidak semua kata sama:
+- Civilian (warga): mendapat kata yang sama (misal "Kopi").
+- Impostor: mendapat kata yang mirip tapi berbeda (misal "Teh"). Impostor
+  tidak tahu bahwa kata miliknya berbeda.
+- Mr. White: tidak mendapat kata sama sekali (hanya tampil "Kamu Mr. White").
+Pembagian peran: 1 Impostor dan 1 Mr. White, sisanya Civilian. Peran diacak.
+
+## ALUR UI
+1. Halaman Setup
+   - Pilih jumlah pemain (3-12) lewat stepper/slider.
+   - Input nama tiap pemain default, misal player 1, player 2, player 3 (optional diganti, tidak boleh kembar).
+   - Tombol "Mulai Game".
+   - Di atas "Mulai Game" terdapat tombol switch untuk mengaktifkan tantangan.
+   - Jika tantangan aktif, akan muncul pilihan tantangan Spin Wheel dan TOD (pilih salah satu).
+2. Halaman Pembagian Kata (pass-and-play)
+   - Tampilkan "Giliran: [Nama]" dengan tombol "Lihat Kata".
+   - Kata tampil setelah ditekan, lalu tombol "Sembunyikan & Lanjut"
+     agar HP bisa dioper ke pemain berikutnya.
+   - Mr. White melihat layar "Kamu Mr. White, kamu tidak punya kata."
+3. Halaman Ronde Diskusi
+   - Tiap pemain menyebut SATU kata petunjuk secara lisan (kata tidak boleh
+     sama dengan kata rahasia). Setelah itu ada waktu diskusi bebas (timer opsional).
+   - Dibagian diskusi UI akan menjelaskan hal apa yang akan didiskusikan player untuk memilih siapa yang dicurigai. 
+4. Halaman Voting
+   - Salah satu pemain memilih siapa yang dicurigai (voting terbuka).
+5. Mr. White tereliminasi: muncul input "Tebak kata Civilian".
+   - Tebakan benar -> Mr. White langsung menang, game selesai.
+   - Tebakan salah -> game lanjut dengan mr. white menerima tantangan.
+6. Halaman Hasil
+   - Tampilkan pemenang, semua peran, dan kedua kata. 
+   - Jika tombol tantangan diaktifkan, maka layar akan berpindah ke Halaman Tantangan yang dipilih oleh player.Jika tidak ada Tombol "Main Lagi"
+     (pemain sama atau pengaturan ulang).
+
+## ATURAN KEMENANGAN
+- Civilian menang: Impostor dan Mr. White sama-sama tereliminasi
+  (dan tebakan Mr. White salah). 
+- Impostor menang: masih hidup saat tersisa 2 pemain.
+- Mr. White menang: menebak kata Civilian dengan benar saat tereliminasi,
+  atau masih hidup saat tersisa 2 pemain.
+- Edge case 3 pemain: tidak boleh menambahkan mr. white dan impostor hanya boleh 1.
+- Bagi pemain yang kalah akan mendapatkan tantangan sesuai dengan yang dipilih sebelum permainan dimulai (seluruh pemain yang kalah akan mendapatkan kesempatan 1 kali disetiap tantangan yang dipilih). 
+
+## DATA
+- Bank pasangan kata (30), contoh: Kopi-Teh, Kucing-Anjing,
+  Motor-Sepeda, Bakso-Mie Ayam, Pantai-Danau, Guru-Dosen.
+- Pasangan kata diacak, dan sisi mana yang jadi kata Civilian juga diacak.
+- User dapat menambahkan bank pasangan kata sendiri diHome bagian.
+
+## TEKNIS
+- State management: Provider/Riverpod (pilih salah satu).
+- Struktur: models/, providers/, screens/, widgets/, data/.
+- Model: Player(name, role, word, isAlive), GameState, WordPair.
+- Pisahkan logika game dari UI supaya mudah diuji (unit test untuk
+  pembagian peran, penghitungan voting, dan kondisi menang).
+- Berikan kode lengkap per file dan cara menjalankannya.

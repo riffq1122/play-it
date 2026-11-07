@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/features/impostor/logic/game_rules.dart';
 import 'package:play_it_app/features/impostor/models/player.dart';
@@ -92,6 +94,20 @@ void main() {
         'Player 3',
       ]);
       expect(noDupes, isEmpty);
+    });
+
+    test('clueOrder shuffles players randomly using Fisher-Yates', () {
+      final players = buildPlayers();
+      final orderings = <String>{};
+
+      for (var seed = 0; seed < 20; seed++) {
+        final order = GameRules.clueOrder(players, Random(seed));
+        expect(order.length, equals(players.length));
+        orderings.add(order.map((p) => p.name).join('-'));
+      }
+
+      // Fisher-Yates over 4 players produces more than 4 cyclic rotations
+      expect(orderings.length, greaterThan(4));
     });
   });
 }

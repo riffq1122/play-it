@@ -56,15 +56,18 @@ abstract final class GameRules {
     );
   }
 
-  /// Mengacak pemain pertama untuk urutan petunjuk, lalu berputar searah daftar.
+  /// Mengacak urutan pemain secara penuh menggunakan algoritma Fisher-Yates shuffle.
   static List<Player> clueOrder(List<Player> alivePlayers, [Random? random]) {
     if (alivePlayers.isEmpty) return const [];
     final rng = random ?? Random();
-    final startIndex = rng.nextInt(alivePlayers.length);
-    return List.unmodifiable([
-      ...alivePlayers.sublist(startIndex),
-      ...alivePlayers.sublist(0, startIndex),
-    ]);
+    final shuffled = List<Player>.of(alivePlayers);
+    for (var i = shuffled.length - 1; i > 0; i--) {
+      final j = rng.nextInt(i + 1);
+      final temp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = temp;
+    }
+    return List.unmodifiable(shuffled);
   }
 
   /// Mengembalikan set index nama yang kembar (case-insensitive, trim).
