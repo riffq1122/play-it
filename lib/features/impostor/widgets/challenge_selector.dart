@@ -91,16 +91,86 @@ class ChallengeSelector extends StatelessWidget {
               ),
               SizedBox(width: ClaySpace.s14),
               Expanded(
-                child: _ChallengePlaceholderCard(
-                  title: AppStrings.truthOrDare,
-                  subtitle: AppStrings.truthOrDareSubtitle,
-                  icon: Icons.style_rounded,
-                ),
+                child: _ActiveTodChallengeCard(),
               ),
             ],
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ActiveTodChallengeCard extends StatelessWidget {
+  const _ActiveTodChallengeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return Semantics(
+      selected: true,
+      label: '${AppStrings.truthOrDare}, ${AppStrings.truthOrDareSubtitle}',
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(ClayRadius.md),
+          border: Border.all(
+            color: ClayColors.navy,
+            width: ClaySize.border,
+          ),
+        ),
+        child: ClaySurface(
+          color: ClayColors.violetDeep,
+          gradient: ClayColors.todGradient,
+          shadowColor: ClayColors.violetDeep,
+          radius: ClayRadius.md,
+          padding: const EdgeInsets.all(ClaySpace.s14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SizedBox(width: 24),
+                  const ClaySphere(
+                    diameter: 44,
+                    color: ClayColors.violetDeep,
+                    icon: Icons.style_rounded,
+                    iconColor: ClayColors.white,
+                    iconSize: 22,
+                  ),
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      color: ClayColors.navy,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: ClayColors.white,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ClaySpace.s10),
+              Text(
+                AppStrings.truthOrDare,
+                style: ClayText.cardTitleSm.copyWith(color: c.ink),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: ClaySpace.s4),
+              Text(
+                AppStrings.truthOrDareSubtitle,
+                style: ClayText.caption.copyWith(color: c.ink),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

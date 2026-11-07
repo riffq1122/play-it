@@ -125,8 +125,8 @@ void main() {
         expect(gameController.challengesEnabled, isTrue);
         expect(find.text(AppStrings.spinWheel), findsOneWidget);
         expect(find.text(AppStrings.truthOrDare), findsOneWidget);
-        expect(find.text(AppStrings.comingSoon), findsNWidgets(2));
-        expect(find.byIcon(Icons.check_rounded), findsNothing);
+        expect(find.text(AppStrings.comingSoon), findsOneWidget);
+        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       },
     );
 

@@ -314,8 +314,22 @@ class ImpostorGameController extends ChangeNotifier {
   void startChallenges() {
     _state = _state.copyWith(
       phase: GamePhase.challenge,
+      currentChallengeIndex: 0,
     );
     notifyListeners();
+  }
+
+  /// Melanjutkan ke pemain kalah berikutnya di antrean tantangan.
+  /// Mengembalikan `true` jika masih ada pemain berikutnya, atau `false` jika selesai.
+  bool advanceChallengeTurn() {
+    if (_state.isLastChallengePlayer) {
+      return false;
+    }
+    _state = _state.copyWith(
+      currentChallengeIndex: _state.currentChallengeIndex + 1,
+    );
+    notifyListeners();
+    return true;
   }
 
   void restartSamePlayers(WordPair pair) {

@@ -129,11 +129,6 @@ abstract final class ImpostorStrings {
   static const playAgainSamePlayers = 'Main Lagi (Pemain Sama)';
   static const resetSetup = 'Pengaturan Ulang';
 
-  // Challenge Placeholder Screen
-  static const challengeComingSoonTitle = 'Tantangan segera hadir';
-  static const challengeComingSoonMessage =
-      'Fitur tantangan untuk pemain yang kalah sedang dikerjakan.';
-
   // Word Bank Screen
   static const addWordPairHeader = 'Tambah pasangan kata baru';
   static const firstWordHint = 'Kata pertama (misal: Kopi)';
@@ -294,8 +289,6 @@ abstract final class ImpostorStrings {
     proceedToChallenge,
     playAgainSamePlayers,
     resetSetup,
-    challengeComingSoonTitle,
-    challengeComingSoonMessage,
     addWordPairHeader,
     firstWordHint,
     secondWordHint,

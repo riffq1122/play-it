@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../features/impostor/screens/challenge_placeholder_screen.dart';
+import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
 import '../../features/impostor/screens/play_screen.dart';
@@ -9,6 +9,8 @@ import '../../features/impostor/screens/setup_screen.dart';
 import '../../features/impostor/screens/voting_screen.dart';
 import '../../features/impostor/screens/word_bank_screen.dart';
 import '../../features/impostor/screens/word_reveal_screen.dart';
+import '../../features/tod/screens/tod_bank_screen.dart';
+import '../../features/tod/screens/tod_screen.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
@@ -33,6 +35,7 @@ abstract final class AppRoutes {
   static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
   static const tod = '/tod';
+  static const todBank = '/tod/bank';
 
   static Route<dynamic>? onGenerateRoute(
     RouteSettings settings,
@@ -89,7 +92,7 @@ abstract final class AppRoutes {
         page = const ResultScreen();
         break;
       case impostorChallenge:
-        page = const ChallengePlaceholderScreen();
+        page = const ChallengeTodScreen();
         break;
       case wordBank:
         page = const WordBankScreen();
@@ -103,12 +106,10 @@ abstract final class AppRoutes {
         );
         break;
       case tod:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.truthOrDare,
-          icon: Icons.style_rounded,
-          color: ClayColors.violetDeep,
-          gradient: ClayColors.todGradient,
-        );
+        page = const TodScreen();
+        break;
+      case todBank:
+        page = const TodBankScreen();
         break;
       default:
         page = homeWidget;

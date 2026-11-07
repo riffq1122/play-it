@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/strings/app_strings.dart';
+import '../../core/strings/tod_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
@@ -189,6 +190,63 @@ class _HomeDrawer extends StatelessWidget {
                           const SizedBox(height: ClaySpace.s4),
                           Text(
                             AppStrings.wordBankSubtitle,
+                            style: ClayText.caption.copyWith(
+                              color: c.secondaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s8),
+                    const ExcludeSemantics(
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        color: ClayColors.navy,
+                        size: 22,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: ClaySpace.s12),
+            ClayPressable(
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, AppRoutes.todBank);
+              },
+              semanticLabel: TodStrings.todBankMenuSemanticLabel,
+              builder: (context, pressed) => ClaySurface(
+                color: ClayColors.violetLight,
+                gradient: ClayColors.todGradient,
+                shadowColor: ClayColors.violetDeep,
+                radius: ClayRadius.md,
+                pressed: pressed,
+                padding: const EdgeInsets.all(ClaySpace.s14),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: ClaySphere(
+                        diameter: 44,
+                        color: ClayColors.violetDeep,
+                        icon: Icons.style_rounded,
+                        iconColor: ClayColors.white,
+                        iconSize: 22,
+                        pressed: pressed,
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            TodStrings.todBankMenuTitle,
+                            style: ClayText.cardTitle.copyWith(color: c.ink),
+                          ),
+                          const SizedBox(height: ClaySpace.s4),
+                          Text(
+                            TodStrings.todBankMenuSubtitle,
                             style: ClayText.caption.copyWith(
                               color: c.secondaryText,
                             ),

@@ -34,6 +34,12 @@ class ClayColors extends ThemeExtension<ClayColors> {
   static const navy = Color(0xFF081140); // Midnight Navy
   static const white = Color(0xFFFFFFFF);
 
+  // TOD (Truth or Dare) Palette
+  static const truthDark = Color(0xFF233F81);
+  static const truthLight = Color(0xFF6390F9);
+  static const dareDark = Color(0xFF622381);
+  static const dareLight = Color(0xFFD463F9);
+
   // Matte Pastel Clay Palette (matching the new soft matte clay reference)
   static const coralLight = Color(0xFFFFC2C7); // Soft Pastel Pink/Coral surface
   static const coralMid = Color(0xFFFFB3BA);

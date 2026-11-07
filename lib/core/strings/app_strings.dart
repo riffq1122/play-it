@@ -1,4 +1,5 @@
 import 'impostor_strings.dart';
+import 'tod_strings.dart';
 
 abstract final class AppStrings {
   // App Info & Header
@@ -99,6 +100,7 @@ abstract final class AppStrings {
     truthOrDareSemanticLabel,
     wordBankSemanticLabel,
     ...ImpostorStrings.all,
+    ...TodStrings.all,
   ];
 }
 
