@@ -34,9 +34,8 @@ void main() {
       expect(find.text(AppStrings.spinWheel), findsOneWidget);
       expect(find.text(AppStrings.truthOrDare), findsOneWidget);
 
-      // 5. Section Bank kata
-      expect(find.text(AppStrings.wordBankSection), findsOneWidget);
-      expect(find.text(AppStrings.wordBankTitle), findsOneWidget);
+      // 5. Section Bank kata is no longer in the Home body (moved to Drawer)
+      expect(find.text(AppStrings.wordBankSection), findsNothing);
     });
 
     testWidgets(

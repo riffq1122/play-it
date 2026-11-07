@@ -13,7 +13,6 @@ import '../../../widgets/clay/entrance_animation.dart';
 import '../../home/section_heading.dart';
 import '../models/word_pair.dart';
 import '../providers/word_bank_controller.dart';
-import '../widgets/impostor_scaffold.dart';
 
 class WordBankScreen extends StatefulWidget {
   const WordBankScreen({super.key});
@@ -59,154 +58,303 @@ class _WordBankScreenState extends State<WordBankScreen> {
     });
   }
 
+  Future<void> _confirmAndDeletePair(
+    BuildContext context,
+    WordBankController wordBank,
+    WordPair pair,
+  ) async {
+    final c = context.clay;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: ClaySurface(
+              color: c.surface,
+              shadowColor: ClayColors.coralDeep,
+              radius: ClayRadius.lg,
+              padding: const EdgeInsets.all(ClaySpace.s20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    ImpostorStrings.deleteWordConfirmMessage,
+                    style: ClayText.title.copyWith(color: c.ink),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ClaySpace.s10),
+                  Text(
+                    '${pair.first} / ${pair.second}',
+                    style: ClayText.caption.copyWith(color: c.secondaryText),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ClaySpace.s20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClayPressable(
+                          onTap: () => Navigator.of(dialogContext).pop(false),
+                          semanticLabel: ImpostorStrings.cancel,
+                          builder: (context, pressed) => ClaySurface(
+                            color: c.well,
+                            radius: ClayRadius.md,
+                            pressed: pressed,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: ClaySpace.s12,
+                            ),
+                            child: Center(
+                              child: Text(
+                                ImpostorStrings.cancel,
+                                style: ClayText.button.copyWith(color: c.ink),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: ClaySpace.s12),
+                      Expanded(
+                        child: ClayPressable(
+                          onTap: () => Navigator.of(dialogContext).pop(true),
+                          semanticLabel: ImpostorStrings.deleteWordButton,
+                          builder: (context, pressed) => ClaySurface(
+                            color: ClayColors.coralLight,
+                            gradient: ClayColors.impostorGradient,
+                            shadowColor: ClayColors.coralDeep,
+                            radius: ClayRadius.md,
+                            pressed: pressed,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: ClaySpace.s12,
+                            ),
+                            child: Center(
+                              child: Text(
+                                ImpostorStrings.deleteWordButton,
+                                style: ClayText.button.copyWith(color: c.ink),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+    await wordBank.removeCustomPair(pair);
+  }
+
+  Future<void> _handleBackTap(BuildContext context) async {
+    Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
     final wordBank = context.watch<WordBankController>();
     final customPairs = wordBank.customPairs;
-    final defaultPairs = wordBank.defaultPairs;
 
-    return ImpostorScaffold(
-      title: ImpostorStrings.wordBankTitle,
-      subtitle: ImpostorStrings.wordBankDescription,
-      children: [
-        // 1. Form tambah pasangan kata
-        EntranceAnimation(
-          index: 0,
-          child: ClaySurface(
-            color: ClayColors.skyLight,
-            gradient: ClayColors.ludoGradient,
-            shadowColor: ClayColors.skyDeep,
-            radius: ClayRadius.lg,
-            padding: const EdgeInsets.all(ClaySpace.s20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  ImpostorStrings.addWordPairHeader,
-                  style: ClayText.title.copyWith(color: c.ink),
-                ),
-                const SizedBox(height: ClaySpace.s12),
-                _WordInputBox(
-                  controller: _firstController,
-                  labelText: ImpostorStrings.firstWordHint,
-                ),
-                const SizedBox(height: ClaySpace.s10),
-                _WordInputBox(
-                  controller: _secondController,
-                  labelText: ImpostorStrings.secondWordHint,
-                ),
-                if (_feedbackMessage != null) ...[
-                  const SizedBox(height: ClaySpace.s10),
-                  Semantics(
-                    liveRegion: true,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ClaySpace.s12,
-                        vertical: ClaySpace.s8,
+    return Scaffold(
+      backgroundColor: c.background,
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: ClaySize.maxContentWidth,
+            ),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              padding: const EdgeInsets.all(ClaySpace.s20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      ClayPressable(
+                        onTap: () => _handleBackTap(context),
+                        semanticLabel: ImpostorStrings.backButtonSemanticLabel,
+                        builder: (context, pressed) => ClaySurface(
+                          color: ClayColors.white,
+                          shadowColor: ClayColors.skyDeep,
+                          radius: ClayRadius.sm,
+                          pressed: pressed,
+                          width: ClaySize.minTouch,
+                          height: ClaySize.minTouch,
+                          child: Center(
+                            child: ExcludeSemantics(
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                size: 22,
+                                color: c.ink,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: _isError
-                            ? ClayColors.coralLight
-                            : ClayColors.mintLight,
-                        borderRadius: BorderRadius.circular(ClayRadius.sm),
+                      const SizedBox(width: ClaySpace.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ImpostorStrings.wordBankTitle,
+                              style: ClayText.headline.copyWith(color: c.ink),
+                            ),
+                            const SizedBox(height: ClaySpace.s4),
+                            Text(
+                              ImpostorStrings.wordBankDescription,
+                              style: ClayText.caption.copyWith(
+                                color: c.secondaryText,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Text(
-                        _feedbackMessage!,
-                        style: ClayText.caption.copyWith(color: c.ink),
+                    ],
+                  ),
+                  const SizedBox(height: ClaySpace.s20),
+
+                  // 1. Form tambah pasangan kata
+                  EntranceAnimation(
+                    index: 0,
+                    child: ClaySurface(
+                      color: ClayColors.skyLight,
+                      gradient: ClayColors.ludoGradient,
+                      shadowColor: ClayColors.skyDeep,
+                      radius: ClayRadius.lg,
+                      padding: const EdgeInsets.all(ClaySpace.s20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            ImpostorStrings.addWordPairHeader,
+                            style: ClayText.title.copyWith(color: c.ink),
+                          ),
+                          const SizedBox(height: ClaySpace.s12),
+                          _WordInputBox(
+                            controller: _firstController,
+                            labelText: ImpostorStrings.firstWordHint,
+                          ),
+                          const SizedBox(height: ClaySpace.s10),
+                          _WordInputBox(
+                            controller: _secondController,
+                            labelText: ImpostorStrings.secondWordHint,
+                          ),
+                          if (_feedbackMessage != null) ...[
+                            const SizedBox(height: ClaySpace.s10),
+                            Semantics(
+                              liveRegion: true,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: ClaySpace.s12,
+                                  vertical: ClaySpace.s8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _isError
+                                      ? ClayColors.coralLight
+                                      : ClayColors.mintLight,
+                                  borderRadius: BorderRadius.circular(
+                                    ClayRadius.sm,
+                                  ),
+                                ),
+                                child: Text(
+                                  _feedbackMessage!,
+                                  style: ClayText.caption.copyWith(
+                                    color: c.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: ClaySpace.s14),
+                          ClayButton(
+                            label: ImpostorStrings.addWordPairButton,
+                            icon: Icons.add_circle_rounded,
+                            onTap: () => _submitNewPair(wordBank),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                  const SizedBox(height: ClaySpace.s20),
+
+                  // 2. Daftar pasangan kata buatan sendiri
+                  EntranceAnimation(
+                    index: 1,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const SectionTitle(
+                              ImpostorStrings.customWordsHeader,
+                            ),
+                            ClayBadge(
+                              text: ImpostorStrings.wordCountBadge(
+                                customPairs.length,
+                              ),
+                              backgroundColor: ClayColors.lavenderLight,
+                              textColor: c.ink,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: ClaySpace.s10),
+                        if (customPairs.isEmpty)
+                          ClaySurface(
+                            color: c.surface,
+                            radius: ClayRadius.md,
+                            padding: const EdgeInsets.all(ClaySpace.s16),
+                            child: Text(
+                              ImpostorStrings.emptyCustomWords,
+                              style: ClayText.caption.copyWith(
+                                color: c.secondaryText,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        else
+                          for (var i = 0; i < customPairs.length; i++) ...[
+                            if (i > 0) const SizedBox(height: ClaySpace.s10),
+                            _WordPairTile(
+                              pair: customPairs[i],
+                              onDelete: () => _confirmAndDeletePair(
+                                context,
+                                wordBank,
+                                customPairs[i],
+                              ),
+                            ),
+                          ],
+                      ],
+                    ),
+                  ),
                 ],
-                const SizedBox(height: ClaySpace.s14),
-                ClayButton(
-                  label: ImpostorStrings.addWordPairButton,
-                  icon: Icons.add_circle_rounded,
-                  onTap: () => _submitNewPair(wordBank),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-        const SizedBox(height: ClaySpace.s20),
-
-        // 2. Daftar pasangan kata buatan sendiri
-        EntranceAnimation(
-          index: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SectionTitle(ImpostorStrings.customWordsHeader),
-                  ClayBadge(
-                    text: ImpostorStrings.wordCountBadge(customPairs.length),
-                    backgroundColor: ClayColors.lavenderLight,
-                    textColor: c.ink,
-                  ),
-                ],
-              ),
-              const SizedBox(height: ClaySpace.s10),
-              if (customPairs.isEmpty)
-                ClaySurface(
-                  color: c.surface,
-                  radius: ClayRadius.md,
-                  padding: const EdgeInsets.all(ClaySpace.s16),
-                  child: Text(
-                    ImpostorStrings.emptyCustomWords,
-                    style: ClayText.caption.copyWith(color: c.secondaryText),
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                for (var i = 0; i < customPairs.length; i++) ...[
-                  if (i > 0) const SizedBox(height: ClaySpace.s10),
-                  _WordPairTile(
-                    pair: customPairs[i],
-                    onDelete: () => wordBank.removeCustomPair(customPairs[i]),
-                  ),
-                ],
-            ],
-          ),
-        ),
-        const SizedBox(height: ClaySpace.s20),
-
-        // 3. Daftar pasangan kata bawaan (30)
-        EntranceAnimation(
-          index: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SectionLabel(ImpostorStrings.defaultWordsHeader),
-                  ClayBadge(
-                    text: ImpostorStrings.wordCountBadge(defaultPairs.length),
-                    backgroundColor: c.well,
-                    textColor: c.ink,
-                  ),
-                ],
-              ),
-              const SizedBox(height: ClaySpace.s10),
-              for (var i = 0; i < defaultPairs.length; i++) ...[
-                if (i > 0) const SizedBox(height: ClaySpace.s10),
-                _WordPairTile(pair: defaultPairs[i]),
-              ],
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
 class _WordInputBox extends StatelessWidget {
-  const _WordInputBox({
-    required this.controller,
-    required this.labelText,
-  });
+  const _WordInputBox({required this.controller, required this.labelText});
 
   final TextEditingController controller;
   final String labelText;
@@ -238,10 +386,7 @@ class _WordInputBox extends StatelessWidget {
 }
 
 class _WordPairTile extends StatelessWidget {
-  const _WordPairTile({
-    required this.pair,
-    this.onDelete,
-  });
+  const _WordPairTile({required this.pair, this.onDelete});
 
   final WordPair pair;
   final VoidCallback? onDelete;

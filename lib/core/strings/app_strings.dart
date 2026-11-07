@@ -5,6 +5,8 @@ abstract final class AppStrings {
   static const appName = 'PLAYiT';
   static const appSubtitle = 'Clay Party Edition';
   static const statusBadge = 'Party on';
+  static const menuTitle = 'Menu PLAYiT';
+  static const openMenuSemanticLabel = 'Buka menu';
 
   // Hero Section
   static const featuredBadge = 'Game unggulan';
@@ -63,6 +65,8 @@ abstract final class AppStrings {
     appName,
     appSubtitle,
     statusBadge,
+    menuTitle,
+    openMenuSemanticLabel,
     featuredBadge,
     featuredTitle,
     playNow,

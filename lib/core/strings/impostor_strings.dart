@@ -3,6 +3,8 @@ abstract final class ImpostorStrings {
   static const title = 'Impostor';
   static const setupSubtitle = 'Temukan penyusup di antara warga';
   static const wordBankTooltip = 'Bank kata';
+  static const gameMenuTitle = 'Menu Game';
+  static const gameMenuTooltip = 'Buka menu game';
   static const wordBankTitle = 'Bank kata';
   static const wordBankDescription =
       'Kelola pasangan kata rahasia untuk permainan Impostor';
@@ -168,6 +170,9 @@ abstract final class ImpostorStrings {
   static const wordValidationTooLong = 'Kata maksimal 24 karakter';
   static const wordValidationDuplicate = 'Pasangan kata ini sudah ada di bank';
   static const wordAddedSuccess = 'Pasangan kata berhasil ditambahkan';
+  static const deleteWordConfirmMessage =
+      'Apakah Anda yakin ingin menghapus kata ini?';
+  static const String deleteWordButton = 'Hapus';
 
   // Dynamic format helpers
   static String playerCountValue(int count) => '$count pemain';
@@ -222,6 +227,8 @@ abstract final class ImpostorStrings {
     title,
     setupSubtitle,
     wordBankTooltip,
+    gameMenuTitle,
+    gameMenuTooltip,
     wordBankTitle,
     wordBankDescription,
     backButtonSemanticLabel,
@@ -339,5 +346,7 @@ abstract final class ImpostorStrings {
     wordValidationTooLong,
     wordValidationDuplicate,
     wordAddedSuccess,
+    deleteWordConfirmMessage,
+    deleteWordButton,
   ];
 }
