@@ -22,7 +22,6 @@ class GameState {
     this.winner,
     this.clueOrder = const [],
     this.challengeQueue = const [],
-    this.currentChallengeIndex = 0,
   });
 
   final GamePhase phase;
@@ -38,7 +37,6 @@ class GameState {
   final Winner? winner;
   final List<Player> clueOrder;
   final List<Player> challengeQueue;
-  final int currentChallengeIndex;
 
   List<Player> get alivePlayers =>
       players.where((p) => p.isAlive).toList(growable: false);
@@ -58,15 +56,6 @@ class GameState {
     return null;
   }
 
-  Player? get currentChallengePlayer =>
-      (currentChallengeIndex >= 0 &&
-              currentChallengeIndex < challengeQueue.length)
-          ? challengeQueue[currentChallengeIndex]
-          : null;
-
-  bool get isLastChallengePlayer =>
-      currentChallengeIndex >= challengeQueue.length - 1;
-
   GameState copyWith({
     GamePhase? phase,
     GameSettings? settings,
@@ -84,7 +73,6 @@ class GameState {
     bool clearWinner = false,
     List<Player>? clueOrder,
     List<Player>? challengeQueue,
-    int? currentChallengeIndex,
   }) {
     return GameState(
       phase: phase ?? this.phase,
@@ -104,8 +92,6 @@ class GameState {
       winner: clearWinner ? null : (winner ?? this.winner),
       clueOrder: clueOrder ?? this.clueOrder,
       challengeQueue: challengeQueue ?? this.challengeQueue,
-      currentChallengeIndex:
-          currentChallengeIndex ?? this.currentChallengeIndex,
     );
   }
 }

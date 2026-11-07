@@ -141,20 +141,10 @@ abstract final class ImpostorStrings {
   static const playAgainSamePlayers = 'Main Lagi (Pemain Sama)';
   static const resetSetup = 'Pengaturan Ulang';
 
-  // Challenge Screens (Spin Wheel & Truth or Dare)
-  static const spinWheelChallengeTitle = 'Tantangan Spin Wheel';
-  static const todChallengeTitle = 'Tantangan Truth or Dare';
-  static const spinButton = 'Putar Roda';
-  static const spinningButton = 'Memutar...';
-  static const challengeResultHeader = 'Tantanganmu';
-  static const chooseTruthOrDarePrompt =
-      'Pilih salah satu kartu untuk membuka tantanganmu';
-  static const truthLabel = 'Truth';
-  static const truthSubtitle = 'Jawab dengan jujur';
-  static const dareLabel = 'Dare';
-  static const dareSubtitle = 'Lakukan aksi';
-  static const nextLoserButton = 'Selesai, Giliran Berikutnya';
-  static const finishChallengesButton = 'Selesai Semua Tantangan';
+  // Challenge Placeholder Screen
+  static const challengeComingSoonTitle = 'Tantangan segera hadir';
+  static const challengeComingSoonMessage =
+      'Fitur tantangan untuk pemain yang kalah sedang dikerjakan.';
 
   // Word Bank Screen
   static const addWordPairHeader = 'Tambah pasangan kata baru';
@@ -322,18 +312,8 @@ abstract final class ImpostorStrings {
     proceedToChallenge,
     playAgainSamePlayers,
     resetSetup,
-    spinWheelChallengeTitle,
-    todChallengeTitle,
-    spinButton,
-    spinningButton,
-    challengeResultHeader,
-    chooseTruthOrDarePrompt,
-    truthLabel,
-    truthSubtitle,
-    dareLabel,
-    dareSubtitle,
-    nextLoserButton,
-    finishChallengesButton,
+    challengeComingSoonTitle,
+    challengeComingSoonMessage,
     addWordPairHeader,
     firstWordHint,
     secondWordHint,

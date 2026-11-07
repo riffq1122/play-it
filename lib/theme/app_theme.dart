@@ -20,6 +20,23 @@ abstract final class AppTheme {
             surface: c.surface,
             onSurface: c.ink,
           ),
+      switchTheme: SwitchThemeData(
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        trackOutlineWidth: const WidgetStatePropertyAll(0),
+        thumbIcon: const WidgetStatePropertyAll(Icon(null)),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return ClayColors.primary;
+          }
+          return c.well;
+        }),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return ClayColors.navy;
+          }
+          return c.secondaryText;
+        }),
+      ),
       extensions: const [c],
     );
   }

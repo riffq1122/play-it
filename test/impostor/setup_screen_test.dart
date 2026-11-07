@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
@@ -7,6 +7,7 @@ import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/providers/impostor_game_controller.dart';
 import 'package:play_it_app/features/impostor/providers/word_bank_controller.dart';
+import 'package:play_it_app/widgets/clay/clay_switch.dart';
 
 void main() {
   setUp(() {
@@ -15,7 +16,7 @@ void main() {
 
   group('ImpostorSetupScreen Widget & Accessibility Tests', () {
     testWidgets(
-      'Stepper adjusts player count 3..12, shows 3-player warning, toggles Custom mode & blocks risky composition with dialog',
+      'Stepper adjusts player count 3..12, shows 3-player warning, toggles Custom mode & blocks risky composition with dialog, and toggles challenge placeholder cards',
       (tester) async {
         final gameController = ImpostorGameController();
         final wordBank = WordBankController();
@@ -115,13 +116,17 @@ void main() {
         expect(find.text(ImpostorStrings.duplicateNameError), findsNothing);
         expect(gameController.canStartGame, isTrue);
 
-        // Enable challenge switch
-        await tester.ensureVisible(find.byType(Switch));
-        await tester.tap(find.byType(Switch));
+        // Enable challenge switch (ClaySwitch)
+        expect(gameController.challengesEnabled, isFalse);
+        await tester.ensureVisible(find.byType(ClaySwitch));
+        await tester.tap(find.byType(ClaySwitch));
         await tester.pumpAndSettle();
 
+        expect(gameController.challengesEnabled, isTrue);
         expect(find.text(AppStrings.spinWheel), findsOneWidget);
         expect(find.text(AppStrings.truthOrDare), findsOneWidget);
+        expect(find.text(AppStrings.comingSoon), findsNWidgets(2));
+        expect(find.byIcon(Icons.check_rounded), findsNothing);
       },
     );
 

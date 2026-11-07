@@ -25,11 +25,7 @@ class ResultScreen extends StatelessWidget {
     ImpostorGameController controller,
   ) {
     controller.startChallenges();
-    final route =
-        controller.state.settings.challengeType == ChallengeType.spinWheel
-            ? AppRoutes.impostorSpinWheel
-            : AppRoutes.impostorTod;
-    Navigator.of(context).pushReplacementNamed(route);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.impostorChallenge);
   }
 
   void _playAgainSamePlayers(BuildContext context) {

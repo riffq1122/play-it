@@ -34,7 +34,6 @@ class ImpostorGameController extends ChangeNotifier {
     (index) => 'Player ${index + 1}',
   );
   bool _challengesEnabled = false;
-  ChallengeType _challengeType = ChallengeType.spinWheel;
 
   int get playerCount => _playerCount;
   RoleMode get roleMode => _roleMode;
@@ -60,7 +59,6 @@ class ImpostorGameController extends ChangeNotifier {
   List<String> get activePlayerNames =>
       List.unmodifiable(_draftNames.take(_playerCount));
   bool get challengesEnabled => _challengesEnabled;
-  ChallengeType get challengeType => _challengeType;
 
   Set<int> get duplicateNameIndexes =>
       GameRules.duplicateNameIndexes(activePlayerNames);
@@ -171,12 +169,6 @@ class ImpostorGameController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setChallengeType(ChallengeType type) {
-    if (_challengeType == type) return;
-    _challengeType = type;
-    notifyListeners();
-  }
-
   void startGame(WordPair pair) {
     if (!canStartGame) return;
 
@@ -194,7 +186,6 @@ class ImpostorGameController extends ChangeNotifier {
       roleMode: _roleMode,
       roleCount: currentRoleCount,
       challengesEnabled: _challengesEnabled,
-      challengeType: _challengeType,
     );
 
     final assignment = _roleAssigner.assign(
@@ -249,7 +240,6 @@ class ImpostorGameController extends ChangeNotifier {
         clearMrWhiteGuess: true,
         clearWinner: true,
         challengeQueue: const <Player>[],
-        currentChallengeIndex: 0,
       );
       notifyListeners();
       return;
@@ -269,7 +259,6 @@ class ImpostorGameController extends ChangeNotifier {
       winner: winner,
       clearWinner: winner == null,
       challengeQueue: queue,
-      currentChallengeIndex: 0,
     );
     notifyListeners();
   }
@@ -292,7 +281,6 @@ class ImpostorGameController extends ChangeNotifier {
       winner: winner,
       clearWinner: winner == null,
       challengeQueue: queue,
-      currentChallengeIndex: 0,
     );
     notifyListeners();
     return isCorrect;
@@ -326,22 +314,8 @@ class ImpostorGameController extends ChangeNotifier {
   void startChallenges() {
     _state = _state.copyWith(
       phase: GamePhase.challenge,
-      currentChallengeIndex: 0,
     );
     notifyListeners();
-  }
-
-  /// Beralih ke pemain kalah berikutnya dalam antrian tantangan.
-  /// Mengembalikan `true` jika seluruh pemain kalah telah menyelesaikan gilirannya.
-  bool nextChallengeTurn() {
-    if (_state.isLastChallengePlayer) {
-      return true;
-    }
-    _state = _state.copyWith(
-      currentChallengeIndex: _state.currentChallengeIndex + 1,
-    );
-    notifyListeners();
-    return false;
   }
 
   void restartSamePlayers(WordPair pair) {

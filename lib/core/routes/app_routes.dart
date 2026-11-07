@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../features/impostor/screens/challenge_spin_wheel_screen.dart';
-import '../../features/impostor/screens/challenge_tod_screen.dart';
+import '../../features/impostor/screens/challenge_placeholder_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
 import '../../features/impostor/screens/result_screen.dart';
@@ -28,8 +27,7 @@ abstract final class AppRoutes {
   static const impostorVoting = '/impostor/voting';
   static const impostorElimination = '/impostor/elimination';
   static const impostorResult = '/impostor/result';
-  static const impostorSpinWheel = '/impostor/challenge/spinwheel';
-  static const impostorTod = '/impostor/challenge/tod';
+  static const impostorChallenge = '/impostor/challenge';
   static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
   static const tod = '/tod';
@@ -85,11 +83,8 @@ abstract final class AppRoutes {
       case impostorResult:
         page = const ResultScreen();
         break;
-      case impostorSpinWheel:
-        page = const ChallengeSpinWheelScreen();
-        break;
-      case impostorTod:
-        page = const ChallengeTodScreen();
+      case impostorChallenge:
+        page = const ChallengePlaceholderScreen();
         break;
       case wordBank:
         page = const WordBankScreen();

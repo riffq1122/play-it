@@ -45,11 +45,10 @@ void main() {
       expect(controller.roleCount.total, 4);
     });
 
-    test('Full flow with Mr. White guess and victory conditions', () {
+    test('Full flow with Mr. White guess, victory conditions, and challenge placeholder phase', () {
       final controller = ImpostorGameController(random: Random(10));
       controller.setPlayerCount(4); // Auto: 2 Civ, 1 Imp, 1 MW
       controller.setChallengesEnabled(true);
-      controller.setChallengeType(ChallengeType.truthOrDare);
 
       controller.startGame(const WordPair(first: 'Kopi', second: 'Teh'));
       expect(controller.state.phase, equals(GamePhase.reveal));
@@ -95,11 +94,9 @@ void main() {
       expect(controller.continueAfterElimination(), isTrue);
       expect(controller.state.phase, equals(GamePhase.result));
 
-      // Challenge turns for losing players
+      // Enter challenge placeholder phase
       controller.startChallenges();
       expect(controller.state.phase, equals(GamePhase.challenge));
-      expect(controller.nextChallengeTurn(), isFalse);
-      expect(controller.nextChallengeTurn(), isTrue);
     });
   });
 }

@@ -9,11 +9,6 @@ enum RoleMode {
   custom,
 }
 
-enum ChallengeType {
-  spinWheel,
-  truthOrDare,
-}
-
 enum Winner {
   civilian,
   impostor,

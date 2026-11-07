@@ -214,9 +214,7 @@ class ImpostorSetupScreen extends StatelessWidget {
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
                 enabled: controller.challengesEnabled,
-                selectedType: controller.challengeType,
                 onEnabledChanged: controller.setChallengesEnabled,
-                onTypeChanged: controller.setChallengeType,
               ),
             ],
           ),

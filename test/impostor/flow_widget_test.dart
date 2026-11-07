@@ -15,10 +15,11 @@ void main() {
   });
 
   testWidgets(
-    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Discussion -> Voting -> Elimination -> Result',
+    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
       gameController.setPlayerCount(3);
+      gameController.setChallengesEnabled(true);
       final wordBank = WordBankController();
 
       await tester.pumpWidget(
@@ -94,8 +95,23 @@ void main() {
       await tester.tap(find.text(ImpostorStrings.seeFinalResult));
       await tester.pumpAndSettle();
 
-      // Result Screen shows Mr. White Wins!
+      // Result Screen shows Mr. White Wins & button to proceed to challenge
       expect(find.text(ImpostorStrings.mrWhiteWinsTitle), findsOneWidget);
+      expect(find.text(ImpostorStrings.proceedToChallenge), findsOneWidget);
+
+      await tester.ensureVisible(find.text(ImpostorStrings.proceedToChallenge));
+      await tester.tap(find.text(ImpostorStrings.proceedToChallenge));
+      await tester.pumpAndSettle();
+
+      // Challenge Placeholder Screen
+      expect(
+        find.text(ImpostorStrings.challengeComingSoonTitle),
+        findsWidgets,
+      );
+      expect(
+        find.text(ImpostorStrings.challengeComingSoonMessage),
+        findsOneWidget,
+      );
       expect(find.text(ImpostorStrings.playAgainSamePlayers), findsOneWidget);
     },
   );
