@@ -5,15 +5,13 @@ import 'package:play_it_app/features/impostor/models/role.dart';
 
 void main() {
   group('GameRules Tests', () {
-    List<Player> buildPlayers() => const [
-      Player(id: 0, name: 'A', role: Role.civilian, word: 'Kopi'),
-      Player(id: 1, name: 'B', role: Role.impostor, word: 'Teh'),
-      Player(id: 2, name: 'C', role: Role.civilian, word: 'Kopi'),
-      Player(id: 3, name: 'D', role: Role.civilian, word: 'Kopi'),
-    ];
-
     test('eliminate marks only the targeted alive player as not alive', () {
-      final initial = buildPlayers();
+      const initial = [
+        Player(id: 0, name: 'A', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'B', role: Role.impostor, word: 'Teh'),
+        Player(id: 2, name: 'C', role: Role.civilian, word: 'Kopi'),
+        Player(id: 3, name: 'D', role: Role.mrWhite, word: null),
+      ];
       final after = GameRules.eliminate(initial, 2);
 
       expect(after[0].isAlive, isTrue);
@@ -23,59 +21,97 @@ void main() {
     });
 
     test('eliminate throws on invalid id or already eliminated player', () {
-      final initial = buildPlayers();
+      const initial = [
+        Player(id: 0, name: 'A', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'B', role: Role.impostor, word: 'Teh'),
+        Player(id: 2, name: 'C', role: Role.civilian, word: 'Kopi'),
+      ];
       expect(() => GameRules.eliminate(initial, 99), throwsArgumentError);
 
       final afterFirst = GameRules.eliminate(initial, 0);
       expect(() => GameRules.eliminate(afterFirst, 0), throwsStateError);
     });
 
-    test('Civilian wins immediately when Impostor is eliminated', () {
-      final initial = buildPlayers();
-      final after = GameRules.eliminate(initial, 1); // Impostor eliminated
-
-      expect(GameRules.checkWinner(after), equals(Winner.civilian));
-
-      final losers = GameRules.losers(after, Winner.civilian);
-      expect(losers.length, 1);
-      expect(losers.first.role, equals(Role.impostor));
-      expect(losers.first.name, equals('B'));
-    });
-
-    test('Game continues when a Civilian is eliminated and > 2 alive remain', () {
-      final initial = buildPlayers();
-      final afterOne = GameRules.eliminate(initial, 0); // 3 alive left
-
-      expect(GameRules.checkWinner(afterOne), isNull);
-    });
-
-    test('Impostor wins when 2 players remain alive and Impostor is alive', () {
-      final initial = buildPlayers();
-      final afterOne = GameRules.eliminate(initial, 0); // 3 alive
-      final afterTwo = GameRules.eliminate(afterOne, 2); // 2 alive (B & D)
-
-      expect(GameRules.checkWinner(afterTwo), equals(Winner.impostor));
-
-      // All civilians (both alive and eliminated) get the challenge
-      final losers = GameRules.losers(afterTwo, Winner.impostor);
-      expect(losers.map((p) => p.name).toList(), equals(['A', 'C', 'D']));
-      expect(losers.every((p) => p.role == Role.civilian), isTrue);
-    });
-
-    test('3-player edge case: first elimination always decides winner', () {
-      const threePlayers = [
-        Player(id: 0, name: 'P1', role: Role.impostor, word: 'Teh'),
-        Player(id: 1, name: 'P2', role: Role.civilian, word: 'Kopi'),
-        Player(id: 2, name: 'P3', role: Role.civilian, word: 'Kopi'),
+    test('Win condition (Mr. White = 0, 1 Impostor): Civilian wins when Impostor eliminated; Impostor wins when Impostor >= Civilian', () {
+      const players = [
+        Player(id: 0, name: 'C1', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'C2', role: Role.civilian, word: 'Kopi'),
+        Player(id: 2, name: 'C3', role: Role.civilian, word: 'Kopi'),
+        Player(id: 3, name: 'I1', role: Role.impostor, word: 'Teh'),
       ];
 
-      // Case A: Civilian eliminated -> 2 left -> Impostor wins
-      final civOut = GameRules.eliminate(threePlayers, 1);
-      expect(GameRules.checkWinner(civOut), equals(Winner.impostor));
+      // Eliminate Impostor -> Civilian wins immediately
+      final afterImpElim = GameRules.eliminate(players, 3);
+      expect(GameRules.checkWinner(afterImpElim), equals(Winner.civilian));
 
-      // Case B: Impostor eliminated -> Civilian wins
-      final impOut = GameRules.eliminate(threePlayers, 0);
-      expect(GameRules.checkWinner(impOut), equals(Winner.civilian));
+      // Eliminate C1 -> 2 Civilians vs 1 Impostor -> game continues
+      final afterC1 = GameRules.eliminate(players, 0);
+      expect(GameRules.checkWinner(afterC1), isNull);
+
+      // Eliminate C2 -> 1 Civilian vs 1 Impostor -> Impostor wins!
+      final afterC2 = GameRules.eliminate(afterC1, 1);
+      expect(GameRules.checkWinner(afterC2), equals(Winner.impostor));
+    });
+
+    test('Win condition (Multi-Impostor): Impostor wins as soon as alive Impostor >= alive Civilian (Mr. White not counted as Civilian)', () {
+      const players = [
+        Player(id: 0, name: 'C1', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'C2', role: Role.civilian, word: 'Kopi'),
+        Player(id: 2, name: 'C3', role: Role.civilian, word: 'Kopi'),
+        Player(id: 3, name: 'I1', role: Role.impostor, word: 'Teh'),
+        Player(id: 4, name: 'I2', role: Role.impostor, word: 'Teh'),
+        Player(id: 5, name: 'MW', role: Role.mrWhite, word: null),
+      ];
+
+      // Eliminate C1 -> 2 Civilians, 2 Impostors, 1 Mr. White alive.
+      // Because Impostor alive (2) >= Civilian alive (2), Impostor wins!
+      final afterC1 = GameRules.eliminate(players, 0);
+      expect(GameRules.checkWinner(afterC1), equals(Winner.impostor));
+    });
+
+    test('Win condition (with Mr. White): Civilian only wins after BOTH all Impostors and all Mr. Whites are eliminated', () {
+      const players = [
+        Player(id: 0, name: 'C1', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'C2', role: Role.civilian, word: 'Kopi'),
+        Player(id: 2, name: 'C3', role: Role.civilian, word: 'Kopi'),
+        Player(id: 3, name: 'I1', role: Role.impostor, word: 'Teh'),
+        Player(id: 4, name: 'MW', role: Role.mrWhite, word: null),
+      ];
+
+      // Eliminate I1 -> 3 Civilians & 1 Mr. White left -> Game continues!
+      final afterI1 = GameRules.eliminate(players, 3);
+      expect(GameRules.checkWinner(afterI1), isNull);
+
+      // Eliminate MW and MW guesses wrong -> Civilian wins!
+      final afterMW = GameRules.eliminate(afterI1, 4);
+      expect(
+        GameRules.checkWinner(afterMW, mrWhiteGuessedCorrectly: false),
+        equals(Winner.civilian),
+      );
+    });
+
+    test('Win condition (Mr. White): Mr. White wins by guessing Civilian word or surviving to final 2 without Impostors', () {
+      const players = [
+        Player(id: 0, name: 'C1', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'C2', role: Role.civilian, word: 'Kopi'),
+        Player(id: 2, name: 'I1', role: Role.impostor, word: 'Teh'),
+        Player(id: 3, name: 'MW', role: Role.mrWhite, word: null),
+      ];
+
+      // Case A: Mr. White eliminated and guesses Civilian word correctly
+      final afterMWElim = GameRules.eliminate(players, 3);
+      expect(GameRules.checkMrWhiteGuess('  kopi ', 'Kopi'), isTrue);
+      expect(GameRules.checkMrWhiteGuess('Teh', 'Kopi'), isFalse);
+      expect(
+        GameRules.checkWinner(afterMWElim, mrWhiteGuessedCorrectly: true),
+        equals(Winner.mrWhite),
+      );
+
+      // Case B: Impostor eliminated first, then C1 eliminated -> 2 players left (C2 and MW) -> Mr. White wins!
+      final afterI1 = GameRules.eliminate(players, 2);
+      expect(GameRules.checkWinner(afterI1), isNull); // 3 alive (C1, C2, MW)
+      final afterC1 = GameRules.eliminate(afterI1, 0); // 2 alive (C2, MW)
+      expect(GameRules.checkWinner(afterC1), equals(Winner.mrWhite));
     });
 
     test('duplicateNameIndexes detects case-insensitive duplicates', () {
@@ -95,4 +131,3 @@ void main() {
     });
   });
 }
-

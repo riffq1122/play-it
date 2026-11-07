@@ -15,7 +15,7 @@ class Player {
   final int id;
   final String name;
   final Role role;
-  final String word;
+  final String? word;
   final bool isAlive;
 
   Player copyWith({
@@ -23,13 +23,14 @@ class Player {
     String? name,
     Role? role,
     String? word,
+    bool clearWord = false,
     bool? isAlive,
   }) {
     return Player(
       id: id ?? this.id,
       name: name ?? this.name,
       role: role ?? this.role,
-      word: word ?? this.word,
+      word: clearWord ? null : (word ?? this.word),
       isAlive: isAlive ?? this.isAlive,
     );
   }

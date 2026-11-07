@@ -15,7 +15,7 @@ void main() {
 
   group('ImpostorSetupScreen Widget & Accessibility Tests', () {
     testWidgets(
-      'Stepper adjusts player count 3..12, duplicate names show error, and switch toggles challenge options',
+      'Stepper adjusts player count 3..12, shows 3-player warning, toggles Custom mode & blocks risky composition with dialog',
       (tester) async {
         final gameController = ImpostorGameController();
         final wordBank = WordBankController();
@@ -30,17 +30,77 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('4'), findsOneWidget);
+        expect(
+          find.text(
+            ImpostorStrings.roleCompositionSummary(
+              total: 4,
+              civilian: 2,
+              impostor: 1,
+              mrWhite: 1,
+            ),
+          ),
+          findsOneWidget,
+        );
 
-        // Decrease to 3 players
+        // Decrease to 3 players -> shows 3-player warning
         await tester.tap(
           find.bySemanticsLabel(ImpostorStrings.decreasePlayerSemanticLabel),
         );
         await tester.pumpAndSettle();
         expect(find.text('3'), findsOneWidget);
         expect(
-          find.text(ImpostorStrings.roleCompositionInfo(3)),
+          find.text(
+            ImpostorStrings.roleCompositionSummary(
+              total: 3,
+              civilian: 1,
+              impostor: 1,
+              mrWhite: 1,
+            ),
+          ),
           findsOneWidget,
         );
+        expect(find.text(ImpostorStrings.threePlayersWarning), findsOneWidget);
+
+        // Increase back to 4 players
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.increasePlayerSemanticLabel),
+        );
+        await tester.pumpAndSettle();
+
+        // Switch to Custom mode
+        await tester.tap(find.text(ImpostorStrings.modeCustom));
+        await tester.pumpAndSettle();
+
+        // Increase Impostor from 1 to 2 (with 4 players & 1 Mr. White -> 1 Civilian, 2 Impostor -> Risky!)
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.increaseImpostorSemanticLabel),
+        );
+        await tester.pumpAndSettle();
+        expect(gameController.isCompositionRisky, isTrue);
+
+        // Tap "Mulai Game" -> Risky composition dialog appears with "Ubah" button
+        await tester.ensureVisible(find.text(ImpostorStrings.startGame));
+        await tester.tap(find.text(ImpostorStrings.startGame));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(ImpostorStrings.riskyCompositionDialogTitle),
+          findsOneWidget,
+        );
+        expect(
+          find.text(ImpostorStrings.changeCompositionButton),
+          findsOneWidget,
+        );
+
+        // Dismiss dialog via "Ubah"
+        await tester.tap(find.text(ImpostorStrings.changeCompositionButton));
+        await tester.pumpAndSettle();
+
+        // Switch back to Auto mode
+        await tester.ensureVisible(find.text(ImpostorStrings.modeAuto));
+        await tester.tap(find.text(ImpostorStrings.modeAuto));
+        await tester.pumpAndSettle();
+        expect(gameController.isCompositionRisky, isFalse);
 
         // Enter duplicate name in first field -> match 'Player 2'
         await tester.enterText(find.byType(TextField).first, 'Player 2');
@@ -56,6 +116,7 @@ void main() {
         expect(gameController.canStartGame, isTrue);
 
         // Enable challenge switch
+        await tester.ensureVisible(find.byType(Switch));
         await tester.tap(find.byType(Switch));
         await tester.pumpAndSettle();
 

@@ -30,78 +30,42 @@ class PlayerCountStepper extends StatelessWidget {
       shadowColor: ClayColors.skyDeep,
       radius: ClayRadius.md,
       padding: const EdgeInsets.all(ClaySpace.s16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _StepButton(
-                icon: Icons.remove_rounded,
-                semanticLabel: ImpostorStrings.decreasePlayerSemanticLabel,
-                enabled: canDecrement,
-                onTap: () => onChanged(count - 1),
-              ),
-              Expanded(
-                child: Semantics(
-                  label: ImpostorStrings.playerCountLabel,
-                  value: ImpostorStrings.playerCountValue(count),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$count',
-                        style: ClayText.headline.copyWith(color: c.ink),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: ClaySpace.s4),
-                      Text(
-                        ImpostorStrings.playerCountValue(count),
-                        style: ClayText.caption.copyWith(color: c.ink),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              _StepButton(
-                icon: Icons.add_rounded,
-                semanticLabel: ImpostorStrings.increasePlayerSemanticLabel,
-                enabled: canIncrement,
-                onTap: () => onChanged(count + 1),
-              ),
-            ],
+          _StepButton(
+            icon: Icons.remove_rounded,
+            semanticLabel: ImpostorStrings.decreasePlayerSemanticLabel,
+            enabled: canDecrement,
+            onTap: () => onChanged(count - 1),
           ),
-          const SizedBox(height: ClaySpace.s12),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ClaySpace.s12,
-              vertical: ClaySpace.s8,
-            ),
-            decoration: BoxDecoration(
-              color: ClayColors.white.withValues(alpha: 0.72),
-              borderRadius: BorderRadius.circular(ClayRadius.pill),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.groups_rounded,
-                    size: 18,
-                    color: c.ink,
+          Expanded(
+            child: Semantics(
+              label: ImpostorStrings.playerCountLabel,
+              value: ImpostorStrings.playerCountValue(count),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$count',
+                    style: ClayText.headline.copyWith(color: c.ink),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(width: ClaySpace.s8),
-                Flexible(
-                  child: Text(
-                    ImpostorStrings.roleCompositionInfo(count),
+                  const SizedBox(height: ClaySpace.s4),
+                  Text(
+                    ImpostorStrings.playerCountValue(count),
                     style: ClayText.caption.copyWith(color: c.ink),
                     textAlign: TextAlign.center,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+          _StepButton(
+            icon: Icons.add_rounded,
+            semanticLabel: ImpostorStrings.increasePlayerSemanticLabel,
+            enabled: canIncrement,
+            onTap: () => onChanged(count + 1),
           ),
         ],
       ),

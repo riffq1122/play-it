@@ -15,8 +15,27 @@ import '../providers/impostor_game_controller.dart';
 import '../widgets/impostor_scaffold.dart';
 import '../widgets/role_badge.dart';
 
-class EliminationScreen extends StatelessWidget {
+class EliminationScreen extends StatefulWidget {
   const EliminationScreen({super.key});
+
+  @override
+  State<EliminationScreen> createState() => _EliminationScreenState();
+}
+
+class _EliminationScreenState extends State<EliminationScreen> {
+  final TextEditingController _guessController = TextEditingController();
+
+  @override
+  void dispose() {
+    _guessController.dispose();
+    super.dispose();
+  }
+
+  void _submitGuess(ImpostorGameController controller) {
+    final text = _guessController.text.trim();
+    if (text.isEmpty) return;
+    controller.submitMrWhiteGuess(text);
+  }
 
   void _continueNext(BuildContext context) {
     final controller = context.read<ImpostorGameController>();
@@ -31,17 +50,55 @@ class EliminationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
-    final state = context.watch<ImpostorGameController>().state;
+    final controller = context.watch<ImpostorGameController>();
+    final state = controller.state;
     final eliminated = state.lastEliminatedPlayer;
 
     if (eliminated == null) {
       return const SizedBox.shrink();
     }
 
-    final isImpostor = eliminated.role == Role.impostor;
-    final roleName = isImpostor
-        ? ImpostorStrings.roleImpostor
-        : ImpostorStrings.roleCivilian;
+    final role = eliminated.role;
+    final String roleName;
+    final Color surfaceColor;
+    final LinearGradient gradient;
+    final Color accentColor;
+    final IconData roleIcon;
+    final String statusMessage;
+
+    switch (role) {
+      case Role.impostor:
+        roleName = ImpostorStrings.roleImpostor;
+        surfaceColor = ClayColors.coralLight;
+        gradient = ClayColors.impostorGradient;
+        accentColor = ClayColors.coralDeep;
+        roleIcon = Icons.person_search_rounded;
+        statusMessage = ImpostorStrings.eliminationImpostorMessage;
+        break;
+      case Role.mrWhite:
+        roleName = ImpostorStrings.roleMrWhite;
+        surfaceColor = ClayColors.lavenderLight;
+        gradient = ClayColors.spinWheelGradient;
+        accentColor = ClayColors.lavenderDeep;
+        roleIcon = Icons.help_outline_rounded;
+        if (state.awaitingMrWhiteGuess) {
+          statusMessage = ImpostorStrings.eliminationMrWhiteMessage;
+        } else if (state.mrWhiteGuessCorrect == true) {
+          statusMessage = ImpostorStrings.mrWhiteGuessCorrectMessage;
+        } else {
+          statusMessage = ImpostorStrings.mrWhiteGuessWrongMessage;
+        }
+        break;
+      case Role.civilian:
+        roleName = ImpostorStrings.roleCivilian;
+        surfaceColor = ClayColors.amberLight;
+        gradient = ClayColors.handSlapGradient;
+        accentColor = ClayColors.amberDeep;
+        roleIcon = Icons.groups_rounded;
+        statusMessage = ImpostorStrings.eliminationCivilianMessage;
+        break;
+    }
+
     final hasWinner = state.winner != null;
 
     return ImpostorScaffold(
@@ -52,13 +109,9 @@ class EliminationScreen extends StatelessWidget {
         EntranceAnimation(
           index: 0,
           child: ClaySurface(
-            color: isImpostor ? ClayColors.coralLight : ClayColors.amberLight,
-            gradient: isImpostor
-                ? ClayColors.impostorGradient
-                : ClayColors.handSlapGradient,
-            shadowColor: isImpostor
-                ? ClayColors.coralDeep
-                : ClayColors.amberDeep,
+            color: surfaceColor,
+            gradient: gradient,
+            shadowColor: accentColor,
             radius: ClayRadius.lg,
             padding: const EdgeInsets.all(ClaySpace.s20),
             child: Column(
@@ -66,12 +119,8 @@ class EliminationScreen extends StatelessWidget {
               children: [
                 ClaySphere(
                   diameter: 64,
-                  color: isImpostor
-                      ? ClayColors.coralDeep
-                      : ClayColors.amberDeep,
-                  icon: isImpostor
-                      ? Icons.person_search_rounded
-                      : Icons.groups_rounded,
+                  color: accentColor,
+                  icon: roleIcon,
                   iconSize: 30,
                   hasHaloRing: true,
                 ),
@@ -84,9 +133,7 @@ class EliminationScreen extends StatelessWidget {
                 const SizedBox(height: ClaySpace.s12),
                 ClaySurface(
                   color: ClayColors.white,
-                  shadowColor: isImpostor
-                      ? ClayColors.coralDeep
-                      : ClayColors.amberDeep,
+                  shadowColor: accentColor,
                   radius: ClayRadius.md,
                   width: double.infinity,
                   padding: const EdgeInsets.all(ClaySpace.s16),
@@ -117,12 +164,44 @@ class EliminationScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: ClaySpace.s14),
                 Text(
-                  isImpostor
-                      ? ImpostorStrings.eliminationImpostorMessage
-                      : ImpostorStrings.eliminationCivilianMessage,
+                  statusMessage,
                   style: ClayText.caption.copyWith(color: c.ink),
                   textAlign: TextAlign.center,
                 ),
+                if (state.awaitingMrWhiteGuess) ...[
+                  const SizedBox(height: ClaySpace.s16),
+                  ClaySurface(
+                    color: ClayColors.white,
+                    shadowColor: accentColor,
+                    radius: ClayRadius.md,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ClaySpace.s14,
+                      vertical: ClaySpace.s8,
+                    ),
+                    child: TextField(
+                      controller: _guessController,
+                      onChanged: (_) => setState(() {}),
+                      onSubmitted: (_) => _submitGuess(controller),
+                      style: ClayText.cardTitleSm.copyWith(color: c.ink),
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: ImpostorStrings.mrWhiteGuessPrompt,
+                        labelStyle: ClayText.caption.copyWith(
+                          color: c.secondaryText,
+                        ),
+                        hintText: ImpostorStrings.mrWhiteGuessHint,
+                        hintStyle: ClayText.caption.copyWith(
+                          color: c.secondaryText,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: ClaySpace.s4,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -130,15 +209,22 @@ class EliminationScreen extends StatelessWidget {
         const SizedBox(height: ClaySpace.s20),
         EntranceAnimation(
           index: 1,
-          child: ClayButton(
-            label: hasWinner
-                ? ImpostorStrings.seeFinalResult
-                : ImpostorStrings.continueNextRound,
-            icon: hasWinner
-                ? Icons.emoji_events_rounded
-                : Icons.arrow_forward_rounded,
-            onTap: () => _continueNext(context),
-          ),
+          child: state.awaitingMrWhiteGuess
+              ? ClayButton(
+                  label: ImpostorStrings.submitGuessButton,
+                  icon: Icons.check_circle_outline_rounded,
+                  enabled: _guessController.text.trim().isNotEmpty,
+                  onTap: () => _submitGuess(controller),
+                )
+              : ClayButton(
+                  label: hasWinner
+                      ? ImpostorStrings.seeFinalResult
+                      : ImpostorStrings.continueNextRound,
+                  icon: hasWinner
+                      ? Icons.emoji_events_rounded
+                      : Icons.arrow_forward_rounded,
+                  onTap: () => _continueNext(context),
+                ),
         ),
       ],
     );

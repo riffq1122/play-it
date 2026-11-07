@@ -15,7 +15,7 @@ void main() {
   });
 
   testWidgets(
-    'End-to-end 3-player UI flow: Setup -> Word Reveal -> Discussion -> Voting -> Elimination -> Result',
+    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Discussion -> Voting -> Elimination -> Result',
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
       gameController.setPlayerCount(3);
@@ -30,16 +30,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Start Game
+      // Start Game (3 players Auto: 1 Civilian, 1 Impostor, 1 Mr. White)
       await tester.ensureVisible(find.text(ImpostorStrings.startGame));
       await tester.tap(find.text(ImpostorStrings.startGame));
       await tester.pumpAndSettle();
 
       // Player 1, 2, 3 reveal words
+      var sawMrWhiteScreen = false;
       for (var i = 0; i < 3; i++) {
         expect(find.text(ImpostorStrings.showWordButton), findsOneWidget);
         await tester.tap(find.text(ImpostorStrings.showWordButton));
         await tester.pumpAndSettle();
+
+        if (find
+            .text(ImpostorStrings.mrWhiteNoWordMessage)
+            .evaluate()
+            .isNotEmpty) {
+          sawMrWhiteScreen = true;
+        }
 
         final nextLabel = i == 2
             ? ImpostorStrings.hideAndStartDiscussionButton
@@ -47,6 +55,7 @@ void main() {
         await tester.tap(find.text(nextLabel));
         await tester.pumpAndSettle();
       }
+      expect(sawMrWhiteScreen, isTrue);
 
       // Discussion Screen
       expect(find.text(ImpostorStrings.roundTitle(1)), findsOneWidget);
@@ -56,7 +65,7 @@ void main() {
       await tester.tap(find.text(ImpostorStrings.proceedToVoting));
       await tester.pumpAndSettle();
 
-      // Voting Screen: select the Impostor so Civilians win
+      // Voting Screen: select the Impostor -> remaining alive are Civilian & Mr. White (2 players, 0 Impostor) -> Mr. White wins!
       final impostor = gameController.state.players.firstWhere(
         (p) => p.role == Role.impostor,
       );
@@ -85,8 +94,8 @@ void main() {
       await tester.tap(find.text(ImpostorStrings.seeFinalResult));
       await tester.pumpAndSettle();
 
-      // Result Screen shows Civilian Wins!
-      expect(find.text(ImpostorStrings.civilianWinsTitle), findsOneWidget);
+      // Result Screen shows Mr. White Wins!
+      expect(find.text(ImpostorStrings.mrWhiteWinsTitle), findsOneWidget);
       expect(find.text(ImpostorStrings.playAgainSamePlayers), findsOneWidget);
     },
   );

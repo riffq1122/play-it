@@ -51,9 +51,45 @@ class ResultScreen extends StatelessWidget {
     final c = context.clay;
     final controller = context.watch<ImpostorGameController>();
     final state = controller.state;
-    final civilianWon = state.winner == Winner.civilian;
+    final winner = state.winner ?? Winner.civilian;
     final challengesActive =
         state.settings.challengesEnabled && state.challengeQueue.isNotEmpty;
+
+    final Color bannerSurface;
+    final LinearGradient bannerGradient;
+    final Color bannerAccent;
+    final IconData bannerIcon;
+    final String bannerTitle;
+    final String bannerSubtitle;
+
+    switch (winner) {
+      case Winner.civilian:
+        bannerSurface = ClayColors.mintLight;
+        bannerGradient = ClayColors.barricadeGradient;
+        bannerAccent = ClayColors.mintDeep;
+        bannerIcon = Icons.emoji_events_rounded;
+        bannerTitle = ImpostorStrings.civilianWinsTitle;
+        bannerSubtitle = ImpostorStrings.civilianWinsSubtitle;
+        break;
+      case Winner.impostor:
+        bannerSurface = ClayColors.coralLight;
+        bannerGradient = ClayColors.impostorGradient;
+        bannerAccent = ClayColors.coralDeep;
+        bannerIcon = Icons.person_search_rounded;
+        bannerTitle = ImpostorStrings.impostorWinsTitle;
+        bannerSubtitle = ImpostorStrings.impostorWinsSubtitle;
+        break;
+      case Winner.mrWhite:
+        bannerSurface = ClayColors.lavenderLight;
+        bannerGradient = ClayColors.spinWheelGradient;
+        bannerAccent = ClayColors.lavenderDeep;
+        bannerIcon = Icons.help_outline_rounded;
+        bannerTitle = ImpostorStrings.mrWhiteWinsTitle;
+        bannerSubtitle = state.mrWhiteGuessCorrect == true
+            ? ImpostorStrings.mrWhiteWinsByGuessSubtitle
+            : ImpostorStrings.mrWhiteWinsBySurvivalSubtitle;
+        break;
+    }
 
     return ImpostorScaffold(
       title: ImpostorStrings.resultTitle,
@@ -63,41 +99,29 @@ class ResultScreen extends StatelessWidget {
         EntranceAnimation(
           index: 0,
           child: ClaySurface(
-            color: civilianWon ? ClayColors.mintLight : ClayColors.coralLight,
-            gradient: civilianWon
-                ? ClayColors.barricadeGradient
-                : ClayColors.impostorGradient,
-            shadowColor: civilianWon
-                ? ClayColors.mintDeep
-                : ClayColors.coralDeep,
+            color: bannerSurface,
+            gradient: bannerGradient,
+            shadowColor: bannerAccent,
             radius: ClayRadius.lg,
             padding: const EdgeInsets.all(ClaySpace.s20),
             child: Column(
               children: [
                 ClaySphere(
                   diameter: 64,
-                  color: civilianWon
-                      ? ClayColors.mintDeep
-                      : ClayColors.coralDeep,
-                  icon: civilianWon
-                      ? Icons.emoji_events_rounded
-                      : Icons.person_search_rounded,
+                  color: bannerAccent,
+                  icon: bannerIcon,
                   iconSize: 30,
                   hasHaloRing: true,
                 ),
                 const SizedBox(height: ClaySpace.s16),
                 Text(
-                  civilianWon
-                      ? ImpostorStrings.civilianWinsTitle
-                      : ImpostorStrings.impostorWinsTitle,
+                  bannerTitle,
                   style: ClayText.headline.copyWith(color: c.ink),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: ClaySpace.s8),
                 Text(
-                  civilianWon
-                      ? ImpostorStrings.civilianWinsSubtitle
-                      : ImpostorStrings.impostorWinsSubtitle,
+                  bannerSubtitle,
                   style: ClayText.caption.copyWith(color: c.ink),
                   textAlign: TextAlign.center,
                 ),

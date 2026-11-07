@@ -26,19 +26,50 @@ abstract final class GameRules {
     return List.unmodifiable(updated);
   }
 
-  /// Mengecek apakah sudah ada pemenang:
-  /// - Jika semua Impostor sudah tereliminasi -> [Winner.civilian]
-  /// - Jika pemain hidup tersisa <= 2 dan Impostor masih hidup -> [Winner.impostor]
-  /// - Selain itu -> `null` (game berlanjut)
-  static Winner? checkWinner(List<Player> players) {
-    final alive = players.where((p) => p.isAlive).toList(growable: false);
-    final impostorAlive = alive.any((p) => p.role == Role.impostor);
+  /// Mengecek apakah tebakan kata Civilian oleh Mr. White benar
+  /// (case-insensitive, mengabaikan spasi di awal/akhir/ganda).
+  static bool checkMrWhiteGuess(String guess, String civilianWord) {
+    String normalize(String s) =>
+        s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final normalizedGuess = normalize(guess);
+    if (normalizedGuess.isEmpty) return false;
+    return normalizedGuess == normalize(civilianWord);
+  }
 
-    if (!impostorAlive) {
+  /// Mengecek apakah sudah ada pemenang (dicek setiap selesai eliminasi):
+  /// - Mr. White menang jika:
+  ///   1) Menebak kata Civilian dengan benar saat tereliminasi ([mrWhiteGuessedCorrectly] == true).
+  ///   2) Tidak ada Impostor hidup, Mr. White masih hidup, dan tersisa <= 2 pemain hidup.
+  /// - Civilian menang jika:
+  ///   Semua Impostor dan semua Mr. White tereliminasi (dan tebakan Mr. White salah).
+  /// - Impostor menang jika:
+  ///   Impostor hidup >= Civilian hidup (Mr. White tidak dihitung sebagai Civilian).
+  /// - Selain itu -> `null` (game lanjut).
+  static Winner? checkWinner(
+    List<Player> players, {
+    bool mrWhiteGuessedCorrectly = false,
+  }) {
+    if (mrWhiteGuessedCorrectly) {
+      return Winner.mrWhite;
+    }
+
+    final alive = players.where((p) => p.isAlive).toList(growable: false);
+    final aliveCivilians =
+        alive.where((p) => p.role == Role.civilian).length;
+    final aliveImpostors =
+        alive.where((p) => p.role == Role.impostor).length;
+    final aliveMrWhites =
+        alive.where((p) => p.role == Role.mrWhite).length;
+
+    if (aliveImpostors == 0 && aliveMrWhites == 0) {
       return Winner.civilian;
     }
 
-    if (alive.length <= 2) {
+    if (aliveImpostors == 0 && aliveMrWhites > 0 && alive.length <= 2) {
+      return Winner.mrWhite;
+    }
+
+    if (aliveImpostors > 0 && aliveImpostors >= aliveCivilians) {
       return Winner.impostor;
     }
 
@@ -46,13 +77,21 @@ abstract final class GameRules {
   }
 
   /// Mengembalikan daftar pemain yang kalah sesuai pemenang:
-  /// - Jika [Winner.civilian] menang -> Impostor kalah.
-  /// - Jika [Winner.impostor] menang -> seluruh Civilian (hidup maupun tereliminasi) kalah.
+  /// - Jika [Winner.civilian] menang -> Impostor dan Mr. White kalah.
+  /// - Jika [Winner.impostor] menang -> Civilian dan Mr. White kalah.
+  /// - Jika [Winner.mrWhite] menang -> Civilian dan Impostor kalah.
   static List<Player> losers(List<Player> players, Winner winner) {
-    final losingRole =
-        winner == Winner.civilian ? Role.impostor : Role.civilian;
     return List.unmodifiable(
-      players.where((p) => p.role == losingRole),
+      players.where((p) {
+        switch (winner) {
+          case Winner.civilian:
+            return p.role != Role.civilian;
+          case Winner.impostor:
+            return p.role != Role.impostor;
+          case Winner.mrWhite:
+            return p.role != Role.mrWhite;
+        }
+      }),
     );
   }
 

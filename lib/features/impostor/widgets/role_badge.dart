@@ -18,15 +18,28 @@ class RoleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
-    final isImpostor = role == Role.impostor;
 
-    final bgColor = isImpostor ? ClayColors.coralLight : ClayColors.mintLight;
-    final iconData = isImpostor
-        ? Icons.person_search_rounded
-        : Icons.groups_rounded;
-    final label = isImpostor
-        ? ImpostorStrings.roleImpostor
-        : ImpostorStrings.roleCivilian;
+    final Color bgColor;
+    final IconData iconData;
+    final String label;
+
+    switch (role) {
+      case Role.civilian:
+        bgColor = ClayColors.mintLight;
+        iconData = Icons.groups_rounded;
+        label = ImpostorStrings.roleCivilian;
+        break;
+      case Role.impostor:
+        bgColor = ClayColors.coralLight;
+        iconData = Icons.person_search_rounded;
+        label = ImpostorStrings.roleImpostor;
+        break;
+      case Role.mrWhite:
+        bgColor = ClayColors.lavenderLight;
+        iconData = Icons.help_outline_rounded;
+        label = ImpostorStrings.roleMrWhite;
+        break;
+    }
 
     return ClayBadge(
       text: label,

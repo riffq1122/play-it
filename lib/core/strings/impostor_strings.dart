@@ -30,14 +30,36 @@ abstract final class ImpostorStrings {
   // Roles
   static const roleCivilian = 'Civilian';
   static const roleImpostor = 'Impostor';
+  static const roleMrWhite = 'Mr. White';
+
+  // Role Distribution Modes & Validation
+  static const modeAuto = 'Otomatis';
+  static const modeCustom = 'Kustom';
+  static const modeAutoSemanticLabel = 'Mode Otomatis';
+  static const modeCustomSemanticLabel = 'Mode Kustom';
+  static const threePlayersWarning =
+      'Mode 3 pemain sangat sulit untuk Civilian.';
+  static const compositionAdjustedSnackbar =
+      'Komposisi disesuaikan karena jumlah pemain berubah.';
+  static const riskyCompositionDialogTitle = 'Komposisi Berisiko';
+  static const changeCompositionButton = 'Ubah';
+  static const decreaseImpostorSemanticLabel = 'Kurangi jumlah Impostor';
+  static const increaseImpostorSemanticLabel = 'Tambah jumlah Impostor';
+  static const decreaseMrWhiteSemanticLabel = 'Kurangi jumlah Mr. White';
+  static const increaseMrWhiteSemanticLabel = 'Tambah jumlah Mr. White';
+  static const autoCalculatedBadge = 'Dihitung otomatis';
 
   // Word Reveal Screen
   static const passPhoneInstruction =
       'Berikan HP ke pemain ini. Pastikan pemain lain tidak mengintip layar.';
   static const tapToRevealPrompt = 'Ketuk tombol di bawah untuk melihat katamu';
   static const secretWordHeader = 'Kata rahasiamu';
+  static const mrWhiteNoWordMessage =
+      'Kamu Mr. White, kamu tidak punya kata.';
   static const rememberWordHint =
       'Ingat kata ini baik-baik, lalu sembunyikan sebelum memberikan HP ke pemain berikutnya.';
+  static const mrWhiteRememberHint =
+      'Berpura-puralah tahu kata rahasia dan dengarkan petunjuk pemain lain dengan saksama.';
   static const showWordButton = 'Lihat Kata';
   static const hideAndNextButton = 'Sembunyikan dan Lanjut';
   static const hideAndStartDiscussionButton = 'Sembunyikan dan Mulai Diskusi';
@@ -80,6 +102,15 @@ abstract final class ImpostorStrings {
       'Warga tidak bersalah telah tereliminasi. Penyusup masih bersembunyi di antara kalian!';
   static const eliminationImpostorMessage =
       'Penyusup berhasil tertangkap oleh warga!';
+  static const eliminationMrWhiteMessage =
+      'Mr. White tertangkap! Ia punya satu kesempatan menebak kata Civilian untuk mencuri kemenangan.';
+  static const mrWhiteGuessPrompt = 'Tebak kata Civilian';
+  static const mrWhiteGuessHint = 'Ketik tebakan kata Civilian';
+  static const submitGuessButton = 'Kirim Tebakan';
+  static const mrWhiteGuessCorrectMessage =
+      'Tebakan benar! Mr. White berhasil menebak kata Civilian dan memenangkan permainan!';
+  static const mrWhiteGuessWrongMessage =
+      'Tebakan salah! Mr. White gagal menebak kata Civilian.';
   static const continueNextRound = 'Lanjut ke Ronde Berikutnya';
   static const seeFinalResult = 'Lihat Hasil Akhir';
 
@@ -87,10 +118,16 @@ abstract final class ImpostorStrings {
   static const resultTitle = 'Hasil Permainan';
   static const civilianWinsTitle = 'Civilian Menang!';
   static const civilianWinsSubtitle =
-      'Penyusup berhasil ditemukan sebelum menguasai permainan.';
+      'Semua Impostor dan Mr. White berhasil dieliminasi oleh warga.';
   static const impostorWinsTitle = 'Impostor Menang!';
   static const impostorWinsSubtitle =
-      'Penyusup berhasil bertahan hingga tersisa 2 pemain terakhir.';
+      'Jumlah Impostor yang bertahan sudah menyamai atau melebihi Civilian.';
+  static const mrWhiteWinsTitle = 'Mr. White Menang!';
+  static const mrWhiteWinsByGuessSubtitle =
+      'Mr. White berhasil menebak kata rahasia Civilian dengan tepat!';
+  static const mrWhiteWinsBySurvivalSubtitle =
+      'Mr. White berhasil bertahan hingga 2 pemain terakhir tanpa Impostor tersisa!';
+  static const noWordLabel = 'Tanpa kata';
   static const secretWordsSection = 'Kata Rahasia';
   static const civilianWordLabel = 'Kata Civilian';
   static const impostorWordLabel = 'Kata Impostor';
@@ -141,6 +178,26 @@ abstract final class ImpostorStrings {
     return '1 Impostor dan $civilians Civilian';
   }
 
+  static String roleCompositionSummary({
+    required int total,
+    required int civilian,
+    required int impostor,
+    required int mrWhite,
+  }) =>
+      '$total pemain: $civilian Civilian, $impostor Impostor, $mrWhite Mr. White';
+
+  static String riskyCivilianLessThanOne(int civilian) =>
+      'Jumlah Civilian ($civilian) kurang dari 1. Kurangi Impostor atau Mr. White, atau tambah pemain.';
+
+  static String riskyImpostorExceedsCivilian(int impostor, int civilian) =>
+      'Jumlah Impostor ($impostor) melebihi Civilian ($civilian). Kurangi Impostor atau tambah pemain.';
+
+  static String riskyImpostorLessThanOne(int impostor) =>
+      'Jumlah Impostor ($impostor) minimal harus 1.';
+
+  static String riskyMrWhiteNegative(int mrWhite) =>
+      'Jumlah Mr. White ($mrWhite) tidak boleh negatif.';
+
   static String playerProgress(int current, int total) =>
       'Pemain $current dari $total';
   static String turnOf(String name) => 'Giliran: $name';
@@ -185,10 +242,26 @@ abstract final class ImpostorStrings {
     increasePlayerSemanticLabel,
     roleCivilian,
     roleImpostor,
+    roleMrWhite,
+    modeAuto,
+    modeCustom,
+    modeAutoSemanticLabel,
+    modeCustomSemanticLabel,
+    threePlayersWarning,
+    compositionAdjustedSnackbar,
+    riskyCompositionDialogTitle,
+    changeCompositionButton,
+    decreaseImpostorSemanticLabel,
+    increaseImpostorSemanticLabel,
+    decreaseMrWhiteSemanticLabel,
+    increaseMrWhiteSemanticLabel,
+    autoCalculatedBadge,
     passPhoneInstruction,
     tapToRevealPrompt,
     secretWordHeader,
+    mrWhiteNoWordMessage,
     rememberWordHint,
+    mrWhiteRememberHint,
     showWordButton,
     hideAndNextButton,
     hideAndStartDiscussionButton,
@@ -215,6 +288,12 @@ abstract final class ImpostorStrings {
     revealedRoleLabel,
     eliminationCivilianMessage,
     eliminationImpostorMessage,
+    eliminationMrWhiteMessage,
+    mrWhiteGuessPrompt,
+    mrWhiteGuessHint,
+    submitGuessButton,
+    mrWhiteGuessCorrectMessage,
+    mrWhiteGuessWrongMessage,
     continueNextRound,
     seeFinalResult,
     resultTitle,
@@ -222,6 +301,10 @@ abstract final class ImpostorStrings {
     civilianWinsSubtitle,
     impostorWinsTitle,
     impostorWinsSubtitle,
+    mrWhiteWinsTitle,
+    mrWhiteWinsByGuessSubtitle,
+    mrWhiteWinsBySurvivalSubtitle,
+    noWordLabel,
     secretWordsSection,
     civilianWordLabel,
     impostorWordLabel,

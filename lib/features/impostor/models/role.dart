@@ -1,6 +1,12 @@
 enum Role {
   civilian,
   impostor,
+  mrWhite,
+}
+
+enum RoleMode {
+  auto,
+  custom,
 }
 
 enum ChallengeType {
@@ -11,6 +17,7 @@ enum ChallengeType {
 enum Winner {
   civilian,
   impostor,
+  mrWhite,
 }
 
 enum GamePhase {

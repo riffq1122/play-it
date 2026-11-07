@@ -17,6 +17,8 @@ class GameState {
     this.round = 1,
     this.revealIndex = 0,
     this.lastEliminatedId,
+    this.awaitingMrWhiteGuess = false,
+    this.mrWhiteGuessCorrect,
     this.winner,
     this.clueOrder = const [],
     this.challengeQueue = const [],
@@ -31,6 +33,8 @@ class GameState {
   final int round;
   final int revealIndex;
   final int? lastEliminatedId;
+  final bool awaitingMrWhiteGuess;
+  final bool? mrWhiteGuessCorrect;
   final Winner? winner;
   final List<Player> clueOrder;
   final List<Player> challengeQueue;
@@ -73,6 +77,9 @@ class GameState {
     int? revealIndex,
     int? lastEliminatedId,
     bool clearLastEliminated = false,
+    bool? awaitingMrWhiteGuess,
+    bool? mrWhiteGuessCorrect,
+    bool clearMrWhiteGuess = false,
     Winner? winner,
     bool clearWinner = false,
     List<Player>? clueOrder,
@@ -90,6 +97,10 @@ class GameState {
       lastEliminatedId: clearLastEliminated
           ? null
           : (lastEliminatedId ?? this.lastEliminatedId),
+      awaitingMrWhiteGuess: awaitingMrWhiteGuess ?? this.awaitingMrWhiteGuess,
+      mrWhiteGuessCorrect: clearMrWhiteGuess
+          ? null
+          : (mrWhiteGuessCorrect ?? this.mrWhiteGuessCorrect),
       winner: clearWinner ? null : (winner ?? this.winner),
       clueOrder: clueOrder ?? this.clueOrder,
       challengeQueue: challengeQueue ?? this.challengeQueue,

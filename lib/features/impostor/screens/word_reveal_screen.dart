@@ -11,6 +11,7 @@ import '../../../widgets/clay/clay_button.dart';
 import '../../../widgets/clay/clay_sphere.dart';
 import '../../../widgets/clay/clay_surface.dart';
 import '../../../widgets/clay/entrance_animation.dart';
+import '../models/role.dart';
 import '../providers/impostor_game_controller.dart';
 import '../widgets/impostor_scaffold.dart';
 
@@ -51,6 +52,7 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
     final currentNumber = state.revealIndex + 1;
     final sphereColor =
         ClayColors.players[player.id % ClayColors.players.length];
+    final isMrWhite = player.role == Role.mrWhite || player.word == null;
 
     return ImpostorScaffold(
       title: ImpostorStrings.turnOf(player.name),
@@ -149,15 +151,20 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        player.word,
-                        style: ClayText.headline.copyWith(color: c.ink),
+                        isMrWhite
+                            ? ImpostorStrings.mrWhiteNoWordMessage
+                            : player.word!,
+                        style: (isMrWhite ? ClayText.title : ClayText.headline)
+                            .copyWith(color: c.ink),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ),
                   const SizedBox(height: ClaySpace.s12),
                   Text(
-                    ImpostorStrings.rememberWordHint,
+                    isMrWhite
+                        ? ImpostorStrings.mrWhiteRememberHint
+                        : ImpostorStrings.rememberWordHint,
                     style: ClayText.caption.copyWith(color: c.ink),
                     textAlign: TextAlign.center,
                   ),

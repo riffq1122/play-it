@@ -29,6 +29,7 @@ class PlayerTile extends StatelessWidget {
     final statusText = player.isAlive
         ? ImpostorStrings.statusAlive
         : ImpostorStrings.statusEliminated;
+    final wordText = player.word ?? ImpostorStrings.noWordLabel;
 
     return MergeSemantics(
       child: ClaySurface(
@@ -67,7 +68,7 @@ class PlayerTile extends StatelessWidget {
                   ),
                   const SizedBox(height: ClaySpace.s4),
                   Text(
-                    showWord ? '${player.word} · $statusText' : statusText,
+                    showWord ? '$wordText · $statusText' : statusText,
                     style: ClayText.caption.copyWith(color: c.secondaryText),
                   ),
                 ],
