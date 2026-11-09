@@ -18,11 +18,8 @@ void main() {
   });
 
   testWidgets(
-<<<<<<< HEAD
-    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Play Screen -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
-=======
-    'End-to-end 3-player UI flow: Setup -> Word Reveal -> Discussion -> Voting -> Elimination -> Result -> Challenge ToD',
->>>>>>> develop
+    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Play Screen -> Discussion -> Voting -> Elimination -> Result -> Challenge ToD',
+
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
       expect(gameController.playerCount, 3);
