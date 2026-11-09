@@ -15,7 +15,12 @@ import '../models/word_pair.dart';
 import '../providers/word_bank_controller.dart';
 
 class WordBankScreen extends StatefulWidget {
-  const WordBankScreen({super.key});
+  const WordBankScreen({
+    super.key,
+    this.isTransientMode = false,
+  });
+
+  final bool isTransientMode;
 
   @override
   State<WordBankScreen> createState() => _WordBankScreenState();
@@ -38,6 +43,7 @@ class _WordBankScreenState extends State<WordBankScreen> {
     final error = await controller.addPair(
       _firstController.text,
       _secondController.text,
+      overwrite: widget.isTransientMode,
     );
     if (!mounted) return;
 
@@ -52,6 +58,12 @@ class _WordBankScreenState extends State<WordBankScreen> {
     _firstController.clear();
     _secondController.clear();
     FocusScope.of(context).unfocus();
+
+    if (widget.isTransientMode) {
+      Navigator.pop(context);
+      return;
+    }
+
     setState(() {
       _feedbackMessage = ImpostorStrings.wordAddedSuccess;
       _isError = false;
@@ -161,6 +173,7 @@ class _WordBankScreenState extends State<WordBankScreen> {
     final c = context.clay;
     final wordBank = context.watch<WordBankController>();
     final customPairs = wordBank.customPairs;
+    final defaultPairs = wordBank.defaultPairs;
 
     return Scaffold(
       backgroundColor: c.background,
@@ -290,59 +303,94 @@ class _WordBankScreenState extends State<WordBankScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: ClaySpace.s20),
 
-                  // 2. Daftar pasangan kata buatan sendiri
-                  EntranceAnimation(
-                    index: 1,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const SectionTitle(
-                              ImpostorStrings.customWordsHeader,
-                            ),
-                            ClayBadge(
-                              text: ImpostorStrings.wordCountBadge(
-                                customPairs.length,
+                  if (!widget.isTransientMode) ...[
+                    const SizedBox(height: ClaySpace.s20),
+
+                    // 2. Daftar pasangan kata buatan sendiri
+                    EntranceAnimation(
+                      index: 1,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const SectionTitle(
+                                ImpostorStrings.customWordsHeader,
                               ),
-                              backgroundColor: ClayColors.lavenderLight,
-                              textColor: c.ink,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: ClaySpace.s10),
-                        if (customPairs.isEmpty)
-                          ClaySurface(
-                            color: c.surface,
-                            radius: ClayRadius.md,
-                            padding: const EdgeInsets.all(ClaySpace.s16),
-                            child: Text(
-                              ImpostorStrings.emptyCustomWords,
-                              style: ClayText.caption.copyWith(
-                                color: c.secondaryText,
+                              ClayBadge(
+                                text: ImpostorStrings.wordCountBadge(
+                                  customPairs.length,
+                                ),
+                                backgroundColor: ClayColors.lavenderLight,
+                                textColor: c.ink,
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        else
-                          for (var i = 0; i < customPairs.length; i++) ...[
-                            if (i > 0) const SizedBox(height: ClaySpace.s10),
-                            _WordPairTile(
-                              pair: customPairs[i],
-                              onDelete: () => _confirmAndDeletePair(
-                                context,
-                                wordBank,
-                                customPairs[i],
+                            ],
+                          ),
+                          const SizedBox(height: ClaySpace.s10),
+                          if (customPairs.isEmpty)
+                            ClaySurface(
+                              color: c.surface,
+                              radius: ClayRadius.md,
+                              padding: const EdgeInsets.all(ClaySpace.s16),
+                              child: Text(
+                                ImpostorStrings.emptyCustomWords,
+                                style: ClayText.caption.copyWith(
+                                  color: c.secondaryText,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
-                            ),
-                          ],
-                      ],
+                            )
+                          else
+                            for (var i = 0; i < customPairs.length; i++) ...[
+                              if (i > 0) const SizedBox(height: ClaySpace.s10),
+                              _WordPairTile(
+                                pair: customPairs[i],
+                                onDelete: () => _confirmAndDeletePair(
+                                  context,
+                                  wordBank,
+                                  customPairs[i],
+                                ),
+                              ),
+                            ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: ClaySpace.s20),
+
+                    // 3. Daftar pasangan kata bawaan (30)
+                    EntranceAnimation(
+                      index: 2,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const SectionLabel(
+                                ImpostorStrings.defaultWordsHeader,
+                              ),
+                              ClayBadge(
+                                text: ImpostorStrings.wordCountBadge(
+                                  defaultPairs.length,
+                                ),
+                                backgroundColor: c.well,
+                                textColor: c.ink,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: ClaySpace.s10),
+                          for (var i = 0; i < defaultPairs.length; i++) ...[
+                            if (i > 0) const SizedBox(height: ClaySpace.s10),
+                            _WordPairTile(pair: defaultPairs[i]),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

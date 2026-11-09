@@ -4,18 +4,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
+import 'package:play_it_app/core/strings/tod_strings.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/models/role.dart';
 import 'package:play_it_app/features/impostor/providers/impostor_game_controller.dart';
 import 'package:play_it_app/features/impostor/providers/word_bank_controller.dart';
+import 'package:play_it_app/features/tod/data/tod_bank_repository.dart';
 
 void main() {
   setUp(() {
     WordBankRepository.setMockInitialValues({});
+    TodBankRepository.setMockInitialValues({});
   });
 
   testWidgets(
+<<<<<<< HEAD
     'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Play Screen -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
+=======
+    'End-to-end 3-player UI flow: Setup -> Word Reveal -> Discussion -> Voting -> Elimination -> Result -> Challenge ToD',
+>>>>>>> develop
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
       expect(gameController.playerCount, 3);
@@ -116,15 +123,36 @@ void main() {
       await tester.tap(find.text(ImpostorStrings.proceedToChallenge));
       await tester.pumpAndSettle();
 
-      // Challenge Placeholder Screen
-      expect(
-        find.text(ImpostorStrings.challengeComingSoonTitle),
-        findsWidgets,
+      // Challenge ToD Screen: 2 losers (Civilian + Impostor) each draw 1 card
+      expect(find.text(TodStrings.chooseCardPrompt), findsOneWidget);
+
+      // Loser 1 picks Truth (blue card)
+      await tester.ensureVisible(
+        find.bySemanticsLabel(TodStrings.pickTruthSemanticLabel),
       );
-      expect(
-        find.text(ImpostorStrings.challengeComingSoonMessage),
-        findsOneWidget,
+      await tester.tap(
+        find.bySemanticsLabel(TodStrings.pickTruthSemanticLabel),
       );
+      await tester.pumpAndSettle();
+
+      expect(find.text(TodStrings.nextLoserButton), findsOneWidget);
+      await tester.ensureVisible(find.text(TodStrings.nextLoserButton));
+      await tester.tap(find.text(TodStrings.nextLoserButton));
+      await tester.pumpAndSettle();
+
+      // Loser 2 picks Dare (purple card)
+      await tester.ensureVisible(
+        find.bySemanticsLabel(TodStrings.pickDareSemanticLabel),
+      );
+      await tester.tap(find.bySemanticsLabel(TodStrings.pickDareSemanticLabel));
+      await tester.pumpAndSettle();
+
+      expect(find.text(TodStrings.finishChallengesButton), findsOneWidget);
+      await tester.ensureVisible(find.text(TodStrings.finishChallengesButton));
+      await tester.tap(find.text(TodStrings.finishChallengesButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(TodStrings.allChallengesDoneTitle), findsOneWidget);
       expect(find.text(ImpostorStrings.playAgainSamePlayers), findsOneWidget);
     },
   );

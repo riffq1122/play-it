@@ -5,6 +5,15 @@ import 'package:play_it_app/features/impostor/logic/game_rules.dart';
 import 'package:play_it_app/features/impostor/models/player.dart';
 import 'package:play_it_app/features/impostor/models/role.dart';
 
+List<Player> buildPlayers() {
+  return [
+    const Player(id: 0, name: 'C1', role: Role.civilian, word: 'Kopi'),
+    const Player(id: 1, name: 'C2', role: Role.civilian, word: 'Kopi'),
+    const Player(id: 2, name: 'I1', role: Role.impostor, word: 'Teh'),
+    const Player(id: 3, name: 'MW', role: Role.mrWhite, word: null),
+  ];
+}
+
 void main() {
   group('GameRules Tests', () {
     test('eliminate marks only the targeted alive player as not alive', () {

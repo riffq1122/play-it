@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 abstract final class ClayText {
   static const _display = 'Fredoka';
@@ -74,5 +75,25 @@ abstract final class ClayText {
     fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: 0.2,
+  );
+
+  // TOD (Truth or Dare) Inter Styles
+  static TextStyle get todTag => GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 3.0,
+    height: 1.2,
+  );
+
+  static TextStyle get todPrompt => GoogleFonts.inter(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+
+  static TextStyle get todButton => GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
   );
 }

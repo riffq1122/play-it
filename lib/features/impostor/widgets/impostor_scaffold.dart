@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/strings/impostor_strings.dart';
@@ -7,6 +8,7 @@ import '../../../theme/clay_text.dart';
 import '../../../theme/clay_tokens.dart';
 import '../../../widgets/clay/clay_pressable.dart';
 import '../../../widgets/clay/clay_surface.dart';
+import '../providers/word_bank_controller.dart';
 
 class ImpostorScaffold extends StatelessWidget {
   const ImpostorScaffold({
@@ -16,6 +18,7 @@ class ImpostorScaffold extends StatelessWidget {
     required this.children,
     this.trailingAction,
     this.drawer,
+    this.endDrawer,
     this.confirmExitOnBack = false,
     this.onBack,
   });
@@ -25,6 +28,7 @@ class ImpostorScaffold extends StatelessWidget {
   final List<Widget> children;
   final Widget? trailingAction;
   final Widget? drawer;
+  final Widget? endDrawer;
   final bool confirmExitOnBack;
   final VoidCallback? onBack;
 
@@ -125,6 +129,7 @@ class ImpostorScaffold extends StatelessWidget {
     if (confirmExitOnBack) {
       final shouldExit = await _showExitDialog(context);
       if (!shouldExit || !context.mounted) return;
+      context.read<WordBankController>().clearCustomWord();
       Navigator.of(context).popUntil(
         (route) =>
             route.settings.name == AppRoutes.impostor || route.isFirst,
@@ -132,6 +137,9 @@ class ImpostorScaffold extends StatelessWidget {
       return;
     }
 
+    if (ModalRoute.of(context)?.settings.name == AppRoutes.impostor) {
+      context.read<WordBankController>().clearCustomWord();
+    }
     Navigator.of(context).maybePop();
   }
 
@@ -142,6 +150,7 @@ class ImpostorScaffold extends StatelessWidget {
     final scaffold = Scaffold(
       backgroundColor: c.background,
       drawer: drawer,
+      endDrawer: endDrawer,
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -229,6 +238,7 @@ class ImpostorScaffold extends StatelessWidget {
         if (didPop) return;
         final shouldExit = await _showExitDialog(context);
         if (shouldExit && context.mounted) {
+          context.read<WordBankController>().clearCustomWord();
           Navigator.of(context).popUntil(
             (route) =>
                 route.settings.name == AppRoutes.impostor || route.isFirst,

@@ -19,6 +19,13 @@ abstract final class ImpostorStrings {
   static const playerCountLabel = 'Jumlah pemain';
   static const playerNamesLabel = 'Nama pemain';
   static const roleDistributionLabel = 'Pembagian peran';
+  static const wordBankSourceLabel = 'Sumber bank kata';
+  static const wordSourceDefault = 'Bawaan';
+  static const wordSourceCustom = 'Tambahan';
+  static const wordSourceDefaultSemanticLabel = 'Sumber kata Bawaan';
+  static const wordSourceCustomSemanticLabel = 'Sumber kata Tambahan';
+  static const emptyCustomWordsSnackbar =
+      'Kata tambahan masih kosong. Silakan pilih opsi Tambahan untuk mengisi kata.';
   static const challengeSectionTitle = 'Tantangan hukuman';
   static const enableChallengeLabel = 'Aktifkan tantangan untuk yang kalah';
   static const enableChallengeSubtitle =
@@ -129,11 +136,6 @@ abstract final class ImpostorStrings {
   static const playAgainSamePlayers = 'Main Lagi (Pemain Sama)';
   static const resetSetup = 'Pengaturan Ulang';
 
-  // Challenge Placeholder Screen
-  static const challengeComingSoonTitle = 'Tantangan segera hadir';
-  static const challengeComingSoonMessage =
-      'Fitur tantangan untuk pemain yang kalah sedang dikerjakan.';
-
   // Word Bank Screen
   static const addWordPairHeader = 'Tambah pasangan kata baru';
   static const firstWordHint = 'Kata pertama (misal: Kopi)';
@@ -217,6 +219,12 @@ abstract final class ImpostorStrings {
     playerCountLabel,
     playerNamesLabel,
     roleDistributionLabel,
+    wordBankSourceLabel,
+    wordSourceDefault,
+    wordSourceCustom,
+    wordSourceDefaultSemanticLabel,
+    wordSourceCustomSemanticLabel,
+    emptyCustomWordsSnackbar,
     challengeSectionTitle,
     enableChallengeLabel,
     enableChallengeSubtitle,
@@ -294,8 +302,6 @@ abstract final class ImpostorStrings {
     proceedToChallenge,
     playAgainSamePlayers,
     resetSetup,
-    challengeComingSoonTitle,
-    challengeComingSoonMessage,
     addWordPairHeader,
     firstWordHint,
     secondWordHint,

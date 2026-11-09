@@ -31,11 +31,13 @@ class ResultScreen extends StatelessWidget {
   void _playAgainSamePlayers(BuildContext context) {
     final gameController = context.read<ImpostorGameController>();
     final wordBank = context.read<WordBankController>();
+    wordBank.clearCustomWord();
     gameController.restartSamePlayers(wordBank.randomPair());
     Navigator.of(context).pushReplacementNamed(AppRoutes.impostorReveal);
   }
 
   void _resetToSetup(BuildContext context) {
+    context.read<WordBankController>().clearCustomWord();
     context.read<ImpostorGameController>().resetToSetup();
     Navigator.of(context).popUntil(
       (route) => route.settings.name == AppRoutes.impostor || route.isFirst,

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
@@ -12,7 +13,7 @@ void main() {
       WordBankRepository.setMockInitialValues({});
     });
 
-    test('Starts with 30 default pairs and adds/persists custom pairs', () async {
+    test('Starts with 30 default pairs and supports both regular add and transient overwrite', () async {
       final controller = WordBankController();
       await controller.load();
 
@@ -25,18 +26,25 @@ void main() {
       expect(controller.customPairs.length, 1);
       expect(controller.totalCount, 31);
 
-      // Verify persistence in a new controller instance
-      final reloaded = WordBankController();
-      await reloaded.load();
-      expect(reloaded.customPairs.length, 1);
-      expect(
-        reloaded.customPairs.first,
-        equals(const WordPair(first: 'Jeruk', second: 'Lemon', isCustom: true)),
-      );
+      // Regular add appends to customPairs
+      final err2 = await controller.addPair('Mangga', 'Pepaya');
+      expect(err2, isNull);
+      expect(controller.customPairs.length, 2);
 
-      // Remove custom pair
-      await reloaded.removeCustomPair(reloaded.customPairs.first);
-      expect(reloaded.customPairs, isEmpty);
+      // Transient overwrite replaces with a single custom pair and switches to customOnly
+      final err3 = await controller.addPair('Durian', 'Nangka', overwrite: true);
+      expect(err3, isNull);
+      expect(controller.customPairs.length, 1);
+      expect(
+        controller.customPairs.first,
+        equals(const WordPair(first: 'Durian', second: 'Nangka', isCustom: true)),
+      );
+      expect(controller.mode, WordBankMode.customOnly);
+
+      // Clear custom word resets to empty and defaultOnly mode
+      await controller.clearCustomWord();
+      expect(controller.customPairs, isEmpty);
+      expect(controller.mode, WordBankMode.defaultOnly);
     });
 
     test('Validates empty, identical, and duplicate word pairs', () async {
@@ -58,51 +66,60 @@ void main() {
       );
     });
 
-    testWidgets('Delete button shows confirmation dialog before deleting', (tester) async {
+    test('WordBankMode controls randomPair source between defaultOnly and customOnly', () async {
+      final controller = WordBankController();
+      await controller.load();
+
+      // Default mode is defaultOnly
+      expect(controller.mode, WordBankMode.defaultOnly);
+
+      // Add transient custom pair -> switches to customOnly and returns the single custom pair
+      await controller.addPair('Jeruk', 'Lemon', overwrite: true);
+      expect(controller.mode, WordBankMode.customOnly);
+      expect(
+        controller.randomPair(),
+        equals(const WordPair(first: 'Jeruk', second: 'Lemon', isCustom: true)),
+      );
+
+      controller.setMode(WordBankMode.defaultOnly);
+      expect(controller.randomPair().isCustom, isFalse);
+
+      // Clearing the custom pair resets mode to defaultOnly
+      controller.setMode(WordBankMode.customOnly);
+      await controller.clearCustomWord();
+      expect(controller.mode, WordBankMode.defaultOnly);
+    });
+
+    testWidgets('Submitting a custom pair in WordBankScreen saves it and auto-pops back to setup', (tester) async {
       final wordBank = WordBankController();
       await wordBank.load();
-      await wordBank.addPair('Jeruk', 'Lemon');
 
       await tester.pumpWidget(
         PlayItApp(
-          initialRoute: AppRoutes.wordBank,
+          initialRoute: AppRoutes.impostor,
           wordBankController: wordBank,
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Jeruk'), findsOneWidget);
-      expect(find.text('Lemon'), findsOneWidget);
-
-      // Tap delete button -> opens confirmation dialog
-      final deleteBtn = find.bySemanticsLabel(
-        ImpostorStrings.deletePairSemanticLabel('Jeruk', 'Lemon'),
-      );
-      await tester.tap(deleteBtn);
+      // Tap "Tambahan" in setup screen -> sets mode to customOnly & navigates to WordBankScreen
+      await tester.ensureVisible(find.text(ImpostorStrings.wordSourceCustom));
+      await tester.tap(find.text(ImpostorStrings.wordSourceCustom));
       await tester.pumpAndSettle();
 
-      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsOneWidget);
-      expect(find.text(ImpostorStrings.cancel), findsOneWidget);
-      expect(find.text(ImpostorStrings.deleteWordButton), findsOneWidget);
+      expect(wordBank.mode, WordBankMode.customOnly);
+      expect(find.text(ImpostorStrings.addWordPairHeader), findsOneWidget);
+      expect(find.text(ImpostorStrings.customWordsHeader), findsNothing);
 
-      // Tap "Batal" -> closes dialog without deleting
-      await tester.tap(find.text(ImpostorStrings.cancel));
+      // Enter custom pair and submit -> auto-pops back to setup screen
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Jeruk');
+      await tester.enterText(fields.at(1), 'Lemon');
+      await tester.tap(find.text(ImpostorStrings.addWordPairButton));
       await tester.pumpAndSettle();
 
-      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsNothing);
       expect(wordBank.customPairs.length, 1);
-      expect(find.text('Jeruk'), findsOneWidget);
-
-      // Tap delete button again -> tap "Hapus" -> deletes and closes dialog
-      await tester.tap(deleteBtn);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text(ImpostorStrings.deleteWordButton));
-      await tester.pumpAndSettle();
-
-      expect(find.text(ImpostorStrings.deleteWordConfirmMessage), findsNothing);
-      expect(wordBank.customPairs, isEmpty);
-      expect(find.text('Jeruk'), findsNothing);
+      expect(find.text(ImpostorStrings.startGame), findsOneWidget);
     });
   });
 }
