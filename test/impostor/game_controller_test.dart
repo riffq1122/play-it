@@ -9,34 +9,37 @@ void main() {
   group('ImpostorGameController Mode & Flow Tests', () {
     test('Auto <-> Custom mode preserves custom values and auto-adjusts when player count shrinks', () {
       final controller = ImpostorGameController(random: Random(10));
+      expect(controller.playerCount, 3);
+      expect(controller.state.settings.playerNames.length, 3);
+
       controller.setPlayerCount(8);
 
-      // Default is Auto: 8 players -> 4 Civ, 3 Imp, 1 MW
+      // Default is Auto: 8 players -> 5 Civ, 2 Imp, 1 MW
       expect(controller.roleMode, equals(RoleMode.auto));
-      expect(controller.roleCount.civilian, 4);
-      expect(controller.roleCount.impostor, 3);
+      expect(controller.roleCount.civilian, 5);
+      expect(controller.roleCount.impostor, 2);
       expect(controller.roleCount.mrWhite, 1);
 
       // Switch Auto -> Custom: initial custom values equal current Auto composition
       controller.setRoleMode(RoleMode.custom);
       expect(controller.roleMode, equals(RoleMode.custom));
-      expect(controller.roleCount.impostor, 3);
+      expect(controller.roleCount.impostor, 2);
       expect(controller.roleCount.mrWhite, 1);
 
-      // Modify custom values: Impostor = 2, Mr. White = 2 (Civilian = 4)
-      controller.setCustomImpostor(2);
-      controller.setCustomMrWhite(2);
+      // Modify custom values: Impostor = 3, Mr. White = 1 (Civilian = 4)
+      controller.setCustomImpostor(3);
+      controller.setCustomMrWhite(1);
       expect(controller.roleCount.civilian, 4);
       expect(controller.isCompositionRisky, isFalse);
 
-      // Switch Custom -> Auto -> Custom: custom values (2 Imp, 2 MW) are preserved
+      // Switch Custom -> Auto -> Custom: custom values (3 Imp, 1 MW) are preserved
       controller.setRoleMode(RoleMode.auto);
-      expect(controller.roleCount.impostor, 3);
+      expect(controller.roleCount.impostor, 2);
       expect(controller.roleCount.mrWhite, 1);
 
       controller.setRoleMode(RoleMode.custom);
-      expect(controller.roleCount.impostor, 2);
-      expect(controller.roleCount.mrWhite, 2);
+      expect(controller.roleCount.impostor, 3);
+      expect(controller.roleCount.mrWhite, 1);
 
       // Shrink player count to 4 while in Custom mode -> auto-corrects and returns true
       final wasAdjusted = controller.setPlayerCount(4);

@@ -133,7 +133,12 @@ void main() {
     });
 
     test('clueOrder shuffles players randomly using Fisher-Yates', () {
-      final players = buildPlayers();
+      const players = [
+        Player(id: 0, name: 'A', role: Role.civilian, word: 'Kopi'),
+        Player(id: 1, name: 'B', role: Role.impostor, word: 'Teh'),
+        Player(id: 2, name: 'C', role: Role.civilian, word: 'Kopi'),
+        Player(id: 3, name: 'D', role: Role.mrWhite, word: null),
+      ];
       final orderings = <String>{};
 
       for (var seed = 0; seed < 20; seed++) {

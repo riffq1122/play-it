@@ -15,14 +15,10 @@ void main() {
   });
 
   testWidgets(
-<<<<<<< HEAD
-    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
-=======
-    'End-to-end 3-player UI flow: Setup -> Word Reveal -> Play Screen -> Discussion -> Voting -> Elimination -> Result',
->>>>>>> develop
+    'End-to-end 3-player UI flow: Setup -> Word Reveal (including Mr. White) -> Play Screen -> Discussion -> Voting -> Elimination -> Result -> Challenge Placeholder',
     (tester) async {
       final gameController = ImpostorGameController(random: Random(1));
-      gameController.setPlayerCount(3);
+      expect(gameController.playerCount, 3);
       gameController.setChallengesEnabled(true);
       final wordBank = WordBankController();
 

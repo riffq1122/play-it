@@ -9,7 +9,7 @@ class GameState {
   const GameState({
     this.phase = GamePhase.setup,
     this.settings = const GameSettings(
-      playerNames: ['Player 1', 'Player 2', 'Player 3', 'Player 4'],
+      playerNames: ['Player 1', 'Player 2', 'Player 3'],
     ),
     this.players = const [],
     this.civilianWord = '',

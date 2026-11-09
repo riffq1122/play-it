@@ -30,25 +30,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('4'), findsOneWidget);
-        expect(
-          find.text(
-            ImpostorStrings.roleCompositionSummary(
-              total: 4,
-              civilian: 2,
-              impostor: 1,
-              mrWhite: 1,
-            ),
-          ),
-          findsOneWidget,
-        );
-
-        // Decrease to 3 players -> shows 3-player warning
-        await tester.tap(
-          find.bySemanticsLabel(ImpostorStrings.decreasePlayerSemanticLabel),
-        );
-        await tester.pumpAndSettle();
+        // Default opens at 3 players with 1 Civilian, 1 Impostor, 1 Mr. White and 3-player warning
+        expect(gameController.playerCount, 3);
         expect(find.text('3'), findsOneWidget);
+        expect(find.byType(TextField), findsNWidgets(3));
         expect(
           find.text(
             ImpostorStrings.roleCompositionSummary(
@@ -62,11 +47,32 @@ void main() {
         );
         expect(find.text(ImpostorStrings.threePlayersWarning), findsOneWidget);
 
-        // Increase back to 4 players
+        // Decrease button is disabled at 3 players (minimum)
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.decreasePlayerSemanticLabel),
+        );
+        await tester.pumpAndSettle();
+        expect(gameController.playerCount, 3);
+
+        // Increase to 4 players -> 2 Civilian, 1 Impostor, 1 Mr. White and hides 3-player warning
         await tester.tap(
           find.bySemanticsLabel(ImpostorStrings.increasePlayerSemanticLabel),
         );
         await tester.pumpAndSettle();
+        expect(find.text('4'), findsOneWidget);
+        expect(find.byType(TextField), findsNWidgets(4));
+        expect(
+          find.text(
+            ImpostorStrings.roleCompositionSummary(
+              total: 4,
+              civilian: 2,
+              impostor: 1,
+              mrWhite: 1,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(ImpostorStrings.threePlayersWarning), findsNothing);
 
         // Switch to Custom mode
         await tester.tap(find.text(ImpostorStrings.modeCustom));

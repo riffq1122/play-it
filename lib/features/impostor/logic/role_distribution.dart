@@ -52,7 +52,7 @@ abstract final class RoleDistribution {
   /// Menghitung komposisi peran otomatis berdasarkan jumlah pemain [n] (3..12).
   /// Rumus:
   /// - mrWhite = 1 (selalu)
-  /// - impostor = 1 (3-4), 2 (5-7), 3 (8-10), 4 (11-12)
+  /// - impostor = 1 (3-6), 2 (7-9), 3 (10-12)
   /// - civilian = n - impostor - mrWhite
   static RoleCount auto(int n) {
     if (n < minPlayers || n > maxPlayers) {
@@ -65,14 +65,12 @@ abstract final class RoleDistribution {
 
     const mrWhite = 1;
     final int impostor;
-    if (n <= 4) {
+    if (n <= 6) {
       impostor = 1;
-    } else if (n <= 7) {
+    } else if (n <= 9) {
       impostor = 2;
-    } else if (n <= 10) {
-      impostor = 3;
     } else {
-      impostor = 4;
+      impostor = 3;
     }
 
     final civilian = n - impostor - mrWhite;

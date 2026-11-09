@@ -13,14 +13,14 @@ void main() {
       const expectedTable = <int, (int civilian, int impostor, int mrWhite)>{
         3: (1, 1, 1),
         4: (2, 1, 1),
-        5: (2, 2, 1),
-        6: (3, 2, 1),
+        5: (3, 1, 1),
+        6: (4, 1, 1),
         7: (4, 2, 1),
-        8: (4, 3, 1),
-        9: (5, 3, 1),
+        8: (5, 2, 1),
+        9: (6, 2, 1),
         10: (6, 3, 1),
-        11: (6, 4, 1),
-        12: (7, 4, 1),
+        11: (7, 3, 1),
+        12: (8, 3, 1),
       };
 
       for (var n = 3; n <= 12; n++) {
@@ -121,7 +121,7 @@ void main() {
   group('assignRoles Tests', () {
     test('Assigns exact role counts, Mr. White has null word, and Civilian/Impostor get distinct words', () {
       final names = List.generate(8, (i) => 'Player ${i + 1}');
-      final counts = RoleDistribution.auto(8); // 4 Civ, 3 Imp, 1 MW
+      final counts = RoleDistribution.auto(8); // 5 Civ, 2 Imp, 1 MW
       final result = assignRoles(names, counts, samplePair, random: Random(42));
 
       expect(result.players.length, 8);
@@ -132,8 +132,8 @@ void main() {
       final mrWhites =
           result.players.where((p) => p.role == Role.mrWhite).toList();
 
-      expect(civilians.length, 4);
-      expect(impostors.length, 3);
+      expect(civilians.length, 5);
+      expect(impostors.length, 2);
       expect(mrWhites.length, 1);
 
       expect(result.civilianWord, isNot(equals(result.impostorWord)));
@@ -155,7 +155,7 @@ void main() {
 
     test('Shuffles roles randomly across repeated calls (does not depend on name input order)', () {
       final names = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eka', 'Fajar'];
-      final counts = RoleDistribution.auto(6); // 3 Civ, 2 Imp, 1 MW
+      final counts = RoleDistribution.auto(6); // 4 Civ, 1 Imp, 1 MW
       final patterns = <String>{};
 
       for (var seed = 0; seed < 20; seed++) {

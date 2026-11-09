@@ -22,7 +22,7 @@ class ImpostorGameController extends ChangeNotifier {
   GameState get state => _state;
 
   // Draft setup state
-  int _playerCount = 4;
+  int _playerCount = RoleAssigner.minPlayers;
   RoleMode _roleMode = RoleMode.auto;
   int _customImpostor = 1;
   int _customMrWhite = 1;
