@@ -19,6 +19,7 @@ import '../widgets/impostor_scaffold.dart';
 import '../widgets/player_count_stepper.dart';
 import '../widgets/player_name_field.dart';
 import '../widgets/role_mode_selector.dart';
+import 'word_bank_screen.dart';
 
 class ImpostorSetupScreen extends StatelessWidget {
   const ImpostorSetupScreen({super.key});
@@ -115,8 +116,28 @@ class ImpostorSetupScreen extends StatelessWidget {
     WordBankController wordBank,
     WordBankMode targetMode,
   ) {
-    if ((targetMode == WordBankMode.customOnly ||
-            targetMode == WordBankMode.mixed) &&
+    wordBank.setMode(targetMode);
+    if (targetMode == WordBankMode.customOnly) {
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => const WordBankScreen(isTransientMode: true),
+        ),
+      );
+    }
+  }
+
+  void _startGame(BuildContext context) {
+    final gameController = context.read<ImpostorGameController>();
+    if (gameController.duplicateNameIndexes.isNotEmpty) return;
+
+    if (gameController.isCompositionRisky) {
+      _showRiskyCompositionDialog(context, gameController.compositionErrors);
+      return;
+    }
+
+    final wordBank = context.read<WordBankController>();
+    if (wordBank.mode == WordBankMode.customOnly &&
         wordBank.customPairs.isEmpty) {
       final c = context.clay;
       ScaffoldMessenger.of(context)
@@ -136,19 +157,7 @@ class ImpostorSetupScreen extends StatelessWidget {
         );
       return;
     }
-    wordBank.setMode(targetMode);
-  }
 
-  void _startGame(BuildContext context) {
-    final gameController = context.read<ImpostorGameController>();
-    if (gameController.duplicateNameIndexes.isNotEmpty) return;
-
-    if (gameController.isCompositionRisky) {
-      _showRiskyCompositionDialog(context, gameController.compositionErrors);
-      return;
-    }
-
-    final wordBank = context.read<WordBankController>();
     final pair = wordBank.randomPair();
     gameController.startGame(pair);
     Navigator.of(context).pushNamed(AppRoutes.impostorReveal);
@@ -161,27 +170,29 @@ class ImpostorSetupScreen extends StatelessWidget {
     final wordBank = context.watch<WordBankController>();
     final activeNames = controller.activePlayerNames;
     final duplicates = controller.duplicateNameIndexes;
-    final hasCustomWords = wordBank.customPairs.isNotEmpty;
 
     return ImpostorScaffold(
       title: ImpostorStrings.title,
       subtitle: ImpostorStrings.setupSubtitle,
-      trailingAction: ClayPressable(
-        onTap: () => Navigator.of(context).pushNamed(AppRoutes.wordBank),
-        semanticLabel: ImpostorStrings.wordBankTooltip,
-        builder: (context, pressed) => ClaySurface(
-          color: ClayColors.white,
-          shadowColor: ClayColors.coralDeep,
-          radius: ClayRadius.sm,
-          pressed: pressed,
-          width: ClaySize.minTouch,
-          height: ClaySize.minTouch,
-          child: Center(
-            child: ExcludeSemantics(
-              child: Icon(
-                Icons.menu_book_rounded,
-                size: 22,
-                color: c.ink,
+      endDrawer: const _ImpostorEmptyDrawer(),
+      trailingAction: Builder(
+        builder: (scaffoldContext) => ClayPressable(
+          onTap: () => Scaffold.of(scaffoldContext).openEndDrawer(),
+          semanticLabel: ImpostorStrings.gameMenuTooltip,
+          builder: (context, pressed) => ClaySurface(
+            color: ClayColors.white,
+            shadowColor: ClayColors.coralDeep,
+            radius: ClayRadius.sm,
+            pressed: pressed,
+            width: ClaySize.minTouch,
+            height: ClaySize.minTouch,
+            child: Center(
+              child: ExcludeSemantics(
+                child: Icon(
+                  Icons.menu_rounded,
+                  size: 22,
+                  color: c.ink,
+                ),
               ),
             ),
           ),
@@ -245,7 +256,6 @@ class ImpostorSetupScreen extends StatelessWidget {
               const SizedBox(height: ClaySpace.s10),
               _WordBankSourceSelector(
                 selectedMode: wordBank.mode,
-                hasCustomWords: hasCustomWords,
                 onModeTapped: (mode) =>
                     _onWordBankModeTapped(context, wordBank, mode),
               ),
@@ -285,12 +295,10 @@ class ImpostorSetupScreen extends StatelessWidget {
 class _WordBankSourceSelector extends StatelessWidget {
   const _WordBankSourceSelector({
     required this.selectedMode,
-    required this.hasCustomWords,
     required this.onModeTapped,
   });
 
   final WordBankMode selectedMode;
-  final bool hasCustomWords;
   final ValueChanged<WordBankMode> onModeTapped;
 
   @override
@@ -310,7 +318,6 @@ class _WordBankSourceSelector extends StatelessWidget {
               label: ImpostorStrings.wordSourceDefault,
               semanticLabel: ImpostorStrings.wordSourceDefaultSemanticLabel,
               selected: selectedMode == WordBankMode.defaultOnly,
-              visuallyDisabled: false,
               onTap: () => onModeTapped(WordBankMode.defaultOnly),
             ),
           ),
@@ -320,18 +327,7 @@ class _WordBankSourceSelector extends StatelessWidget {
               label: ImpostorStrings.wordSourceCustom,
               semanticLabel: ImpostorStrings.wordSourceCustomSemanticLabel,
               selected: selectedMode == WordBankMode.customOnly,
-              visuallyDisabled: !hasCustomWords,
               onTap: () => onModeTapped(WordBankMode.customOnly),
-            ),
-          ),
-          const SizedBox(width: ClaySpace.s8),
-          Expanded(
-            child: _WordSourceSegmentOption(
-              label: ImpostorStrings.wordSourceMixed,
-              semanticLabel: ImpostorStrings.wordSourceMixedSemanticLabel,
-              selected: selectedMode == WordBankMode.mixed,
-              visuallyDisabled: !hasCustomWords,
-              onTap: () => onModeTapped(WordBankMode.mixed),
             ),
           ),
         ],
@@ -345,14 +341,12 @@ class _WordSourceSegmentOption extends StatelessWidget {
     required this.label,
     required this.semanticLabel,
     required this.selected,
-    required this.visuallyDisabled,
     required this.onTap,
   });
 
   final String label;
   final String semanticLabel;
   final bool selected;
-  final bool visuallyDisabled;
   final VoidCallback onTap;
 
   @override
@@ -366,21 +360,18 @@ class _WordSourceSegmentOption extends StatelessWidget {
         semanticLabel: semanticLabel,
         builder: (context, pressed) {
           if (!selected) {
-            return Opacity(
-              opacity: visuallyDisabled ? 0.45 : 1.0,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: ClaySize.minTouch),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ClaySpace.s8,
-                      vertical: ClaySpace.s10,
-                    ),
-                    child: Text(
-                      label,
-                      style: ClayText.button.copyWith(color: c.secondaryText),
-                      textAlign: TextAlign.center,
-                    ),
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: ClaySize.minTouch),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ClaySpace.s12,
+                    vertical: ClaySpace.s10,
+                  ),
+                  child: Text(
+                    label,
+                    style: ClayText.button.copyWith(color: c.secondaryText),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
@@ -393,7 +384,7 @@ class _WordSourceSegmentOption extends StatelessWidget {
             radius: ClayRadius.sm,
             pressed: pressed,
             padding: const EdgeInsets.symmetric(
-              horizontal: ClaySpace.s8,
+              horizontal: ClaySpace.s12,
               vertical: ClaySpace.s10,
             ),
             child: ConstrainedBox(
@@ -408,6 +399,22 @@ class _WordSourceSegmentOption extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _ImpostorEmptyDrawer extends StatelessWidget {
+  const _ImpostorEmptyDrawer();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return Drawer(
+      backgroundColor: c.background,
+      child: const SafeArea(
+        child: SizedBox.expand(),
       ),
     );
   }

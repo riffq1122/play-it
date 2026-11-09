@@ -7,11 +7,7 @@ import '../data/default_word_pairs.dart';
 import '../data/word_bank_repository.dart';
 import '../models/word_pair.dart';
 
-enum WordBankMode {
-  defaultOnly,
-  customOnly,
-  mixed,
-}
+enum WordBankMode { defaultOnly, customOnly }
 
 class WordBankController extends ChangeNotifier {
   WordBankController({
@@ -24,22 +20,24 @@ class WordBankController extends ChangeNotifier {
 
   final WordBankRepository _repository;
   List<WordPair> _customPairs;
+  WordPair? _transientCustomPair;
   WordBankMode _mode;
 
   static const int maxWordLength = 24;
 
   List<WordPair> get defaultPairs => defaultWordPairs;
   List<WordPair> get customPairs => List.unmodifiable(_customPairs);
+  WordPair? get customPair =>
+      _transientCustomPair ??
+      (_customPairs.isNotEmpty ? _customPairs.first : null);
+  bool get hasCustomWord =>
+      _transientCustomPair != null || _customPairs.isNotEmpty;
   List<WordPair> get allPairs =>
       List.unmodifiable([..._customPairs, ...defaultWordPairs]);
   int get totalCount => _customPairs.length + defaultWordPairs.length;
   WordBankMode get mode => _mode;
 
   void setMode(WordBankMode newMode) {
-    if ((newMode == WordBankMode.customOnly || newMode == WordBankMode.mixed) &&
-        _customPairs.isEmpty) {
-      return;
-    }
     if (_mode == newMode) return;
     _mode = newMode;
     notifyListeners();
@@ -47,15 +45,17 @@ class WordBankController extends ChangeNotifier {
 
   Future<void> load() async {
     _customPairs = List<WordPair>.of(await _repository.loadCustomPairs());
-    if (_customPairs.isEmpty && _mode != WordBankMode.defaultOnly) {
-      _mode = WordBankMode.defaultOnly;
-    }
     notifyListeners();
   }
 
   /// Memvalidasi dan menambahkan pasangan kata baru.
-  /// Mengembalikan pesan error (`String`) jika gagal, atau `null` jika berhasil.
-  Future<String?> addPair(String firstRaw, String secondRaw) async {
+  /// Jika `overwrite` bernilai `true` (mode transient sekali pakai), kata akan menimpa
+  /// kata sebelumnya. Mengembalikan pesan error (`String`) jika gagal, atau `null` jika berhasil.
+  Future<String?> addPair(
+    String firstRaw,
+    String secondRaw, {
+    bool overwrite = false,
+  }) async {
     final first = firstRaw.trim().replaceAll(RegExp(r'\s+'), ' ');
     final second = secondRaw.trim().replaceAll(RegExp(r'\s+'), ' ');
 
@@ -72,6 +72,19 @@ class WordBankController extends ChangeNotifier {
     }
 
     final candidate = WordPair(first: first, second: second, isCustom: true);
+
+    if (overwrite) {
+      if (defaultWordPairs.any((existing) => existing == candidate)) {
+        return ImpostorStrings.wordValidationDuplicate;
+      }
+      _transientCustomPair = candidate;
+      _customPairs = [candidate];
+      _mode = WordBankMode.customOnly;
+      notifyListeners();
+      await _repository.saveCustomPairs(_customPairs);
+      return null;
+    }
+
     if (allPairs.any((existing) => existing == candidate)) {
       return ImpostorStrings.wordValidationDuplicate;
     }
@@ -82,9 +95,25 @@ class WordBankController extends ChangeNotifier {
     return null;
   }
 
+  /// Menyimpan pasangan kata sekali pakai (overwrite) untuk ronde permainan saat ini.
+  Future<String?> setTransientPair(String firstRaw, String secondRaw) {
+    return addPair(firstRaw, secondRaw, overwrite: true);
+  }
+
+  Future<void> clearCustomWord() async {
+    _transientCustomPair = null;
+    _customPairs = [];
+    _mode = WordBankMode.defaultOnly;
+    notifyListeners();
+    await _repository.saveCustomPairs(_customPairs);
+  }
+
   Future<void> removeCustomPair(WordPair pair) async {
     _customPairs = _customPairs.where((p) => p != pair).toList();
-    if (_customPairs.isEmpty && _mode != WordBankMode.defaultOnly) {
+    if (_transientCustomPair == pair) {
+      _transientCustomPair = null;
+    }
+    if (_customPairs.isEmpty && _transientCustomPair == null) {
       _mode = WordBankMode.defaultOnly;
     }
     notifyListeners();
@@ -92,19 +121,16 @@ class WordBankController extends ChangeNotifier {
   }
 
   WordPair randomPair([Random? random]) {
-    final List<WordPair> pool;
-    switch (_mode) {
-      case WordBankMode.defaultOnly:
-        pool = defaultWordPairs;
-        break;
-      case WordBankMode.customOnly:
-        pool = _customPairs.isNotEmpty ? _customPairs : defaultWordPairs;
-        break;
-      case WordBankMode.mixed:
-        pool = _customPairs.isNotEmpty ? allPairs : defaultWordPairs;
-        break;
+    if (_mode == WordBankMode.customOnly) {
+      if (_transientCustomPair != null) {
+        return _transientCustomPair!;
+      }
+      if (_customPairs.isNotEmpty) {
+        final rng = random ?? Random();
+        return _customPairs[rng.nextInt(_customPairs.length)];
+      }
     }
     final rng = random ?? Random();
-    return pool[rng.nextInt(pool.length)];
+    return defaultWordPairs[rng.nextInt(defaultWordPairs.length)];
   }
 }
