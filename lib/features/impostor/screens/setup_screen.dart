@@ -174,7 +174,7 @@ class ImpostorSetupScreen extends StatelessWidget {
     return ImpostorScaffold(
       title: ImpostorStrings.title,
       subtitle: ImpostorStrings.setupSubtitle,
-      endDrawer: const _ImpostorEmptyDrawer(),
+      endDrawer: const _ImpostorGuideDrawer(),
       trailingAction: Builder(
         builder: (scaffoldContext) => ClayPressable(
           onTap: () => Scaffold.of(scaffoldContext).openEndDrawer(),
@@ -404,17 +404,172 @@ class _WordSourceSegmentOption extends StatelessWidget {
   }
 }
 
-class _ImpostorEmptyDrawer extends StatelessWidget {
-  const _ImpostorEmptyDrawer();
+class _ImpostorGuideDrawer extends StatefulWidget {
+  const _ImpostorGuideDrawer();
+
+  @override
+  State<_ImpostorGuideDrawer> createState() => _ImpostorGuideDrawerState();
+}
+
+class _ImpostorGuideDrawerState extends State<_ImpostorGuideDrawer> {
+  int _selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
+    final isHowToPlay = _selectedTabIndex == 0;
+    final items = isHowToPlay
+        ? ImpostorStrings.howToPlaySteps
+        : ImpostorStrings.ruleItems;
 
     return Drawer(
       backgroundColor: c.background,
-      child: const SafeArea(
-        child: SizedBox.expand(),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(ClaySpace.s20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const ExcludeSemantics(
+                    child: ClaySphere(
+                      diameter: 40,
+                      color: ClayColors.coralDeep,
+                      icon: Icons.menu_book_rounded,
+                      iconColor: ClayColors.white,
+                      iconSize: 20,
+                    ),
+                  ),
+                  const SizedBox(width: ClaySpace.s12),
+                  Expanded(
+                    child: Text(
+                      ImpostorStrings.guideHeaderTitle,
+                      style: ClayText.title.copyWith(color: c.ink),
+                    ),
+                  ),
+                  const SizedBox(width: ClaySpace.s8),
+                  ClayPressable(
+                    onTap: () => Navigator.of(context).pop(),
+                    semanticLabel: ImpostorStrings.closeGuideTooltip,
+                    builder: (context, pressed) => ClaySurface(
+                      color: ClayColors.white,
+                      shadowColor: ClayColors.skyDeep,
+                      radius: ClayRadius.sm,
+                      pressed: pressed,
+                      width: ClaySize.minTouch,
+                      height: ClaySize.minTouch,
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 22,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ClaySpace.s20),
+              Container(
+                padding: const EdgeInsets.all(ClaySpace.s4),
+                decoration: BoxDecoration(
+                  color: c.well,
+                  borderRadius: BorderRadius.circular(ClayRadius.md),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _WordSourceSegmentOption(
+                        label: ImpostorStrings.howToPlayTab,
+                        semanticLabel:
+                            ImpostorStrings.howToPlayTabSemanticLabel,
+                        selected: isHowToPlay,
+                        onTap: () => setState(() => _selectedTabIndex = 0),
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s8),
+                    Expanded(
+                      child: _WordSourceSegmentOption(
+                        label: ImpostorStrings.rulesTab,
+                        semanticLabel: ImpostorStrings.rulesTabSemanticLabel,
+                        selected: !isHowToPlay,
+                        onTap: () => setState(() => _selectedTabIndex = 1),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: ClaySpace.s16),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0) const SizedBox(height: ClaySpace.s10),
+                        ClaySurface(
+                          color: c.surface,
+                          radius: ClayRadius.md,
+                          padding: const EdgeInsets.all(ClaySpace.s12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClaySurface(
+                                color: isHowToPlay
+                                    ? ClayColors.skyLight
+                                    : ClayColors.coralLight,
+                                radius: ClayRadius.pill,
+                                width: 28,
+                                height: 28,
+                                child: Center(
+                                  child: isHowToPlay
+                                      ? Text(
+                                          '${i + 1}',
+                                          style: ClayText.badge.copyWith(
+                                            color: ClayColors.navy,
+                                          ),
+                                        )
+                                      : const ExcludeSemantics(
+                                          child: Icon(
+                                            Icons.check_rounded,
+                                            size: 16,
+                                            color: ClayColors.navy,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(width: ClaySpace.s12),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: ClaySpace.s4,
+                                  ),
+                                  child: Text(
+                                    items[i],
+                                    style: ClayText.caption.copyWith(
+                                      color: c.ink,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -133,6 +133,39 @@ void main() {
         expect(find.text(AppStrings.truthOrDare), findsOneWidget);
         expect(find.text(AppStrings.comingSoon), findsOneWidget);
         expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+        // Open sidebar guide drawer via menu button
+        await tester.ensureVisible(
+          find.bySemanticsLabel(ImpostorStrings.gameMenuTooltip),
+        );
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.gameMenuTooltip),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(ImpostorStrings.guideHeaderTitle), findsOneWidget);
+        expect(find.text(ImpostorStrings.howToPlayTab), findsOneWidget);
+        expect(find.text(ImpostorStrings.rulesTab), findsOneWidget);
+
+        // Default tab is "Cara Main": verify all 6 steps are displayed
+        for (final step in ImpostorStrings.howToPlaySteps) {
+          expect(find.text(step), findsOneWidget);
+        }
+
+        // Switch to "Aturan" tab: verify all 6 rules are displayed
+        await tester.tap(find.text(ImpostorStrings.rulesTab));
+        await tester.pumpAndSettle();
+
+        for (final rule in ImpostorStrings.ruleItems) {
+          expect(find.text(rule), findsOneWidget);
+        }
+
+        // Close sidebar guide drawer
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.closeGuideTooltip),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(ImpostorStrings.guideHeaderTitle), findsNothing);
       },
     );
 

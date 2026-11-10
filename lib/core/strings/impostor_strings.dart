@@ -154,6 +154,58 @@ abstract final class ImpostorStrings {
       'Apakah Anda yakin ingin menghapus kata ini?';
   static const String deleteWordButton = 'Hapus';
 
+  // Sidebar Guide (Cara Main & Aturan)
+  static const guideHeaderTitle = 'Panduan Permainan';
+  static const closeGuideTooltip = 'Tutup panduan';
+  static const howToPlayTab = 'Cara Main';
+  static const rulesTab = 'Aturan';
+  static const howToPlayTabSemanticLabel = 'Tab Cara Main';
+  static const rulesTabSemanticLabel = 'Tab Aturan';
+
+  static const howToPlayStep1 =
+      'Tiap pemain dapat kata rahasia secara bergiliran, jangan diperlihatkan ke pemain lain.';
+  static const howToPlayStep2 =
+      'Warga dapat kata yang sama, Impostor dapat kata mirip tapi beda, Mr. White tidak dapat kata sama sekali.';
+  static const howToPlayStep3 =
+      'Bergiliran, tiap pemain menyebut satu petunjuk tentang katanya tanpa menyebut kata itu langsung.';
+  static const howToPlayStep4 =
+      'Setelah semua memberi petunjuk, diskusikan siapa yang mencurigakan.';
+  static const howToPlayStep5 =
+      'Voting. Pemain dengan suara terbanyak tereliminasi dan perannya dibuka.';
+  static const howToPlayStep6 =
+      'Ulangi dari langkah 3 sampai ada pemenang.';
+
+  static const List<String> howToPlaySteps = [
+    howToPlayStep1,
+    howToPlayStep2,
+    howToPlayStep3,
+    howToPlayStep4,
+    howToPlayStep5,
+    howToPlayStep6,
+  ];
+
+  static const ruleItem1 =
+      'Warga menang kalau semua Impostor dan Mr. White sudah tereliminasi.';
+  static const ruleItem2 =
+      'Impostor menang kalau bertahan sampai jumlahnya sama dengan warga yang tersisa.';
+  static const ruleItem3 =
+      'Mr. White yang tereliminasi boleh menebak kata warga satu kali. Kalau benar, dia menang sendiri.';
+  static const ruleItem4 =
+      'Dilarang menyebut kata rahasia secara langsung atau terjemahannya.';
+  static const ruleItem5 =
+      'Petunjuk jangan terlalu jelas, supaya Impostor dan Mr. White tidak gampang menebak.';
+  static const ruleItem6 =
+      'Kalau suara seri, voting diulang hanya di antara pemain yang seri.';
+
+  static const List<String> ruleItems = [
+    ruleItem1,
+    ruleItem2,
+    ruleItem3,
+    ruleItem4,
+    ruleItem5,
+    ruleItem6,
+  ];
+
   // Dynamic format helpers
   static String playerCountValue(int count) => '$count pemain';
   static String defaultPlayerName(int number) => 'Player $number';
@@ -316,5 +368,23 @@ abstract final class ImpostorStrings {
     wordAddedSuccess,
     deleteWordConfirmMessage,
     deleteWordButton,
+    guideHeaderTitle,
+    closeGuideTooltip,
+    howToPlayTab,
+    rulesTab,
+    howToPlayTabSemanticLabel,
+    rulesTabSemanticLabel,
+    howToPlayStep1,
+    howToPlayStep2,
+    howToPlayStep3,
+    howToPlayStep4,
+    howToPlayStep5,
+    howToPlayStep6,
+    ruleItem1,
+    ruleItem2,
+    ruleItem3,
+    ruleItem4,
+    ruleItem5,
+    ruleItem6,
   ];
 }
