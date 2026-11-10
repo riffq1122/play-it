@@ -91,6 +91,11 @@ abstract final class ImpostorStrings {
   static const selectPlayerPrompt = 'Pilih pemain untuk dieliminasi';
   static const confirmEliminateTitle = 'Konfirmasi Eliminasi';
   static const confirmEliminateButton = 'Ya, Eliminasi';
+  static const skipVoteButton = 'Lewati Voting';
+  static const confirmSkipVoteTitle = 'Konfirmasi Lewati Voting';
+  static const confirmSkipVoteMessage =
+      'Apakah semua sepakat untuk melewati voting? Tidak ada pemain yang dieliminasi dan permainan lanjut ke ronde berikutnya.';
+  static const confirmSkipVoteButton = 'Ya, Lewati';
 
   // Elimination Screen
   static const eliminationTitle = 'Hasil Voting';
@@ -323,6 +328,10 @@ abstract final class ImpostorStrings {
     selectPlayerPrompt,
     confirmEliminateTitle,
     confirmEliminateButton,
+    skipVoteButton,
+    confirmSkipVoteTitle,
+    confirmSkipVoteMessage,
+    confirmSkipVoteButton,
     eliminationTitle,
     revealedRoleLabel,
     eliminationCivilianMessage,

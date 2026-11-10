@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
+import 'package:play_it_app/features/impostor/data/default_word_pairs.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/models/word_pair.dart';
 import 'package:play_it_app/features/impostor/providers/word_bank_controller.dart';
@@ -13,18 +14,18 @@ void main() {
       WordBankRepository.setMockInitialValues({});
     });
 
-    test('Starts with 30 default pairs and supports both regular add and transient overwrite', () async {
+    test('Starts with default pairs and supports both regular add and transient overwrite', () async {
       final controller = WordBankController();
       await controller.load();
 
-      expect(controller.defaultPairs.length, 30);
+      expect(controller.defaultPairs.length, defaultWordPairs.length);
       expect(controller.customPairs, isEmpty);
-      expect(controller.totalCount, 30);
+      expect(controller.totalCount, defaultWordPairs.length);
 
       final err = await controller.addPair('Jeruk', 'Lemon');
       expect(err, isNull);
       expect(controller.customPairs.length, 1);
-      expect(controller.totalCount, 31);
+      expect(controller.totalCount, defaultWordPairs.length + 1);
 
       // Regular add appends to customPairs
       final err2 = await controller.addPair('Mangga', 'Pepaya');

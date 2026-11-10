@@ -121,6 +121,98 @@ class _VotingScreenState extends State<VotingScreen> {
     Navigator.of(context).pushReplacementNamed(AppRoutes.impostorElimination);
   }
 
+  Future<void> _confirmAndSkipVote(BuildContext context) async {
+    final c = context.clay;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: ClaySurface(
+              color: c.surface,
+              shadowColor: ClayColors.skyDeep,
+              radius: ClayRadius.lg,
+              padding: const EdgeInsets.all(ClaySpace.s20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    ImpostorStrings.confirmSkipVoteTitle,
+                    style: ClayText.title.copyWith(color: c.ink),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ClaySpace.s10),
+                  Text(
+                    ImpostorStrings.confirmSkipVoteMessage,
+                    style: ClayText.caption.copyWith(color: c.secondaryText),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ClaySpace.s20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClayPressable(
+                          onTap: () => Navigator.of(dialogContext).pop(false),
+                          semanticLabel: ImpostorStrings.cancel,
+                          builder: (context, pressed) => ClaySurface(
+                            color: c.well,
+                            radius: ClayRadius.md,
+                            pressed: pressed,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: ClaySpace.s12,
+                            ),
+                            child: Center(
+                              child: Text(
+                                ImpostorStrings.cancel,
+                                style: ClayText.button.copyWith(color: c.ink),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: ClaySpace.s12),
+                      Expanded(
+                        child: ClayPressable(
+                          onTap: () => Navigator.of(dialogContext).pop(true),
+                          semanticLabel: ImpostorStrings.confirmSkipVoteButton,
+                          builder: (context, pressed) => ClaySurface(
+                            color: ClayColors.primary,
+                            shadowColor: ClayColors.amberDeep,
+                            radius: ClayRadius.md,
+                            pressed: pressed,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: ClaySpace.s12,
+                            ),
+                            child: Center(
+                              child: Text(
+                                ImpostorStrings.confirmSkipVoteButton,
+                                style: ClayText.button.copyWith(
+                                  color: ClayColors.navy,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    context.read<ImpostorGameController>().skipVote();
+    Navigator.of(context).pushReplacementNamed(AppRoutes.impostorPlay);
+  }
+
   @override
   Widget build(BuildContext context) {
     final alivePlayers =
@@ -162,15 +254,27 @@ class _VotingScreenState extends State<VotingScreen> {
         const SizedBox(height: ClaySpace.s20),
         EntranceAnimation(
           index: 1,
-          child: ClayButton(
-            label: selectedPlayer != null
-                ? ImpostorStrings.eliminatePlayerButton(selectedPlayer.name)
-                : ImpostorStrings.selectPlayerPrompt,
-            icon: Icons.gavel_rounded,
-            enabled: selectedPlayer != null,
-            onTap: selectedPlayer != null
-                ? () => _confirmAndEliminate(context, selectedPlayer!)
-                : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClayButton(
+                label: selectedPlayer != null
+                    ? ImpostorStrings.eliminatePlayerButton(selectedPlayer.name)
+                    : ImpostorStrings.selectPlayerPrompt,
+                icon: Icons.gavel_rounded,
+                enabled: selectedPlayer != null,
+                onTap: selectedPlayer != null
+                    ? () => _confirmAndEliminate(context, selectedPlayer!)
+                    : null,
+              ),
+              const SizedBox(height: ClaySpace.s12),
+              ClayButton(
+                label: ImpostorStrings.skipVoteButton,
+                icon: Icons.skip_next_rounded,
+                variant: ClayButtonVariant.secondary,
+                onTap: () => _confirmAndSkipVote(context),
+              ),
+            ],
           ),
         ),
       ],

@@ -83,6 +83,32 @@ void main() {
       await tester.tap(find.text(ImpostorStrings.proceedToVoting));
       await tester.pumpAndSettle();
 
+      // Voting Screen Round 1: test Skip Vote button first
+      expect(find.text(ImpostorStrings.skipVoteButton), findsOneWidget);
+      await tester.ensureVisible(find.text(ImpostorStrings.skipVoteButton));
+      await tester.tap(find.text(ImpostorStrings.skipVoteButton));
+      await tester.pumpAndSettle();
+
+      // Confirm Skip Vote dialog -> advances to Round 2 Play Screen
+      expect(find.text(ImpostorStrings.confirmSkipVoteTitle), findsOneWidget);
+      await tester.tap(find.text(ImpostorStrings.confirmSkipVoteButton));
+      await tester.pumpAndSettle();
+
+      // Round 2 Play Screen (all 3 players still alive -> 1:30)
+      expect(find.text(ImpostorStrings.roundTitle(2)), findsOneWidget);
+      expect(find.text('1:30'), findsOneWidget);
+      await tester.ensureVisible(
+        find.text(ImpostorStrings.proceedToDiscussion),
+      );
+      await tester.tap(find.text(ImpostorStrings.proceedToDiscussion));
+      await tester.pumpAndSettle();
+
+      // Round 2 Discussion Screen -> proceed to Voting
+      expect(find.text(ImpostorStrings.roundTitle(2)), findsOneWidget);
+      await tester.ensureVisible(find.text(ImpostorStrings.proceedToVoting));
+      await tester.tap(find.text(ImpostorStrings.proceedToVoting));
+      await tester.pumpAndSettle();
+
       // Voting Screen: select the Impostor -> remaining alive are Civilian & Mr. White (2 players, 0 Impostor) -> Mr. White wins!
       final impostor = gameController.state.players.firstWhere(
         (p) => p.role == Role.impostor,
