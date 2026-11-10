@@ -67,6 +67,25 @@ abstract final class TodStrings {
       'Apakah Anda yakin ingin menghapus kartu ini?';
   static const deleteCardButton = 'Hapus';
 
+  // Difficulty & Packages
+  static const difficultyMenuTitle = 'Pilihan kesulitan';
+  static const difficultyLabel = 'Tingkat kesulitan';
+  static const allDifficulties = 'Semua';
+  static const allDifficultiesSubtitle = 'Gabungan seluruh paket tantangan';
+  static const difficultyEasy = 'Mudah';
+  static const difficultyMedium = 'Sedang';
+  static const difficultyHard = 'Sulit';
+  static const packEasyTitle = 'Paket Santai';
+  static const packEasySubtitle = 'Tantangan santai dan menyenangkan';
+  static const packMediumTitle = 'Paket Seru';
+  static const packMediumSubtitle = 'Tantangan seru dan lebih berani';
+  static const packHardTitle = 'Paket Ekstrem';
+  static const packHardSubtitle = 'Tantangan ekstrem dan rahasia terdalam';
+  static const selectDifficultySemanticLabel = 'Pilih tingkat kesulitan tantangan';
+  static const backButtonSemanticLabel = 'Kembali';
+  static const spinRandomSemanticLabel = 'Putar acak Truth atau Dare, tombol';
+  static const spinRandomButtonText = 'ACAK';
+
   // Dynamic format helpers
   static String cardCountBadge(int count) => '$count kartu';
   static String deleteCardSemanticLabel(String typeLabel, String text) =>
@@ -117,5 +136,22 @@ abstract final class TodStrings {
     cardAddedSuccess,
     deleteCardConfirmTitle,
     deleteCardButton,
+    difficultyMenuTitle,
+    difficultyLabel,
+    allDifficulties,
+    allDifficultiesSubtitle,
+    difficultyEasy,
+    difficultyMedium,
+    difficultyHard,
+    packEasyTitle,
+    packEasySubtitle,
+    packMediumTitle,
+    packMediumSubtitle,
+    packHardTitle,
+    packHardSubtitle,
+    selectDifficultySemanticLabel,
+    backButtonSemanticLabel,
+    spinRandomSemanticLabel,
+    spinRandomButtonText,
   ];
 }

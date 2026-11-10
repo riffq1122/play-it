@@ -43,11 +43,6 @@ class HomeHeader extends StatelessWidget {
                 style: ClayText.headline.copyWith(color: c.ink),
                 overflow: TextOverflow.ellipsis,
               ),
-              Text(
-                AppStrings.appSubtitle,
-                style: ClayText.caption.copyWith(color: c.secondaryText),
-                overflow: TextOverflow.ellipsis,
-              ),
             ],
           ),
         ),
