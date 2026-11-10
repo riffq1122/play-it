@@ -70,6 +70,21 @@ void main() {
         expect(reloaded.customPrompts, isEmpty);
       },
     );
+
+    test('Difficulty filtering and packages work correctly in TodBankController', () {
+      final controller = TodBankController();
+      expect(controller.defaultPromptsByDifficulty(TodDifficulty.easy).length, 10);
+      expect(controller.defaultPromptsByDifficulty(TodDifficulty.medium).length, 10);
+      expect(controller.defaultPromptsByDifficulty(TodDifficulty.hard).length, 10);
+
+      controller.setSelectedDifficulty(TodDifficulty.easy);
+      expect(controller.selectedDifficulty, equals(TodDifficulty.easy));
+
+      for (var i = 0; i < 5; i++) {
+        final prompt = controller.drawPrompt(TodType.truth);
+        expect(prompt.difficulty, equals(TodDifficulty.easy));
+      }
+    });
   });
 
   group('TodScreen & TodBankScreen Widget Tests', () {
@@ -146,5 +161,60 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('Tapping difficulty selector opens menu and changes difficulty', (
+      tester,
+    ) async {
+      final todBank = TodBankController(random: Random(1));
+
+      await tester.pumpWidget(
+        PlayItApp(
+          initialRoute: AppRoutes.tod,
+          todBankController: todBank,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Tap difficulty selector
+      await tester.tap(find.bySemanticsLabel(TodStrings.selectDifficultySemanticLabel));
+      await tester.pumpAndSettle();
+
+      // Difficulty menu options are visible
+      expect(find.text(TodStrings.difficultyMenuTitle), findsOneWidget);
+      expect(find.text('${TodStrings.packEasyTitle} (${TodStrings.difficultyEasy})'), findsOneWidget);
+
+      // Select Paket Santai
+      await tester.tap(find.text('${TodStrings.packEasyTitle} (${TodStrings.difficultyEasy})'));
+      await tester.pumpAndSettle();
+
+      expect(todBank.selectedDifficulty, equals(TodDifficulty.easy));
+    });
+
+    testWidgets('Tapping center random spin button rotates pointer and reveals a card', (
+      tester,
+    ) async {
+      final todBank = TodBankController(random: Random(42));
+
+      await tester.pumpWidget(
+        PlayItApp(
+          initialRoute: AppRoutes.tod,
+          todBankController: todBank,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final spinButton = find.text(TodStrings.spinRandomButtonText);
+      expect(spinButton, findsOneWidget);
+
+      await tester.tap(spinButton);
+      // Advance animation through the spin and mode transition
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 1000));
+      await tester.pumpAndSettle();
+
+      // Card is revealed (either Truth or Dare flip card)
+      expect(find.byType(TodFlipCard), findsOneWidget);
+      expect(find.text(TodStrings.pickAgainButton), findsOneWidget);
+    });
   });
 }

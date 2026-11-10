@@ -8,6 +8,10 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
+import '../../../theme/clay_tokens.dart';
+import '../../../widgets/clay/clay_pressable.dart';
+import '../../../widgets/clay/clay_sphere.dart';
+import '../../../widgets/clay/clay_surface.dart';
 import '../models/tod_card.dart';
 import '../providers/tod_bank_controller.dart';
 import '../widgets/tod_flip_card.dart';
@@ -20,19 +24,73 @@ class TodScreen extends StatefulWidget {
 }
 
 class _TodScreenState extends State<TodScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 600),
   );
 
+  late final AnimationController _spinController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  final math.Random _random = math.Random();
+  double _pointerAngle = 0.0;
+  double _startSpinAngle = 0.0;
+  double _targetSpinAngle = 0.0;
+  bool _isSpinning = false;
+
   TodType? _selectedType;
   TodPrompt? _activePrompt;
 
   @override
+  void initState() {
+    super.initState();
+    _spinController.addListener(() {
+      setState(() {
+        final t = Curves.easeOutCubic.transform(_spinController.value);
+        _pointerAngle = _startSpinAngle + (_targetSpinAngle - _startSpinAngle) * t;
+      });
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
+    _spinController.dispose();
     super.dispose();
+  }
+
+  void _onSpinRandom() {
+    if (_isSpinning || _controller.isAnimating || _selectedType != null) return;
+
+    final pickedType = _random.nextBool() ? TodType.truth : TodType.dare;
+    // Truth points upward (0 rad), Dare points downward (pi rad)
+    final finalTarget = pickedType == TodType.truth ? 0.0 : math.pi;
+    final fullSpins = 4 * 2 * math.pi;
+
+    final currentMod = _pointerAngle % (2 * math.pi);
+    final additionalRot = (finalTarget - currentMod) + fullSpins;
+
+    setState(() {
+      _isSpinning = true;
+      _startSpinAngle = _pointerAngle;
+      _targetSpinAngle = _pointerAngle + additionalRot;
+    });
+
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _spinController.value = 1.0;
+      _pointerAngle = _targetSpinAngle;
+      _isSpinning = false;
+      _onSelectMode(pickedType);
+    } else {
+      _spinController.forward(from: 0.0).then((_) {
+        if (!mounted) return;
+        setState(() => _isSpinning = false);
+        _onSelectMode(pickedType);
+      });
+    }
   }
 
   void _onSelectMode(TodType type) {
@@ -67,6 +125,100 @@ class _TodScreenState extends State<TodScreen>
         });
       });
     }
+  }
+
+  void _showDifficultySheet(BuildContext context) {
+    final controller = context.read<TodBankController>();
+    final current = controller.selectedDifficulty;
+    final c = context.clay;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(ClaySpace.s16),
+            child: ClaySurface(
+              color: c.surface,
+              radius: ClayRadius.lg,
+              padding: const EdgeInsets.all(ClaySpace.s20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const ClaySphere(
+                        diameter: 36,
+                        color: ClayColors.violetDeep,
+                        icon: Icons.tune_rounded,
+                        iconSize: 18,
+                      ),
+                      const SizedBox(width: ClaySpace.s12),
+                      Expanded(
+                        child: Text(
+                          TodStrings.difficultyMenuTitle,
+                          style: ClayText.cardTitleSm.copyWith(color: c.ink),
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close_rounded, color: c.secondaryText),
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ClaySpace.s16),
+                  _DifficultyOptionTile(
+                    title: TodStrings.allDifficulties,
+                    subtitle: TodStrings.allDifficultiesSubtitle,
+                    isSelected: current == null,
+                    onTap: () {
+                      controller.setSelectedDifficulty(null);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  const SizedBox(height: ClaySpace.s10),
+                  _DifficultyOptionTile(
+                    title:
+                        '${TodStrings.packEasyTitle} (${TodStrings.difficultyEasy})',
+                    subtitle: TodStrings.packEasySubtitle,
+                    isSelected: current == TodDifficulty.easy,
+                    onTap: () {
+                      controller.setSelectedDifficulty(TodDifficulty.easy);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  const SizedBox(height: ClaySpace.s10),
+                  _DifficultyOptionTile(
+                    title:
+                        '${TodStrings.packMediumTitle} (${TodStrings.difficultyMedium})',
+                    subtitle: TodStrings.packMediumSubtitle,
+                    isSelected: current == TodDifficulty.medium,
+                    onTap: () {
+                      controller.setSelectedDifficulty(TodDifficulty.medium);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                  const SizedBox(height: ClaySpace.s10),
+                  _DifficultyOptionTile(
+                    title:
+                        '${TodStrings.packHardTitle} (${TodStrings.difficultyHard})',
+                    subtitle: TodStrings.packHardSubtitle,
+                    isSelected: current == TodDifficulty.hard,
+                    onTap: () {
+                      controller.setSelectedDifficulty(TodDifficulty.hard);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -108,26 +260,76 @@ class _TodScreenState extends State<TodScreen>
                     child: _buildLabels(size, t),
                   ),
 
-                  // 4. Mode Screen content (Card + Button)
+                  // 4. Center random spin button with pointer
+                  if (t < 0.95)
+                    Center(
+                      child: Opacity(
+                        opacity: (1.0 - t * 2.0).clamp(0.0, 1.0),
+                        child: _CenterSpinWheel(
+                          angle: _pointerAngle,
+                          isSpinning: _isSpinning,
+                          onTap: _onSpinRandom,
+                        ),
+                      ),
+                    ),
+
+                  // 5. Mode Screen content (Card + Button)
                   if (t > 0.05 && _activePrompt != null && _selectedType != null)
                     _buildModeContent(size, t),
 
-                  // 5. Subtle Bank Kartu action in safe top-right
+                  // 5. Top Bar: Back Button, Difficulty Menu, Bank Kartu Action
                   Positioned(
-                    top: MediaQuery.paddingOf(context).top + 10,
-                    right: 16,
-                    child: Semantics(
-                      button: true,
-                      label: TodStrings.cardBankTooltip,
-                      child: IconButton(
-                        icon: Icon(
-                          Icons.style_rounded,
-                          color: ClayColors.white.withValues(alpha: 0.85),
-                          size: 24,
+                    top: MediaQuery.paddingOf(context).top + 8,
+                    left: 12,
+                    right: 12,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Back Button
+                        Semantics(
+                          button: true,
+                          label: TodStrings.backButtonSemanticLabel,
+                          child: IconButton(
+                            icon: Icon(
+                              Icons.arrow_back_rounded,
+                              color: ClayColors.white.withValues(alpha: 0.85),
+                              size: 24,
+                            ),
+                            onPressed: () {
+                              if (_controller.value > 0) {
+                                _onBackToHome();
+                              } else {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                          ),
                         ),
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed(AppRoutes.todBank),
-                      ),
+                        // Difficulty Menu Pill
+                        if (t < 0.95)
+                          Opacity(
+                            opacity: (1.0 - t * 1.5).clamp(0.0, 1.0),
+                            child: _DifficultySelectorPill(
+                              onTap: () => _showDifficultySheet(context),
+                            ),
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        // Bank Kartu Action
+                        Semantics(
+                          button: true,
+                          label: TodStrings.cardBankTooltip,
+                          child: IconButton(
+                            icon: Icon(
+                              Icons.style_rounded,
+                              color: ClayColors.white.withValues(alpha: 0.85),
+                              size: 24,
+                            ),
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.todBank),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -471,4 +673,260 @@ class _HomeTouchOverlay extends StatelessWidget {
       ],
     );
   }
+}
+
+
+class _DifficultySelectorPill extends StatelessWidget {
+  const _DifficultySelectorPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<TodBankController>();
+    final selected = controller.selectedDifficulty;
+    final label = selected != null
+        ? '${selected.packTitle} (${selected.label})'
+        : TodStrings.allDifficulties;
+
+    return ClayPressable(
+      onTap: onTap,
+      semanticLabel: TodStrings.selectDifficultySemanticLabel,
+      builder: (context, pressed) => ExcludeSemantics(
+        child: ClaySurface(
+          color: ClayColors.white.withValues(alpha: 0.20),
+          radius: ClayRadius.pill,
+          pressed: pressed,
+          padding: const EdgeInsets.symmetric(
+            horizontal: ClaySpace.s12,
+            vertical: ClaySpace.s8,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.tune_rounded,
+                size: 16,
+                color: ClayColors.white,
+              ),
+              const SizedBox(width: ClaySpace.s6),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ClayText.caption.copyWith(
+                    color: ClayColors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: ClaySpace.s4),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: ClayColors.white,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DifficultyOptionTile extends StatelessWidget {
+  const _DifficultyOptionTile({
+    required this.title,
+    required this.subtitle,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return ClayPressable(
+      onTap: onTap,
+      builder: (context, pressed) => ClaySurface(
+        color: isSelected ? ClayColors.violetLight : c.well,
+        shadowColor: isSelected ? ClayColors.violetDeep : null,
+        radius: ClayRadius.md,
+        pressed: pressed,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ClaySpace.s14,
+          vertical: ClaySpace.s12,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: ClayText.cardTitleSm.copyWith(
+                      color: isSelected ? ClayColors.violetDeep : c.ink,
+                    ),
+                  ),
+                  const SizedBox(height: ClaySpace.s4),
+                  Text(
+                    subtitle,
+                    style: ClayText.caption.copyWith(color: c.secondaryText),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: ClayColors.violetDeep,
+                size: 20,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Center spin button with a rotating pointer needle pointing to Truth or Dare.
+class _CenterSpinWheel extends StatelessWidget {
+  const _CenterSpinWheel({
+    required this.angle,
+    required this.isSpinning,
+    required this.onTap,
+  });
+
+  final double angle;
+  final bool isSpinning;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 140,
+      height: 140,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Rotating needle pointer
+          Transform.rotate(
+            angle: angle,
+            child: CustomPaint(
+              size: const Size(140, 140),
+              painter: _SpinPointerPainter(),
+            ),
+          ),
+          // Center interactive clay button
+          ClayPressable(
+            onTap: () {
+              if (!isSpinning) {
+                onTap();
+              }
+            },
+            semanticLabel: TodStrings.spinRandomSemanticLabel,
+            builder: (context, pressed) => ClaySurface(
+              color: ClayColors.white,
+              shadowColor: ClayColors.navy.withValues(alpha: 0.45),
+              radius: ClayRadius.pill,
+              pressed: pressed || isSpinning,
+              padding: const EdgeInsets.all(ClaySpace.s12),
+              child: SizedBox(
+                width: 60,
+                height: 60,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.casino_rounded,
+                      size: 26,
+                      color: isSpinning
+                          ? ClayColors.primary
+                          : ClayColors.navy,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      TodStrings.spinRandomButtonText,
+                      style: ClayText.caption.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                        color: isSpinning
+                            ? ClayColors.primary
+                            : ClayColors.navy,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpinPointerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    // Arrow pointing towards top (Truth side) when angle is 0
+    final arrowPath = Path()
+      ..moveTo(cx, 4) // Arrow tip
+      ..lineTo(cx - 13, 34)
+      ..lineTo(cx - 5, 30)
+      ..lineTo(cx - 5, cy - 20)
+      ..lineTo(cx + 5, cy - 20)
+      ..lineTo(cx + 5, 30)
+      ..lineTo(cx + 13, 34)
+      ..close();
+
+    // Soft drop shadow
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.28)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.save();
+    canvas.translate(0, 3);
+    canvas.drawPath(arrowPath, shadowPaint);
+    canvas.restore();
+
+    // Base pointer body (Golden Amber Clay)
+    final arrowPaint = Paint()
+      ..color = ClayColors.primary
+      ..isAntiAlias = true;
+    canvas.drawPath(arrowPath, arrowPaint);
+
+    // Tip highlight highlight
+    final tipPath = Path()
+      ..moveTo(cx, 4)
+      ..lineTo(cx - 13, 34)
+      ..lineTo(cx, 26)
+      ..close();
+    final tipHighlightPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.35)
+      ..isAntiAlias = true;
+    canvas.drawPath(tipPath, tipHighlightPaint);
+
+    // Subtle rim border
+    final strokePaint = Paint()
+      ..color = ClayColors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..isAntiAlias = true;
+    canvas.drawPath(arrowPath, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

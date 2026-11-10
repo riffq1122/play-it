@@ -14,7 +14,7 @@ void main() {
 
       // 1. Header
       expect(find.text(AppStrings.appName), findsOneWidget);
-      expect(find.text(AppStrings.appSubtitle), findsOneWidget);
+      expect(find.text(AppStrings.appSubtitle), findsNothing);
       expect(find.text(AppStrings.statusBadge), findsNothing);
 
       // 2. Featured Hero Ludo

@@ -20,19 +20,36 @@ class TodBankController extends ChangeNotifier {
   final Random _random;
   List<TodPrompt> _customPrompts;
 
-  final List<TodPrompt> _truthBag = <TodPrompt>[];
-  final List<TodPrompt> _dareBag = <TodPrompt>[];
+  final Map<String, List<TodPrompt>> _bags = <String, List<TodPrompt>>{};
+  TodDifficulty? _selectedDifficulty;
 
   static const int maxPromptLength = 140;
 
+  TodDifficulty? get selectedDifficulty => _selectedDifficulty;
   List<TodPrompt> get defaultPrompts => defaultTodPrompts;
   List<TodPrompt> get customPrompts => List.unmodifiable(_customPrompts);
   List<TodPrompt> get allPrompts =>
       List.unmodifiable([..._customPrompts, ...defaultTodPrompts]);
   int get totalCount => _customPrompts.length + defaultTodPrompts.length;
 
-  List<TodPrompt> promptsByType(TodType type) =>
-      allPrompts.where((p) => p.type == type).toList(growable: false);
+  void setSelectedDifficulty(TodDifficulty? difficulty) {
+    if (_selectedDifficulty == difficulty) return;
+    _selectedDifficulty = difficulty;
+    _resetBags();
+    notifyListeners();
+  }
+
+  List<TodPrompt> promptsByType(TodType type, [TodDifficulty? difficulty]) {
+    final diff = difficulty ?? _selectedDifficulty;
+    return allPrompts.where((p) {
+      if (p.type != type) return false;
+      if (diff != null && p.difficulty != diff) return false;
+      return true;
+    }).toList(growable: false);
+  }
+
+  List<TodPrompt> defaultPromptsByDifficulty(TodDifficulty difficulty) =>
+      defaultTodPrompts.where((p) => p.difficulty == difficulty).toList();
 
   Future<void> load() async {
     _customPrompts = List<TodPrompt>.of(await _repository.loadCustomPrompts());
@@ -41,13 +58,16 @@ class TodBankController extends ChangeNotifier {
   }
 
   void _resetBags() {
-    _truthBag.clear();
-    _dareBag.clear();
+    _bags.clear();
   }
 
   /// Memvalidasi dan menambahkan kartu Truth atau Dare baru.
   /// Mengembalikan pesan error (`String`) jika gagal, atau `null` jika berhasil.
-  Future<String?> addPrompt(TodType type, String rawText) async {
+  Future<String?> addPrompt(
+    TodType type,
+    String rawText, {
+    TodDifficulty difficulty = TodDifficulty.medium,
+  }) async {
     final text = rawText.trim().replaceAll(RegExp(r'\s+'), ' ');
 
     if (text.isEmpty) {
@@ -58,7 +78,12 @@ class TodBankController extends ChangeNotifier {
       return TodStrings.validationTooLong;
     }
 
-    final candidate = TodPrompt(type: type, text: text, isCustom: true);
+    final candidate = TodPrompt(
+      type: type,
+      text: text,
+      difficulty: difficulty,
+      isCustom: true,
+    );
     if (allPrompts.any((existing) => existing == candidate)) {
       return TodStrings.validationDuplicate;
     }
@@ -77,14 +102,19 @@ class TodBankController extends ChangeNotifier {
     await _repository.saveCustomPrompts(_customPrompts);
   }
 
-  /// Mengambil satu kartu acak sesuai [type] menggunakan deck shuffle
+  /// Mengambil satu kartu acak sesuai [type] dan [difficulty] menggunakan deck shuffle
   /// agar kartu tidak berulang sebelum semua kartu dalam dek keluar.
-  TodPrompt drawPrompt(TodType type) {
-    final bag = type == TodType.truth ? _truthBag : _dareBag;
-    if (bag.isEmpty) {
-      final pool = promptsByType(type);
-      bag.addAll(pool);
-      bag.shuffle(_random);
+  TodPrompt drawPrompt(TodType type, [TodDifficulty? difficulty]) {
+    final diff = difficulty ?? _selectedDifficulty;
+    final bagKey = '${type.name}_${diff?.name ?? 'all'}';
+    var bag = _bags[bagKey];
+    if (bag == null || bag.isEmpty) {
+      var pool = promptsByType(type, diff);
+      if (pool.isEmpty) {
+        pool = promptsByType(type);
+      }
+      bag = List<TodPrompt>.of(pool)..shuffle(_random);
+      _bags[bagKey] = bag;
     }
     return bag.removeLast();
   }
