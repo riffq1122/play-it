@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/hand_slap/hand_slap_screen.dart';
 import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
@@ -63,12 +64,7 @@ abstract final class AppRoutes {
         );
         break;
       case handslap:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.handSlap,
-          icon: Icons.back_hand_rounded,
-          color: ClayColors.amberDeep,
-          gradient: ClayColors.barricadeGradient,
-        );
+        page = const HandSlapScreen();
         break;
       case impostor:
         page = const ImpostorSetupScreen();

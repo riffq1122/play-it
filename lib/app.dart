@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routes/app_routes.dart';
 import 'core/strings/app_strings.dart';
+import 'features/hand_slap/controllers/hand_slap_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/impostor/providers/impostor_game_controller.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
@@ -15,12 +16,14 @@ class PlayItApp extends StatelessWidget {
     this.wordBankController,
     this.gameController,
     this.todBankController,
+    this.handSlapController,
     this.initialRoute = AppRoutes.home,
   });
 
   final WordBankController? wordBankController;
   final ImpostorGameController? gameController;
   final TodBankController? todBankController;
+  final HandSlapController? handSlapController;
   final String initialRoute;
 
   @override
@@ -50,6 +53,14 @@ class PlayItApp extends StatelessWidget {
         else
           ChangeNotifierProvider<TodBankController>(
             create: (_) => TodBankController()..load(),
+          ),
+        if (handSlapController != null)
+          ChangeNotifierProvider<HandSlapController>.value(
+            value: handSlapController!,
+          )
+        else
+          ChangeNotifierProvider<HandSlapController>(
+            create: (_) => HandSlapController(),
           ),
       ],
       child: MaterialApp(

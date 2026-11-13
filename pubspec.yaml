@@ -31,7 +31,6 @@ flutter:
 
   assets:
     - assets/svg/
-    - assets/riv/
 
   fonts:
     - family: Fredoka

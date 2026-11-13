@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="151.098" height="81.4707" viewBox="0 0 151.098 81.4707" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Union">
+<path id="Union_2" d="M151.098 81.4707L108.822 51.8262C100.448 63.0477 80.1619 70.9658 56.4629 70.9658C25.2794 70.9657 0.00015971 57.26 0 40.3525C0 23.445 25.2793 9.7384 56.4629 9.73828C81.3235 9.73828 102.432 18.45 109.97 30.5498L149.126 0L151.098 81.4707Z" fill="url(#paint0_linear_0_108)"/>
+<circle id="Ellipse 35" cx="19" cy="29" r="3" fill="black"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_108" x1="131.954" y1="89.6554" x2="130.414" y2="7.81104" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E6BA1B"/>
+<stop offset="0.745192" stop-color="#DC4C1A"/>
+<stop offset="1" stop-color="#C84719"/>
+</linearGradient>
+</defs>
+</svg>
