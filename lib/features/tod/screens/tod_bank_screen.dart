@@ -27,6 +27,8 @@ class TodBankScreen extends StatefulWidget {
 class _TodBankScreenState extends State<TodBankScreen> {
   final TextEditingController _textController = TextEditingController();
   TodType _selectedType = TodType.truth;
+  TodDifficulty _newCardDifficulty = TodDifficulty.medium;
+  TodDifficulty? _selectedPackFilter;
   String? _feedbackMessage;
   bool _isError = false;
 
@@ -40,6 +42,7 @@ class _TodBankScreenState extends State<TodBankScreen> {
     final error = await controller.addPrompt(
       _selectedType,
       _textController.text,
+      difficulty: _newCardDifficulty,
     );
     if (!mounted) return;
 
@@ -207,6 +210,45 @@ class _TodBankScreenState extends State<TodBankScreen> {
                   ],
                 ),
                 const SizedBox(height: ClaySpace.s12),
+                Text(
+                  TodStrings.difficultyLabel,
+                  style: ClayText.caption.copyWith(color: c.secondaryText),
+                ),
+                const SizedBox(height: ClaySpace.s8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _FilterChip(
+                        label: TodStrings.difficultyEasy,
+                        selected: _newCardDifficulty == TodDifficulty.easy,
+                        onTap: () => setState(
+                          () => _newCardDifficulty = TodDifficulty.easy,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s8),
+                    Expanded(
+                      child: _FilterChip(
+                        label: TodStrings.difficultyMedium,
+                        selected: _newCardDifficulty == TodDifficulty.medium,
+                        onTap: () => setState(
+                          () => _newCardDifficulty = TodDifficulty.medium,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s8),
+                    Expanded(
+                      child: _FilterChip(
+                        label: TodStrings.difficultyHard,
+                        selected: _newCardDifficulty == TodDifficulty.hard,
+                        onTap: () => setState(
+                          () => _newCardDifficulty = TodDifficulty.hard,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ClaySpace.s12),
                 ClaySurface(
                   color: ClayColors.white,
                   radius: ClayRadius.md,
@@ -264,7 +306,14 @@ class _TodBankScreenState extends State<TodBankScreen> {
           index: 2,
           title: TodStrings.defaultCardsHeader,
           badgeBg: c.well,
-          prompts: defaultList,
+          prompts: _selectedPackFilter == null
+              ? defaultList
+              : defaultList
+                  .where((p) => p.difficulty == _selectedPackFilter)
+                  .toList(),
+          packFilter: _selectedPackFilter,
+          onPackFilterChanged: (filter) =>
+              setState(() => _selectedPackFilter = filter),
         ),
       ],
     );
@@ -279,6 +328,8 @@ class _PromptSection extends StatelessWidget {
     required this.prompts,
     this.emptyText,
     this.onDelete,
+    this.packFilter,
+    this.onPackFilterChanged,
   });
 
   final int index;
@@ -287,6 +338,8 @@ class _PromptSection extends StatelessWidget {
   final List<TodPrompt> prompts;
   final String? emptyText;
   final ValueChanged<TodPrompt>? onDelete;
+  final TodDifficulty? packFilter;
+  final ValueChanged<TodDifficulty?>? onPackFilterChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -308,6 +361,40 @@ class _PromptSection extends StatelessWidget {
               ),
             ],
           ),
+          if (onPackFilterChanged != null) ...[
+            const SizedBox(height: ClaySpace.s10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: [
+                  _FilterChip(
+                    label: TodStrings.allDifficulties,
+                    selected: packFilter == null,
+                    onTap: () => onPackFilterChanged!(null),
+                  ),
+                  const SizedBox(width: ClaySpace.s8),
+                  _FilterChip(
+                    label: TodStrings.packEasyTitle,
+                    selected: packFilter == TodDifficulty.easy,
+                    onTap: () => onPackFilterChanged!(TodDifficulty.easy),
+                  ),
+                  const SizedBox(width: ClaySpace.s8),
+                  _FilterChip(
+                    label: TodStrings.packMediumTitle,
+                    selected: packFilter == TodDifficulty.medium,
+                    onTap: () => onPackFilterChanged!(TodDifficulty.medium),
+                  ),
+                  const SizedBox(width: ClaySpace.s8),
+                  _FilterChip(
+                    label: TodStrings.packHardTitle,
+                    selected: packFilter == TodDifficulty.hard,
+                    onTap: () => onPackFilterChanged!(TodDifficulty.hard),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: ClaySpace.s10),
           if (prompts.isEmpty && emptyText != null)
             ClaySurface(
@@ -331,6 +418,48 @@ class _PromptSection extends StatelessWidget {
               ),
             ],
         ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return ClayPressable(
+      onTap: onTap,
+      builder: (context, pressed) => ClaySurface(
+        color: selected ? ClayColors.violetLight : c.well,
+        shadowColor: selected ? ClayColors.violetDeep : null,
+        radius: ClayRadius.md,
+        pressed: pressed,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ClaySpace.s12,
+          vertical: ClaySpace.s8,
+        ),
+        child: Center(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ClayText.caption.copyWith(
+              color: selected ? ClayColors.violetDeep : c.ink,
+              fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -425,9 +554,23 @@ class _TodPromptTile extends StatelessWidget {
           ),
           const SizedBox(width: ClaySpace.s10),
           Expanded(
-            child: Text(
-              prompt.text,
-              style: ClayText.caption.copyWith(color: c.ink),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  prompt.text,
+                  style: ClayText.caption.copyWith(color: c.ink),
+                ),
+                const SizedBox(height: ClaySpace.s4),
+                Text(
+                  prompt.difficulty.label,
+                  style: ClayText.caption.copyWith(
+                    color: c.secondaryText,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
           ),
           if (onDelete != null) ...[

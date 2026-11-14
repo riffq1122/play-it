@@ -1,3 +1,4 @@
+import 'hand_slap_strings.dart';
 import 'impostor_strings.dart';
 import 'tod_strings.dart';
 
@@ -101,6 +102,7 @@ abstract final class AppStrings {
     wordBankSemanticLabel,
     ...ImpostorStrings.all,
     ...TodStrings.all,
+    ...HandSlapStrings.all,
   ];
 }
 

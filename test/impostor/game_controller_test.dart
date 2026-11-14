@@ -101,5 +101,27 @@ void main() {
       controller.startChallenges();
       expect(controller.state.phase, equals(GamePhase.challenge));
     });
+
+    test('skipVote advances round, keeps all alive players intact, and returns to discussion phase', () {
+      final controller = ImpostorGameController(random: Random(10));
+      controller.setPlayerCount(4);
+      controller.startGame(const WordPair(first: 'Kopi', second: 'Teh'));
+
+      for (var i = 0; i < 4; i++) {
+        controller.advanceRevealOrStartDiscussion();
+      }
+      expect(controller.state.phase, equals(GamePhase.discussion));
+      expect(controller.state.round, 1);
+
+      controller.startVoting();
+      expect(controller.state.phase, equals(GamePhase.voting));
+
+      controller.skipVote();
+      expect(controller.state.phase, equals(GamePhase.discussion));
+      expect(controller.state.round, 2);
+      expect(controller.state.alivePlayers.length, 4);
+      expect(controller.state.lastEliminatedId, isNull);
+      expect(controller.state.winner, isNull);
+    });
   });
 }

@@ -227,6 +227,23 @@ class ImpostorGameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Melewati voting pada ronde saat ini tanpa mengeliminasi pemain mana pun,
+  /// lalu langsung melanjutkan ke ronde berikutnya.
+  void skipVote() {
+    final nextRound = _state.round + 1;
+    final nextClueOrder = GameRules.clueOrder(_state.alivePlayers, _random);
+
+    _state = _state.copyWith(
+      phase: GamePhase.discussion,
+      round: nextRound,
+      clueOrder: nextClueOrder,
+      clearLastEliminated: true,
+      awaitingMrWhiteGuess: false,
+      clearMrWhiteGuess: true,
+    );
+    notifyListeners();
+  }
+
   void eliminatePlayer(int playerId) {
     final updatedPlayers = GameRules.eliminate(_state.players, playerId);
     final eliminatedPlayer = updatedPlayers.firstWhere((p) => p.id == playerId);
