@@ -13,11 +13,47 @@ import '../../widgets/clay/clay_surface.dart';
 import 'controllers/hand_slap_controller.dart';
 
 class HandSlapGameScreen extends StatefulWidget {
-  const HandSlapGameScreen({super.key});
+  const HandSlapGameScreen({super.key, this.playerMode = 2})
+    : assert(playerMode == 2 || playerMode == 3 || playerMode == 4);
+
+  /// Jumlah pemain: 2 (atas vs bawah), 3 (kiri bawah, kanan bawah, kiri atas),
+  /// atau 4 (empat sudut).
+  final int playerMode;
 
   @override
   State<HandSlapGameScreen> createState() => _HandSlapGameScreenState();
 }
+
+/// Slot posisi sudut layar pada mode 3/4 pemain.
+const int _slotTL = 0;
+const int _slotTR = 1;
+const int _slotBL = 2;
+const int _slotBR = 3;
+
+/// Mengembalikan indeks pemain yang menempati [slot] pada [mode] (3 atau 4),
+/// atau null jika slot tersebut kosong.
+/// Mode 3: pemain 0 = Kiri Bawah, pemain 1 = Kanan Bawah, pemain 2 = Kiri Atas.
+int? _playerAtSlot(int mode, int slot) {
+  if (mode == 4) return slot;
+  switch (slot) {
+    case _slotBL:
+      return 0;
+    case _slotBR:
+      return 1;
+    case _slotTL:
+      return 2;
+    default:
+      return null;
+  }
+}
+
+/// Kebalikan dari [_playerAtSlot]: slot sudut milik [player].
+int _slotOfPlayer(int mode, int player) {
+  if (mode == 4) return player;
+  return const [_slotBL, _slotBR, _slotTL][player];
+}
+
+String _modeLabel(int mode) => '$mode Pemain';
 
 class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
   @override
@@ -25,7 +61,9 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<HandSlapController>().resetGame();
+      final controller = context.read<HandSlapController>();
+      controller.setPlayerMode(widget.playerMode);
+      controller.resetGame();
     });
   }
 
@@ -180,7 +218,7 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     final maxReachGrabX = 70.0 * scale;
     final maxReachGrabY = 175.0 * scale;
 
-    switch (winnerPlayer) {
+    switch (_slotOfPlayer(playerMode, winnerPlayer)) {
       case 0: // Kiri Atas
         return Offset(
           (-38 * scale) - (centerX - maxReachGrabX),
@@ -488,11 +526,18 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       centerY + maxReachBlockedY,
     );
 
+    final mode = controller.playerMode;
+    final pTL = _playerAtSlot(mode, _slotTL);
+    final pTR = _playerAtSlot(mode, _slotTR);
+    final pBL = _playerAtSlot(mode, _slotBL);
+    final pBR = _playerAtSlot(mode, _slotBR);
+
     return [
       // P1: Kiri Atas (Group 5 - Hitam/Cokelat Tua, rotasi 159.08 deg)
+      if (pTL != null)
       _buildSinglePaw(
         key: const ValueKey('paw_4p_tl'),
-        state: controller.pawStateOf(0),
+        state: controller.pawStateOf(pTL),
         idleLeft: idleLeftTL,
         idleTop: idleTopTop,
         maxReachBlockedLeft: blockedLeftTL,
@@ -515,9 +560,10 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       ),
 
       // P2: Kanan Atas (Group 8 - Abu-abu Tua, rotasi -158.79 deg)
+      if (pTR != null)
       _buildSinglePaw(
         key: const ValueKey('paw_4p_tr'),
-        state: controller.pawStateOf(1),
+        state: controller.pawStateOf(pTR),
         idleLeft: idleLeftTR,
         idleTop: idleTopTop,
         maxReachBlockedLeft: blockedLeftTR,
@@ -540,9 +586,10 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       ),
 
       // P3: Kiri Bawah (Group 2 - Oranye Cokelat, rotasi 22.9 deg)
+      if (pBL != null)
       _buildSinglePaw(
         key: const ValueKey('paw_4p_bl'),
-        state: controller.pawStateOf(2),
+        state: controller.pawStateOf(pBL),
         idleLeft: idleLeftTL,
         idleTop: idleTopBottom,
         maxReachBlockedLeft: blockedLeftTL,
@@ -562,9 +609,10 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       ),
 
       // P4: Kanan Bawah (Group 4 - Putih, rotasi -23.33 deg)
+      if (pBR != null)
       _buildSinglePaw(
         key: const ValueKey('paw_4p_br'),
-        state: controller.pawStateOf(3),
+        state: controller.pawStateOf(pBR),
         idleLeft: idleLeftTR,
         idleTop: idleTopBottom,
         maxReachBlockedLeft: blockedLeftTR,
@@ -635,81 +683,90 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       ];
     }
 
-    // Mode 4 Pemain: 4 Sudut Layar (Kiri Atas, Kanan Atas, Kiri Bawah, Kanan Bawah)
+    // Mode 3 & 4 Pemain: sudut layar (mode 3 tidak memakai slot Kanan Atas)
+    final mode = controller.playerMode;
+    final pTL = _playerAtSlot(mode, _slotTL);
+    final pTR = _playerAtSlot(mode, _slotTR);
+    final pBL = _playerAtSlot(mode, _slotBL);
+    final pBR = _playerAtSlot(mode, _slotBR);
     return [
-      // P1: Kiri Atas (Merah - Group 26) - Diputar 180 derajat
-      Positioned(
-        key: const ValueKey('pos_btn_4p_0'),
-        left: 0,
-        top: MediaQuery.paddingOf(context).top + 4,
-        width: btnW,
-        height: btnH,
-        child: RotatedBox(
-          quarterTurns: 2,
-          child: _PlayerTapStation(
-            key: const ValueKey('tap_station_4p_0'),
-            playerIndex: 0,
-            assetPath: 'assets/svg/hs_btn_red.svg',
-            flipButtonSvg: false,
-            scale: scale,
-            onTap: () => controller.onPlayerTap(0),
+      // Slot Kiri Atas (Merah - Group 26) - Diputar 180 derajat
+      if (pTL != null)
+        Positioned(
+          key: const ValueKey('pos_btn_4p_0'),
+          left: 0,
+          top: MediaQuery.paddingOf(context).top + 4,
+          width: btnW,
+          height: btnH,
+          child: RotatedBox(
+            quarterTurns: 2,
+            child: _PlayerTapStation(
+              key: const ValueKey('tap_station_4p_0'),
+              playerIndex: pTL,
+              assetPath: 'assets/svg/hs_btn_red.svg',
+              flipButtonSvg: false,
+              scale: scale,
+              onTap: () => controller.onPlayerTap(pTL),
+            ),
           ),
         ),
-      ),
 
-      // P2: Kanan Atas (Hijau - Group 27) - Diputar 180 derajat
-      Positioned(
-        key: const ValueKey('pos_btn_4p_1'),
-        right: 0,
-        top: MediaQuery.paddingOf(context).top + 4,
-        width: btnW,
-        height: btnH,
-        child: RotatedBox(
-          quarterTurns: 2,
+      // Slot Kanan Atas (Hijau - Group 27) - Diputar 180 derajat
+      if (pTR != null)
+        Positioned(
+          key: const ValueKey('pos_btn_4p_1'),
+          right: 0,
+          top: MediaQuery.paddingOf(context).top + 4,
+          width: btnW,
+          height: btnH,
+          child: RotatedBox(
+            quarterTurns: 2,
+            child: _PlayerTapStation(
+              key: const ValueKey('tap_station_4p_1'),
+              playerIndex: pTR,
+              assetPath: 'assets/svg/hs_btn_green.svg',
+              flipButtonSvg: true,
+              scale: scale,
+              onTap: () => controller.onPlayerTap(pTR),
+            ),
+          ),
+        ),
+
+      // Slot Kiri Bawah (Biru - Group 23)
+      if (pBL != null)
+        Positioned(
+          key: const ValueKey('pos_btn_4p_2'),
+          left: 0,
+          bottom: MediaQuery.paddingOf(context).bottom + 4,
+          width: btnW,
+          height: btnH,
           child: _PlayerTapStation(
-            key: const ValueKey('tap_station_4p_1'),
-            playerIndex: 1,
-            assetPath: 'assets/svg/hs_btn_green.svg',
+            key: const ValueKey('tap_station_4p_2'),
+            playerIndex: pBL,
+            assetPath: 'assets/svg/hs_btn_blue.svg',
             flipButtonSvg: true,
             scale: scale,
-            onTap: () => controller.onPlayerTap(1),
+            onTap: () => controller.onPlayerTap(pBL),
           ),
         ),
-      ),
 
-      // P3: Kiri Bawah (Biru - Group 23)
-      Positioned(
-        key: const ValueKey('pos_btn_4p_2'),
-        left: 0,
-        bottom: MediaQuery.paddingOf(context).bottom + 4,
-        width: btnW,
-        height: btnH,
-        child: _PlayerTapStation(
-          key: const ValueKey('tap_station_4p_2'),
-          playerIndex: 2,
-          assetPath: 'assets/svg/hs_btn_blue.svg',
-          flipButtonSvg: true,
-          scale: scale,
-          onTap: () => controller.onPlayerTap(2),
+      // Slot Kanan Bawah (Kuning - Group 22)
+      if (pBR != null)
+        Positioned(
+          key: const ValueKey('pos_btn_4p_3'),
+          right: 0,
+          bottom: MediaQuery.paddingOf(context).bottom + 4,
+          width: btnW,
+          height: btnH,
+          child: _PlayerTapStation(
+            key: const ValueKey('tap_station_4p_3'),
+            playerIndex: pBR,
+            assetPath: 'assets/svg/hs_btn_yellow.svg',
+            flipButtonSvg: false,
+            scale: scale,
+            onTap: () => controller.onPlayerTap(pBR),
+          ),
         ),
-      ),
-
-      // P4: Kanan Bawah (Kuning - Group 22)
-      Positioned(
-        key: const ValueKey('pos_btn_4p_3'),
-        right: 0,
-        bottom: MediaQuery.paddingOf(context).bottom + 4,
-        width: btnW,
-        height: btnH,
-        child: _PlayerTapStation(
-          key: const ValueKey('tap_station_4p_3'),
-          playerIndex: 3,
-          assetPath: 'assets/svg/hs_btn_yellow.svg',
-          flipButtonSvg: false,
-          scale: scale,
-          onTap: () => controller.onPlayerTap(3),
-        ),
-      ),
     ];
   }
 
@@ -751,12 +808,10 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
           const SizedBox(width: ClaySpace.s8),
           ClayPressable(
             onTap: () {
-              final nextMode = controller.playerMode == 4 ? 2 : 4;
+              final nextMode = controller.playerMode == 4 ? 2 : controller.playerMode + 1;
               controller.setPlayerMode(nextMode);
             },
-            semanticLabel: controller.playerMode == 2
-                ? HandSlapStrings.mode2Players
-                : HandSlapStrings.mode4Players,
+            semanticLabel: _modeLabel(controller.playerMode),
             builder: (context, pressed) {
               return ClaySurface(
                 color: ClayColors.navy,
@@ -777,9 +832,7 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
                     ),
                     const SizedBox(width: ClaySpace.s6),
                     Text(
-                      controller.playerMode == 2
-                          ? HandSlapStrings.mode2Players
-                          : HandSlapStrings.mode4Players,
+                      _modeLabel(controller.playerMode),
                       style: ClayText.caption.copyWith(
                         color: ClayColors.white,
                         fontWeight: FontWeight.w800,
@@ -853,6 +906,12 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
                         label: HandSlapStrings.mode2Players,
                         selected: controller.playerMode == 2,
                         onTap: () => controller.setPlayerMode(2),
+                      ),
+                      const SizedBox(width: ClaySpace.s10),
+                      _ModeChipButton(
+                        label: _modeLabel(3),
+                        selected: controller.playerMode == 3,
+                        onTap: () => controller.setPlayerMode(3),
                       ),
                       const SizedBox(width: ClaySpace.s10),
                       _ModeChipButton(

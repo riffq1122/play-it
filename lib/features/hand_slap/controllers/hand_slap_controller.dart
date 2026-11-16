@@ -115,7 +115,7 @@ class HandSlapController extends ChangeNotifier {
 
   /// Mengubah jumlah pemain (2 atau 4) dan mengulang permainan dari awal.
   void setPlayerMode(int mode) {
-    if (mode != 2 && mode != 4) return;
+    if (mode != 2 && mode != 3 && mode != 4) return;
     if (_playerMode == mode) return;
     _playerMode = mode;
     resetGame();
