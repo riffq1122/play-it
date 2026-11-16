@@ -46,8 +46,9 @@ enum FishPhase {
 }
 
 class HandSlapController extends ChangeNotifier {
-  HandSlapController({Random? random, this.targetScore = 5})
-    : _random = random ?? Random();
+  HandSlapController({Random? random, int? targetScore})
+    : _random = random ?? Random(),
+      _targetScore = targetScore ?? 5;
 
   // Konstanta durasi False Start (mentok di jaring -> getar -> tarik balik lambat)
   static const Duration extendToWebDuration = Duration(milliseconds: 130);
@@ -63,7 +64,7 @@ class HandSlapController extends ChangeNotifier {
   static const Duration fishEmergeDuration = Duration(milliseconds: 320);
 
   final Random _random;
-  final int targetScore;
+  int _targetScore = 5;
 
   int _playerMode = 4;
   bool _isWaiting = true;
@@ -91,6 +92,7 @@ class HandSlapController extends ChangeNotifier {
   bool _isDisposed = false;
 
   int get playerMode => _playerMode;
+  int get targetScore => _targetScore;
   bool get isWaiting => _isWaiting;
   bool get isGrabTime => _isGrabTime;
   bool get isRoundEnding => _isRoundEnding;
@@ -113,11 +115,19 @@ class HandSlapController extends ChangeNotifier {
   /// Alias kompatibilitas untuk mengecek apakah tombol pemain tersebut sedang terkunci penalti.
   bool isPlayerFrozen(int playerIndex) => _penalizedPlayers[playerIndex];
 
-  /// Mengubah jumlah pemain (2 atau 4) dan mengulang permainan dari awal.
+  /// Mengubah jumlah pemain (2, 3, atau 4) dan mengulang permainan dari awal.
   void setPlayerMode(int mode) {
     if (mode != 2 && mode != 3 && mode != 4) return;
     if (_playerMode == mode) return;
     _playerMode = mode;
+    resetGame();
+  }
+
+  /// Mengatur target skor kemenangan (5, 7, atau 10, default 5) dan mengulang permainan dari awal.
+  void setTargetScore(int target) {
+    if (target != 5 && target != 7 && target != 10) return;
+    if (_targetScore == target) return;
+    _targetScore = target;
     resetGame();
   }
 

@@ -13,12 +13,19 @@ import '../../widgets/clay/clay_surface.dart';
 import 'controllers/hand_slap_controller.dart';
 
 class HandSlapGameScreen extends StatefulWidget {
-  const HandSlapGameScreen({super.key, this.playerMode = 2})
-    : assert(playerMode == 2 || playerMode == 3 || playerMode == 4);
+  const HandSlapGameScreen({
+    super.key,
+    this.playerMode = 2,
+    this.targetScore = 5,
+  })  : assert(playerMode == 2 || playerMode == 3 || playerMode == 4),
+        assert(targetScore == 5 || targetScore == 7 || targetScore == 10);
 
   /// Jumlah pemain: 2 (atas vs bawah), 3 (kiri bawah, kanan bawah, kiri atas),
   /// atau 4 (empat sudut).
   final int playerMode;
+
+  /// Target skor kemenangan (5, 7, atau 10, default 5).
+  final int targetScore;
 
   @override
   State<HandSlapGameScreen> createState() => _HandSlapGameScreenState();
@@ -63,6 +70,7 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       if (!mounted) return;
       final controller = context.read<HandSlapController>();
       controller.setPlayerMode(widget.playerMode);
+      controller.setTargetScore(widget.targetScore);
       controller.resetGame();
     });
   }
