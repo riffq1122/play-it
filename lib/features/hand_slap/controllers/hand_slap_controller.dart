@@ -3,9 +3,64 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+/// Status animasi cakar masing-masing pemain.
+enum PawState {
+  /// Posisi awal (siap menekan tombol).
+  idle,
+
+  /// Cakar sedang memanjang menuju tepi luar jaring karena menekan saat jaring masih ada.
+  extendingToWeb,
+
+  /// Cakar mentok di tepi luar jaring dan bergetar cepat kiri-kanan.
+  shakingAtWeb,
+
+  /// Cakar ditarik balik lebih lambat setelah mentok di jaring (penalti).
+  retractingSlowly,
+
+  /// Cakar memanjang penuh sampai ke ikan di tengah.
+  grabbingFish,
+
+  /// Cakar ditarik kembali secara perlahan ke sisi pemenang sambil membawa ikan.
+  retractingWithFish,
+
+  /// Cakar pemain yang kalah cepat tetap memanjang ke tengah (luput, ikan sudah diambil).
+  missingFish,
+}
+
+/// Fase posisi ikan di layar.
+enum FishPhase {
+  /// Ikan berada di tengah (atau sedang muncul halus dari bawah ke tengah).
+  center,
+
+  /// Ikan baru saja tertangkap oleh cakar di tengah.
+  grabbedAtCenter,
+
+  /// Ikan menempel pada cakar pemenang dan ikut ditarik perlahan ke sisi pemenang.
+  carriedToWinner,
+
+  /// Ikan sudah sampai di sisi pemenang; selama jeda 2 detik ikan belum muncul di tengah.
+  hiddenDuringPause,
+
+  /// Ikan di-reset ke bawah lingkaran tengah sebelum muncul halus ke tengah.
+  spawningFromBottom,
+}
+
 class HandSlapController extends ChangeNotifier {
   HandSlapController({Random? random, this.targetScore = 5})
     : _random = random ?? Random();
+
+  // Konstanta durasi False Start (mentok di jaring -> getar -> tarik balik lambat)
+  static const Duration extendToWebDuration = Duration(milliseconds: 130);
+  static const Duration shakeAtWebDuration = Duration(milliseconds: 350);
+  static const Duration slowRetractDuration = Duration(milliseconds: 700);
+  static const Duration normalRetractDuration = Duration(milliseconds: 260);
+
+  // Konstanta durasi Tangkap Ikan -> Bawa Ikan ke Pemenang (lambat) -> Jeda Ronde -> Muncul Lagi
+  static const Duration grabExtendDuration = Duration(milliseconds: 160);
+  static const Duration carryFishRetractDuration = Duration(milliseconds: 1350);
+  static const Duration roundEndingPauseDuration = Duration(milliseconds: 2000);
+  static const Duration fishSpawnResetDuration = Duration(milliseconds: 50);
+  static const Duration fishEmergeDuration = Duration(milliseconds: 320);
 
   final Random _random;
   final int targetScore;
@@ -13,29 +68,50 @@ class HandSlapController extends ChangeNotifier {
   int _playerMode = 4;
   bool _isWaiting = true;
   bool _isGrabTime = false;
+  bool _isRoundEnding = false;
   int? _grabbingPlayer;
   int? _winnerIndex;
+  FishPhase _fishPhase = FishPhase.center;
+  int _starBurstId = 0;
 
   final List<int> _scores = [0, 0, 0, 0];
-  final List<bool> _frozenPlayers = [false, false, false, false];
-  final Map<int, Timer?> _freezeTimers = {};
+
+  /// Status penalti disimpan PER PEMAIN agar penalti satu pemain tidak pernah mengunci pemain lain.
+  final List<bool> _penalizedPlayers = [false, false, false, false];
+  final List<PawState> _pawStates = [
+    PawState.idle,
+    PawState.idle,
+    PawState.idle,
+    PawState.idle,
+  ];
+  final Map<int, List<Timer>> _falseStartTimers = {};
+  final List<Timer> _roundTimers = [];
 
   Timer? _waitTimer;
-  Timer? _roundResetTimer;
   bool _isDisposed = false;
 
   int get playerMode => _playerMode;
   bool get isWaiting => _isWaiting;
   bool get isGrabTime => _isGrabTime;
+  bool get isRoundEnding => _isRoundEnding;
   int? get grabbingPlayer => _grabbingPlayer;
   int? get winnerIndex => _winnerIndex;
   bool get isGameOver => _winnerIndex != null;
+  FishPhase get fishPhase => _fishPhase;
+  int get starBurstId => _starBurstId;
 
   List<int> get scores => List.unmodifiable(_scores);
 
   int scoreOf(int playerIndex) => _scores[playerIndex];
 
-  bool isPlayerFrozen(int playerIndex) => _frozenPlayers[playerIndex];
+  PawState pawStateOf(int playerIndex) => _pawStates[playerIndex];
+
+  /// Mengembalikan true bila pemain ke-[playerIndex] sedang menjalani penalti false start
+  /// (cakar memanjang ke jaring, bergetar di tepi jaring, atau ditarik balik lambat).
+  bool isPlayerPenalized(int playerIndex) => _penalizedPlayers[playerIndex];
+
+  /// Alias kompatibilitas untuk mengecek apakah tombol pemain tersebut sedang terkunci penalti.
+  bool isPlayerFrozen(int playerIndex) => _penalizedPlayers[playerIndex];
 
   /// Mengubah jumlah pemain (2 atau 4) dan mengulang permainan dari awal.
   void setPlayerMode(int mode) {
@@ -50,21 +126,32 @@ class HandSlapController extends ChangeNotifier {
     _cancelAllTimers();
     for (var i = 0; i < _scores.length; i++) {
       _scores[i] = 0;
-      _frozenPlayers[i] = false;
+      _penalizedPlayers[i] = false;
+      _pawStates[i] = PawState.idle;
     }
     _grabbingPlayer = null;
     _winnerIndex = null;
+    _isRoundEnding = false;
+    _fishPhase = FishPhase.center;
     startWaitingPhase();
   }
 
-  /// Masuk ke Fase Menunggu: jaring laba-laba menutupi ikan selama 2-5 detik acak.
+  /// Masuk ke Fase Bersiap (Menunggu): ikan di tengah ditutupi jaring selama 2-5 detik acak.
   void startWaitingPhase() {
     _waitTimer?.cancel();
-    _roundResetTimer?.cancel();
+    _clearRoundTimers();
+    _clearAllFalseStartTimers();
+
+    for (var i = 0; i < _pawStates.length; i++) {
+      _penalizedPlayers[i] = false;
+      _pawStates[i] = PawState.idle;
+    }
 
     _isWaiting = true;
     _isGrabTime = false;
+    _isRoundEnding = false;
     _grabbingPlayer = null;
+    _fishPhase = FishPhase.center;
     _safeNotify();
 
     // Timer acak antara 2000ms (2 detik) hingga 5000ms (5 detik).
@@ -73,6 +160,8 @@ class HandSlapController extends ChangeNotifier {
       if (_isDisposed || isGameOver) return;
       _isWaiting = false;
       _isGrabTime = true;
+      _isRoundEnding = false;
+      _grabbingPlayer = null;
       _safeNotify();
     });
   }
@@ -82,66 +171,188 @@ class HandSlapController extends ChangeNotifier {
     if (playerIndex < 0 || playerIndex >= _playerMode) return;
     if (isGameOver) return;
 
-    // Jika tombol pemain sedang terkunci/beku akibat curi start, abaikan tap.
-    if (_frozenPlayers[playerIndex]) return;
+    // Abaikan tap selama fase jeda akhir ronde.
+    if (_isRoundEnding) return;
 
-    // Jika ronde sedang dalam animasi tangkapan pemain lain, abaikan tap.
-    if (_grabbingPlayer != null) return;
-
-    // KASUS 1: Curi Start (False Start) saat jaring masih menutupi ikan.
-    if (_isWaiting) {
-      _applyFalseStartPenalty(playerIndex);
+    // Jika cakar pemain ini sendiri masih bergetar/ditarik balik karena false start,
+    // hanya pemain ini yang terkunci (pemain lain tetap bebas menekan).
+    if (_penalizedPlayers[playerIndex] ||
+        _pawStates[playerIndex] != PawState.idle) {
       return;
     }
 
-    // KASUS 2: Sukses menangkap ikan saat jaring sudah hilang.
+    // Sudah ada pemenang ronde: pemain lain tetap bisa menekan, cakarnya memanjang
+    // ke tengah tetapi luput (tanpa poin), lalu ditarik balik normal.
+    if (_grabbingPlayer != null) {
+      _startMissSequence(playerIndex);
+      return;
+    }
+
+    // KASUS 1: False Start saat jaring masih menutupi ikan (isWaiting == true).
+    // Cakar mentok di tepi luar jaring, bergetar, lalu ditarik balik lambat.
+    // Timer acak fase bersiap TIDAK di-reset.
+    if (_isWaiting) {
+      _startFalseStartSequence(playerIndex);
+      return;
+    }
+
+    // KASUS 2: Jaring sudah terbuka (isGrabTime == true) -> Pemain tercepat menang ronde!
     if (_isGrabTime) {
       _waitTimer?.cancel();
       _isGrabTime = false;
       _isWaiting = false;
+      _isRoundEnding = false;
       _grabbingPlayer = playerIndex;
       _scores[playerIndex] += 1;
+      _pawStates[playerIndex] = PawState.grabbingFish;
+      _fishPhase = FishPhase.grabbedAtCenter;
+      _starBurstId += 1;
       _safeNotify();
 
-      _roundResetTimer?.cancel();
-      _roundResetTimer = Timer(const Duration(milliseconds: 850), () {
-        if (_isDisposed) return;
-        if (_scores[playerIndex] >= targetScore) {
-          _winnerIndex = playerIndex;
-          _grabbingPlayer = null;
-          _safeNotify();
-        } else {
-          startWaitingPhase();
-        }
+      _clearRoundTimers();
+
+      // Tahap 1: Setelah cakar sampai di ikan, tarik cakar bersama ikan secara perlahan
+      // (carryFishRetractDuration = 1350ms) menuju posisi pemenang.
+      final retractTimer = Timer(grabExtendDuration, () {
+        if (_isDisposed || _grabbingPlayer != playerIndex) return;
+        _pawStates[playerIndex] = PawState.retractingWithFish;
+        _fishPhase = FishPhase.carriedToWinner;
+        _safeNotify();
       });
+
+      // Tahap 2: Setelah ikan sampai di sisi pemenang, masuk ke fase jeda (isRoundEnding)
+      // selama roundEndingPauseDuration (2000ms). Selama jeda: ikan & jaring belum muncul di tengah.
+      final arriveAtWinnerTimer = Timer(
+        grabExtendDuration + carryFishRetractDuration,
+        () {
+          if (_isDisposed) return;
+          _pawStates[playerIndex] = PawState.idle;
+          _fishPhase = FishPhase.hiddenDuringPause;
+
+          if (_scores[playerIndex] >= targetScore) {
+            _winnerIndex = playerIndex;
+            _grabbingPlayer = null;
+            _isRoundEnding = false;
+            _safeNotify();
+            return;
+          }
+
+          _isRoundEnding = true;
+          _safeNotify();
+
+          // Tahap 3: Setelah jeda 2 detik selesai, munculkan ikan dari bawah ke tengah
+          // dan tampilkan kembali jaring untuk memulai ronde baru.
+          final pauseEndTimer = Timer(roundEndingPauseDuration, () {
+            if (_isDisposed) return;
+            _fishPhase = FishPhase.spawningFromBottom;
+            _safeNotify();
+
+            final nextRoundTimer = Timer(fishSpawnResetDuration, () {
+              if (_isDisposed) return;
+              startWaitingPhase();
+            });
+            _roundTimers.add(nextRoundTimer);
+          });
+          _roundTimers.add(pauseEndTimer);
+        },
+      );
+
+      _roundTimers.addAll([retractTimer, arriveAtWinnerTimer]);
     }
   }
 
-  void _applyFalseStartPenalty(int playerIndex) {
-    _frozenPlayers[playerIndex] = true;
-    _freezeTimers[playerIndex]?.cancel();
+  void _startMissSequence(int playerIndex) {
+    _cancelFalseStartTimersFor(playerIndex);
+    _pawStates[playerIndex] = PawState.missingFish;
     _safeNotify();
 
-    _freezeTimers[playerIndex] = Timer(const Duration(seconds: 2), () {
-      if (_isDisposed) return;
-      _frozenPlayers[playerIndex] = false;
+    final backTimer = Timer(grabExtendDuration, () {
+      if (_isDisposed || _pawStates[playerIndex] != PawState.missingFish) return;
+      _pawStates[playerIndex] = PawState.idle;
       _safeNotify();
     });
+    _falseStartTimers[playerIndex] = [backTimer];
+  }
+
+  void _startFalseStartSequence(int playerIndex) {
+    _cancelFalseStartTimersFor(playerIndex);
+
+    // 1. Kunci HANYA tombol pemain ini dan panjangkan cakar sampai tepi luar jaring (maxReachBlocked).
+    _penalizedPlayers[playerIndex] = true;
+    _pawStates[playerIndex] = PawState.extendingToWeb;
+    _safeNotify();
+
+    // 2. Cakar berhenti tepat di tepi luar jaring lalu bergetar cepat kiri-kanan.
+    final shakeTimer = Timer(extendToWebDuration, () {
+      if (_isDisposed || _pawStates[playerIndex] != PawState.extendingToWeb) {
+        return;
+      }
+      _pawStates[playerIndex] = PawState.shakingAtWeb;
+      _safeNotify();
+    });
+
+    // 3. Cakar ditarik balik LEBIH LAMBAT dari tarikan normal.
+    final retractTimer = Timer(
+      extendToWebDuration + shakeAtWebDuration,
+      () {
+        if (_isDisposed || _pawStates[playerIndex] != PawState.shakingAtWeb) {
+          return;
+        }
+        _pawStates[playerIndex] = PawState.retractingSlowly;
+        _safeNotify();
+      },
+    );
+
+    // 4. Cakar kembali ke posisi awal; buka kembali kunci tombol pemain ini.
+    final idleTimer = Timer(
+      extendToWebDuration + shakeAtWebDuration + slowRetractDuration,
+      () {
+        if (_isDisposed) return;
+        _penalizedPlayers[playerIndex] = false;
+        if (_pawStates[playerIndex] == PawState.retractingSlowly) {
+          _pawStates[playerIndex] = PawState.idle;
+        }
+        _safeNotify();
+      },
+    );
+
+    _falseStartTimers[playerIndex] = [shakeTimer, retractTimer, idleTimer];
   }
 
   void stopTimers() {
     _cancelAllTimers();
   }
 
+  void _cancelFalseStartTimersFor(int playerIndex) {
+    final timers = _falseStartTimers.remove(playerIndex);
+    if (timers != null) {
+      for (final t in timers) {
+        t.cancel();
+      }
+    }
+  }
+
+  void _clearAllFalseStartTimers() {
+    for (final timers in _falseStartTimers.values) {
+      for (final t in timers) {
+        t.cancel();
+      }
+    }
+    _falseStartTimers.clear();
+  }
+
+  void _clearRoundTimers() {
+    for (final t in _roundTimers) {
+      t.cancel();
+    }
+    _roundTimers.clear();
+  }
+
   void _cancelAllTimers() {
     _waitTimer?.cancel();
     _waitTimer = null;
-    _roundResetTimer?.cancel();
-    _roundResetTimer = null;
-    for (final timer in _freezeTimers.values) {
-      timer?.cancel();
-    }
-    _freezeTimers.clear();
+    _clearRoundTimers();
+    _clearAllFalseStartTimers();
   }
 
   void _safeNotify() {
@@ -157,4 +368,3 @@ class HandSlapController extends ChangeNotifier {
     super.dispose();
   }
 }
-
