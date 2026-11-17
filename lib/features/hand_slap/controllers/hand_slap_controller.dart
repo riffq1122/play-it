@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../hand_slap_punishment.dart';
+
 /// Status animasi cakar masing-masing pemain.
 enum PawState {
   /// Posisi awal (siap menekan tombol).
@@ -67,6 +69,8 @@ class HandSlapController extends ChangeNotifier {
   int _targetScore = 5;
 
   int _playerMode = 4;
+  bool _isPunishmentActive = true;
+  PunishmentType _punishmentType = PunishmentType.tod;
   bool _isWaiting = true;
   bool _isGrabTime = false;
   bool _isRoundEnding = false;
@@ -93,6 +97,8 @@ class HandSlapController extends ChangeNotifier {
 
   int get playerMode => _playerMode;
   int get targetScore => _targetScore;
+  bool get isPunishmentActive => _isPunishmentActive;
+  PunishmentType get punishmentType => _punishmentType;
   bool get isWaiting => _isWaiting;
   bool get isGrabTime => _isGrabTime;
   bool get isRoundEnding => _isRoundEnding;
@@ -103,6 +109,24 @@ class HandSlapController extends ChangeNotifier {
   int get starBurstId => _starBurstId;
 
   List<int> get scores => List.unmodifiable(_scores);
+
+  /// Daftar index pemain (0 .. playerMode - 1) dengan skor terendah.
+  /// Jika skor terendah seri, semua pemain yang seri di posisi terendah masuk ke daftar ini.
+  List<int> get lowestScoringPlayers {
+    var minScore = _scores[0];
+    for (var i = 1; i < _playerMode; i++) {
+      if (_scores[i] < minScore) {
+        minScore = _scores[i];
+      }
+    }
+    final lowest = <int>[];
+    for (var i = 0; i < _playerMode; i++) {
+      if (_scores[i] == minScore) {
+        lowest.add(i);
+      }
+    }
+    return lowest;
+  }
 
   int scoreOf(int playerIndex) => _scores[playerIndex];
 
@@ -131,6 +155,20 @@ class HandSlapController extends ChangeNotifier {
     resetGame();
   }
 
+  /// Mengatur status aktif/tidaknya tantangan hukuman yang dipilih di halaman Setup.
+  void setPunishmentActive(bool active) {
+    if (_isPunishmentActive == active) return;
+    _isPunishmentActive = active;
+    _safeNotify();
+  }
+
+  /// Menyimpan jenis hukuman yang dipilih di halaman Setup.
+  void setPunishmentType(PunishmentType type) {
+    if (_punishmentType == type) return;
+    _punishmentType = type;
+    _safeNotify();
+  }
+
   /// Memulai atau mengulang permainan dari skor 0.
   void resetGame() {
     _cancelAllTimers();
@@ -144,6 +182,23 @@ class HandSlapController extends ChangeNotifier {
     _isRoundEnding = false;
     _fishPhase = FishPhase.center;
     startWaitingPhase();
+  }
+
+  /// Mereset seluruh state permainan dan menghentikan semua timer saat kembali ke Setup/Beranda.
+  void resetToSetup() {
+    _cancelAllTimers();
+    for (var i = 0; i < _scores.length; i++) {
+      _scores[i] = 0;
+      _penalizedPlayers[i] = false;
+      _pawStates[i] = PawState.idle;
+    }
+    _isWaiting = true;
+    _isGrabTime = false;
+    _isRoundEnding = false;
+    _grabbingPlayer = null;
+    _winnerIndex = null;
+    _fishPhase = FishPhase.center;
+    _safeNotify();
   }
 
   /// Masuk ke Fase Bersiap (Menunggu): ikan di tengah ditutupi jaring selama 2-5 detik acak.
@@ -238,22 +293,21 @@ class HandSlapController extends ChangeNotifier {
           if (_isDisposed) return;
           _pawStates[playerIndex] = PawState.idle;
           _fishPhase = FishPhase.hiddenDuringPause;
-
-          if (_scores[playerIndex] >= targetScore) {
-            _winnerIndex = playerIndex;
-            _grabbingPlayer = null;
-            _isRoundEnding = false;
-            _safeNotify();
-            return;
-          }
-
           _isRoundEnding = true;
           _safeNotify();
 
-          // Tahap 3: Setelah jeda 2 detik selesai, munculkan ikan dari bawah ke tengah
-          // dan tampilkan kembali jaring untuk memulai ronde baru.
+          // Tahap 3: Setelah jeda 2 detik selesai, cek apakah pemenang ronde sudah mencapai
+          // targetScore. Jika ya, tampilkan layar hasil akhir; jika belum, mulai ronde baru.
           final pauseEndTimer = Timer(roundEndingPauseDuration, () {
             if (_isDisposed) return;
+            if (_scores[playerIndex] >= targetScore) {
+              _winnerIndex = playerIndex;
+              _grabbingPlayer = null;
+              _isRoundEnding = false;
+              _safeNotify();
+              return;
+            }
+
             _fishPhase = FishPhase.spawningFromBottom;
             _safeNotify();
 

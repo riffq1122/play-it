@@ -11,12 +11,15 @@ import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
 import '../../widgets/clay/clay_surface.dart';
 import 'controllers/hand_slap_controller.dart';
+import 'hand_slap_punishment.dart';
+import 'hand_slap_result_screen.dart';
 
 class HandSlapGameScreen extends StatefulWidget {
   const HandSlapGameScreen({
     super.key,
     this.playerMode = 2,
     this.targetScore = 5,
+    this.punishmentType = PunishmentType.tod,
   })  : assert(playerMode == 2 || playerMode == 3 || playerMode == 4),
         assert(targetScore == 5 || targetScore == 7 || targetScore == 10);
 
@@ -26,6 +29,9 @@ class HandSlapGameScreen extends StatefulWidget {
 
   /// Target skor kemenangan (5, 7, atau 10, default 5).
   final int targetScore;
+
+  /// Jenis hukuman yang dipilih di halaman Setup.
+  final PunishmentType punishmentType;
 
   @override
   State<HandSlapGameScreen> createState() => _HandSlapGameScreenState();
@@ -60,9 +66,9 @@ int _slotOfPlayer(int mode, int player) {
   return const [_slotBL, _slotBR, _slotTL][player];
 }
 
-String _modeLabel(int mode) => '$mode Pemain';
-
 class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
+  bool _hasNavigatedToResult = false;
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +77,24 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       final controller = context.read<HandSlapController>();
       controller.setPlayerMode(widget.playerMode);
       controller.setTargetScore(widget.targetScore);
+      controller.setPunishmentType(widget.punishmentType);
       controller.resetGame();
+    });
+  }
+
+  void _navigateToResultIfNeeded(HandSlapController controller) {
+    if (_hasNavigatedToResult) return;
+    if (!controller.isGameOver || controller.winnerIndex == null) return;
+    _hasNavigatedToResult = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => HandSlapResultScreen(
+            punishmentType: controller.punishmentType,
+          ),
+        ),
+      );
     });
   }
 
@@ -81,6 +104,7 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       backgroundColor: const Color(0xFF5D89CC),
       body: Consumer<HandSlapController>(
         builder: (context, controller, _) {
+          _navigateToResultIfNeeded(controller);
           return LayoutBuilder(
             builder: (context, constraints) {
               final w = constraints.maxWidth;
@@ -182,10 +206,6 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
                       h: h,
                       scale: scale,
                     ),
-
-                    // 8. Overlay Pemenang saat mencapai targetScore
-                    if (controller.isGameOver && controller.winnerIndex != null)
-                      _buildWinnerOverlay(context, controller),
                   ],
                 ),
               );
@@ -786,213 +806,30 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     return Positioned(
       left: ClaySpace.s12,
       top: (h / 2) - 24,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClayPressable(
-            onTap: () {
-              controller.stopTimers();
-              Navigator.of(context).maybePop();
-            },
-            semanticLabel: HandSlapStrings.backToHome,
-            builder: (context, pressed) {
-              return ClaySurface(
-                color: ClayColors.navy,
-                shadowColor: const Color(0xFF0A0D18),
-                radius: ClayRadius.pill,
-                pressed: pressed,
-                width: 44,
-                height: 44,
-                child: const Center(
-                  child: Icon(
-                    Icons.arrow_back_rounded,
-                    color: ClayColors.white,
-                    size: 20,
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: ClaySpace.s8),
-          ClayPressable(
-            onTap: () {
-              final nextMode = controller.playerMode == 4 ? 2 : controller.playerMode + 1;
-              controller.setPlayerMode(nextMode);
-            },
-            semanticLabel: _modeLabel(controller.playerMode),
-            builder: (context, pressed) {
-              return ClaySurface(
-                color: ClayColors.navy,
-                shadowColor: const Color(0xFF0A0D18),
-                radius: ClayRadius.pill,
-                pressed: pressed,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ClaySpace.s12,
-                  vertical: ClaySpace.s10,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.people_alt_rounded,
-                      color: ClayColors.primary,
-                      size: 16,
-                    ),
-                    const SizedBox(width: ClaySpace.s6),
-                    Text(
-                      _modeLabel(controller.playerMode),
-                      style: ClayText.caption.copyWith(
-                        color: ClayColors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWinnerOverlay(
-    BuildContext context,
-    HandSlapController controller,
-  ) {
-    final winnerNumber = (controller.winnerIndex ?? 0) + 1;
-
-    return Positioned.fill(
-      child: ColoredBox(
-        color: const Color(0xB30D1326),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ClaySurface(
-              color: ClayColors.navy,
-              shadowColor: const Color(0xFF080C18),
-              radius: ClayRadius.lg,
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: const BoxDecoration(
-                      color: ClayColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.emoji_events_rounded,
-                      color: ClayColors.navy,
-                      size: 36,
-                    ),
-                  ),
-                  const SizedBox(height: ClaySpace.s16),
-                  Text(
-                    HandSlapStrings.winnerTitle(winnerNumber),
-                    style: ClayText.headline.copyWith(color: ClayColors.white),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: ClaySpace.s8),
-                  Text(
-                    HandSlapStrings.winnerSubtitle(controller.targetScore),
-                    style: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFFB7C4E0),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: ClaySpace.s20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _ModeChipButton(
-                        label: HandSlapStrings.mode2Players,
-                        selected: controller.playerMode == 2,
-                        onTap: () => controller.setPlayerMode(2),
-                      ),
-                      const SizedBox(width: ClaySpace.s10),
-                      _ModeChipButton(
-                        label: _modeLabel(3),
-                        selected: controller.playerMode == 3,
-                        onTap: () => controller.setPlayerMode(3),
-                      ),
-                      const SizedBox(width: ClaySpace.s10),
-                      _ModeChipButton(
-                        label: HandSlapStrings.mode4Players,
-                        selected: controller.playerMode == 4,
-                        onTap: () => controller.setPlayerMode(4),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: ClaySpace.s20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClayPressable(
-                          onTap: () {
-                            controller.stopTimers();
-                            Navigator.of(context).maybePop();
-                          },
-                          semanticLabel: HandSlapStrings.backToHome,
-                          builder: (context, pressed) {
-                            return ClaySurface(
-                              color: const Color(0xFF283352),
-                              shadowColor: const Color(0xFF0A0E1B),
-                              radius: ClayRadius.md,
-                              pressed: pressed,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: ClaySpace.s14,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  HandSlapStrings.backToHome,
-                                  style: ClayText.button.copyWith(
-                                    color: ClayColors.white,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: ClaySpace.s12),
-                      Expanded(
-                        child: ClayPressable(
-                          onTap: controller.resetGame,
-                          semanticLabel: HandSlapStrings.playAgain,
-                          builder: (context, pressed) {
-                            return ClaySurface(
-                              color: ClayColors.primary,
-                              shadowColor: ClayColors.amberDeep,
-                              radius: ClayRadius.md,
-                              pressed: pressed,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: ClaySpace.s14,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  HandSlapStrings.playAgain,
-                                  style: ClayText.button.copyWith(
-                                    color: ClayColors.navy,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+      child: ClayPressable(
+        onTap: () {
+          controller.stopTimers();
+          Navigator.of(context).maybePop();
+        },
+        semanticLabel: HandSlapStrings.backToHome,
+        builder: (context, pressed) {
+          return ClaySurface(
+            color: ClayColors.navy,
+            shadowColor: const Color(0xFF0A0D18),
+            radius: ClayRadius.pill,
+            isCircle: true,
+            pressed: pressed,
+            width: 44,
+            height: 44,
+            child: const Center(
+              child: Icon(
+                Icons.arrow_back,
+                color: ClayColors.white,
+                size: 20,
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -1295,47 +1132,6 @@ class _PlayerTapStation extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ModeChipButton extends StatelessWidget {
-  const _ModeChipButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(
-          horizontal: ClaySpace.s16,
-          vertical: ClaySpace.s8,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? ClayColors.primary : const Color(0xFF232D4B),
-          borderRadius: BorderRadius.circular(ClayRadius.pill),
-          border: Border.all(
-            color: selected ? ClayColors.white : const Color(0xFF3E4C73),
-            width: 1.5,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ClayText.caption.copyWith(
-            color: selected ? ClayColors.navy : ClayColors.white,
-            fontWeight: FontWeight.w800,
           ),
         ),
       ),

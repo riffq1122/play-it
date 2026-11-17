@@ -28,7 +28,7 @@ abstract final class AppStrings {
   static const barricadeSubtitle = '2-4 pemain';
 
   static const handSlap = 'Hand Slap';
-  static const handSlapSubtitle = '2 atau 4 pemain';
+  static const handSlapSubtitle = '2-4 pemain';
 
   static const impostor = 'Impostor';
   static const impostorSubtitle = '3-12 pemain';
@@ -55,7 +55,7 @@ abstract final class AppStrings {
       'Mainkan Ludo, game unggulan, tombol';
   static const ludoSemanticLabel = 'Ludo, 2 sampai 4 pemain, tombol';
   static const barricadeSemanticLabel = 'Barricade, 2 sampai 4 pemain, tombol';
-  static const handSlapSemanticLabel = 'Hand Slap, 2 atau 4 pemain, tombol';
+  static const handSlapSemanticLabel = 'Hand Slap, 2 sampai 4 pemain, tombol';
   static const impostorSemanticLabel = 'Impostor, 3 sampai 12 pemain, tombol';
   static const spinWheelSemanticLabel = 'Spin Wheel, putar roda, tombol';
   static const truthOrDareSemanticLabel = 'Truth or Dare, tarik kartu, tombol';
@@ -105,4 +105,3 @@ abstract final class AppStrings {
     ...HandSlapStrings.all,
   ];
 }
-
