@@ -33,12 +33,21 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
 
   int _playerMode = 2;
   int _targetScore = 5;
-  bool _isPunishmentActive = true;
+  bool _isPunishmentActive = false;
   PunishmentType _punishmentType = PunishmentType.tod;
 
-  void _startGame() {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<HandSlapController>().setPunishmentActive(false);
+    });
+  }
+
+  Future<void> _startGame() async {
     context.read<HandSlapController>().setPunishmentActive(_isPunishmentActive);
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => HandSlapGameScreen(
           playerMode: _playerMode,
@@ -47,6 +56,11 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
         ),
       ),
     );
+    if (!mounted) return;
+    setState(() {
+      _isPunishmentActive = false;
+    });
+    context.read<HandSlapController>().setPunishmentActive(false);
   }
 
   @override

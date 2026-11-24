@@ -8,7 +8,6 @@ import '../../core/strings/hand_slap_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
-import '../../widgets/clay/clay_pressable.dart';
 import '../../widgets/clay/clay_surface.dart';
 import 'controllers/hand_slap_controller.dart';
 import 'hand_slap_punishment.dart';
@@ -806,30 +805,122 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     return Positioned(
       left: ClaySpace.s12,
       top: (h / 2) - 24,
-      child: ClayPressable(
-        onTap: () {
+      child: _HoldToExitButton(
+        onExitConfirmed: () {
           controller.stopTimers();
-          Navigator.of(context).maybePop();
+          Navigator.of(context).pop();
         },
-        semanticLabel: HandSlapStrings.backToHome,
-        builder: (context, pressed) {
-          return ClaySurface(
-            color: ClayColors.navy,
-            shadowColor: const Color(0xFF0A0D18),
-            radius: ClayRadius.pill,
-            isCircle: true,
-            pressed: pressed,
-            width: 44,
-            height: 44,
-            child: const Center(
-              child: Icon(
-                Icons.arrow_back,
-                color: ClayColors.white,
-                size: 20,
+      ),
+    );
+  }
+}
+
+/// Tombol keluar bulat dengan ikon X (`Icons.close`) yang harus ditekan & ditahan
+/// selama 1,5 detik hingga indikator loading melingkar penuh untuk keluar dari permainan.
+class _HoldToExitButton extends StatefulWidget {
+  const _HoldToExitButton({
+    required this.onExitConfirmed,
+  });
+
+  final VoidCallback onExitConfirmed;
+
+  @override
+  State<_HoldToExitButton> createState() => _HoldToExitButtonState();
+}
+
+class _HoldToExitButtonState extends State<_HoldToExitButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _holdController;
+  bool _isPressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _holdController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          widget.onExitConfirmed();
+        }
+      });
+  }
+
+  void _handleTapDown(TapDownDetails _) {
+    setState(() => _isPressed = true);
+    _holdController.forward(from: 0.0);
+  }
+
+  void _cancelHold() {
+    if (_isPressed) {
+      setState(() => _isPressed = false);
+    }
+    if (_holdController.status != AnimationStatus.completed) {
+      _holdController.stop();
+      _holdController.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _holdController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: HandSlapStrings.backToHome,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _handleTapDown,
+        onTapUp: (_) => _cancelHold(),
+        onTapCancel: _cancelHold,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: AnimatedBuilder(
+            animation: _holdController,
+            builder: (context, child) {
+              final progress = _holdController.value;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  child!,
+                  if (progress > 0.0)
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: CircularProgressIndicator(
+                        value: progress,
+                        strokeWidth: 3.5,
+                        color: ClayColors.primary,
+                        backgroundColor:
+                            ClayColors.white.withValues(alpha: 0.2),
+                      ),
+                    ),
+                ],
+              );
+            },
+            child: ClaySurface(
+              color: ClayColors.navy,
+              shadowColor: const Color(0xFF0A0D18),
+              radius: ClayRadius.pill,
+              isCircle: true,
+              pressed: _isPressed,
+              width: 44,
+              height: 44,
+              child: const Center(
+                child: Icon(
+                  Icons.close,
+                  color: ClayColors.white,
+                  size: 20,
+                ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

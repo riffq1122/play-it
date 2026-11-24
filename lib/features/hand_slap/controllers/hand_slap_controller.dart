@@ -69,7 +69,7 @@ class HandSlapController extends ChangeNotifier {
   int _targetScore = 5;
 
   int _playerMode = 4;
-  bool _isPunishmentActive = true;
+  bool _isPunishmentActive = false;
   PunishmentType _punishmentType = PunishmentType.tod;
   bool _isWaiting = true;
   bool _isGrabTime = false;
@@ -192,6 +192,7 @@ class HandSlapController extends ChangeNotifier {
       _penalizedPlayers[i] = false;
       _pawStates[i] = PawState.idle;
     }
+    _isPunishmentActive = false;
     _isWaiting = true;
     _isGrabTime = false;
     _isRoundEnding = false;
