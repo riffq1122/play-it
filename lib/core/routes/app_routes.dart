@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/barricade/screens/barricade_screen.dart';
 import '../../features/hand_slap/hand_slap_screen.dart';
 import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
@@ -56,12 +57,7 @@ abstract final class AppRoutes {
         );
         break;
       case barricade:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.barricade,
-          icon: Icons.shield_rounded,
-          color: ClayColors.mintDeep,
-          gradient: ClayColors.impostorGradient,
-        );
+        page = const BarricadeScreen();
         break;
       case handslap:
         page = const HandSlapScreen();
