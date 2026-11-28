@@ -45,6 +45,49 @@ abstract final class AppStrings {
   static const wordBankSubtitle = 'Tambah pasangan kata buatanmu';
   static String wordBankCountChip(int count) => '$count pasangan kata';
 
+  // Bottom Dock Navigation
+  static const navWordBankSemanticLabel = 'Buka Bank Kata';
+  static const navHomeSemanticLabel = 'Buka Beranda';
+  static const navSettingsSemanticLabel = 'Buka Pengaturan';
+
+  // Bank Kata Hub Page
+  static const bankHubTitle = 'Bank Kata';
+  static const bankHubSubtitle = 'Kelola kata dan kartu permainan buatanmu';
+  static const bankCollectionLabel = 'Koleksi bank';
+  static String todBankCountChip(int count) => '$count kartu';
+  static const localNoteTitle = 'Catatan lokal';
+  static const localNoteBody =
+      'Kata dan kartu buatanmu tersimpan di perangkat ini dan siap dipakai saat bermain offline.';
+
+  // Settings Page
+  static const settingsTitle = 'Pengaturan';
+  static const settingsSubtitle = 'Sesuaikan kenyamanan bermain';
+  static const playPreferencesLabel = 'Preferensi bermain';
+  static const aboutAppLabel = 'Tentang aplikasi';
+  static const hapticsTitle = 'Getaran taktil';
+  static const hapticsSubtitle = 'Getaran halus saat menekan kartu';
+  static const hapticsSemanticLabel = 'Getaran taktil';
+  static const soundTitle = 'Efek suara';
+  static const soundSubtitle = 'Suara umpan balik selama permainan';
+  static const soundSemanticLabel = 'Efek suara';
+  static const reduceMotionTitle = 'Kurangi animasi';
+  static const reduceMotionSubtitle =
+      'Matikan efek memantul untuk kenyamanan visual';
+  static const reduceMotionSemanticLabel = 'Kurangi animasi';
+  static const resetCustomDataTitle = 'Reset data kustom';
+  static const resetCustomDataSubtitle =
+      'Kembalikan bank kata dan kartu ke bawaan';
+  static const resetCustomDataSemanticLabel = 'Reset data kustom';
+  static const resetDialogTitle = 'Reset data kustom?';
+  static const resetDialogMessage =
+      'Semua pasangan kata dan kartu Truth or Dare buatanmu akan dihapus.';
+  static const resetCancelButton = 'Batal';
+  static const resetConfirmButton = 'Reset';
+  static const resetSuccessSnackbar =
+      'Data kustom berhasil dikembalikan ke bawaan.';
+  static const appInfoSubtitle = 'Permainan pesta offline';
+  static const appVersionBadge = 'v1.0.0';
+
   // Common & Placeholder
   static const comingSoon = 'Segera hadir';
   static const backToHome = 'Kembali ke Beranda';
@@ -100,6 +143,37 @@ abstract final class AppStrings {
     spinWheelSemanticLabel,
     truthOrDareSemanticLabel,
     wordBankSemanticLabel,
+    navWordBankSemanticLabel,
+    navHomeSemanticLabel,
+    navSettingsSemanticLabel,
+    bankHubTitle,
+    bankHubSubtitle,
+    bankCollectionLabel,
+    localNoteTitle,
+    localNoteBody,
+    settingsTitle,
+    settingsSubtitle,
+    playPreferencesLabel,
+    aboutAppLabel,
+    hapticsTitle,
+    hapticsSubtitle,
+    hapticsSemanticLabel,
+    soundTitle,
+    soundSubtitle,
+    soundSemanticLabel,
+    reduceMotionTitle,
+    reduceMotionSubtitle,
+    reduceMotionSemanticLabel,
+    resetCustomDataTitle,
+    resetCustomDataSubtitle,
+    resetCustomDataSemanticLabel,
+    resetDialogTitle,
+    resetDialogMessage,
+    resetCancelButton,
+    resetConfirmButton,
+    resetSuccessSnackbar,
+    appInfoSubtitle,
+    appVersionBadge,
     ...ImpostorStrings.all,
     ...TodStrings.all,
     ...HandSlapStrings.all,

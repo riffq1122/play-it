@@ -7,6 +7,7 @@ import 'features/hand_slap/controllers/hand_slap_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/impostor/providers/impostor_game_controller.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
+import 'features/settings/providers/settings_controller.dart';
 import 'features/tod/providers/tod_bank_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -17,6 +18,7 @@ class PlayItApp extends StatelessWidget {
     this.gameController,
     this.todBankController,
     this.handSlapController,
+    this.settingsController,
     this.initialRoute = AppRoutes.home,
   });
 
@@ -24,6 +26,7 @@ class PlayItApp extends StatelessWidget {
   final ImpostorGameController? gameController;
   final TodBankController? todBankController;
   final HandSlapController? handSlapController;
+  final SettingsController? settingsController;
   final String initialRoute;
 
   @override
@@ -62,6 +65,14 @@ class PlayItApp extends StatelessWidget {
           ChangeNotifierProvider<HandSlapController>(
             create: (_) => HandSlapController(),
           ),
+        if (settingsController != null)
+          ChangeNotifierProvider<SettingsController>.value(
+            value: settingsController!,
+          )
+        else
+          ChangeNotifierProvider<SettingsController>(
+            create: (_) => SettingsController()..load(),
+          ),
       ],
       child: MaterialApp(
         title: AppStrings.appName,
@@ -69,6 +80,20 @@ class PlayItApp extends StatelessWidget {
         theme: AppTheme.light(),
         themeMode: ThemeMode.light,
         initialRoute: initialRoute,
+        builder: (context, child) {
+          return Consumer<SettingsController>(
+            builder: (context, settings, _) {
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  disableAnimations:
+                      MediaQuery.disableAnimationsOf(context) ||
+                      settings.reduceMotion,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
         onGenerateRoute: (settings) =>
             AppRoutes.onGenerateRoute(settings, const HomeScreen()),
       ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/settings/providers/settings_controller.dart';
 import '../../theme/clay_tokens.dart';
 
 class ClayPressable extends StatefulWidget {
@@ -47,8 +49,19 @@ class _ClayPressableState extends State<ClayPressable>
     super.dispose();
   }
 
+  bool _isHapticsEnabled() {
+    try {
+      return Provider.of<SettingsController>(context, listen: false)
+          .hapticsEnabled;
+    } on ProviderNotFoundException {
+      return true;
+    }
+  }
+
   void _handleTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
+    if (_isHapticsEnabled()) {
+      HapticFeedback.lightImpact();
+    }
     _controller.forward();
   }
 

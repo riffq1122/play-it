@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../features/settings/providers/settings_controller.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_tokens.dart';
 
@@ -19,6 +21,15 @@ class ClaySwitch extends StatelessWidget {
   static const double _trackWidth = 52.0;
   static const double _trackHeight = 32.0;
   static const double _thumbSize = 24.0;
+
+  bool _isHapticsEnabled(BuildContext context) {
+    try {
+      return Provider.of<SettingsController>(context, listen: false)
+          .hapticsEnabled;
+    } on ProviderNotFoundException {
+      return true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +51,9 @@ class ClaySwitch extends StatelessWidget {
         onTap: onChanged == null
             ? null
             : () {
-                HapticFeedback.lightImpact();
+                if (_isHapticsEnabled(context)) {
+                  HapticFeedback.lightImpact();
+                }
                 onChanged!(!value);
               },
         child: ConstrainedBox(

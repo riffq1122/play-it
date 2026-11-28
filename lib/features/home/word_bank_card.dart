@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
+import '../../theme/clay_responsive.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
@@ -11,33 +12,53 @@ import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
 import '../impostor/providers/word_bank_controller.dart';
 
-class WordBankCard extends StatelessWidget {
-  const WordBankCard({super.key});
+/// Kartu koleksi bank kata/kartu bergaya clay horizontal.
+class BankCollectionCard extends StatelessWidget {
+  const BankCollectionCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.countLabel,
+    required this.semanticLabel,
+    required this.icon,
+    required this.accentColor,
+    required this.gradient,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String countLabel;
+  final String semanticLabel;
+  final IconData icon;
+  final Color accentColor;
+  final LinearGradient gradient;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
-    final totalPairs = context.watch<WordBankController>().totalCount;
+    final r = ClayResponsive.of(context);
 
     return ClayPressable(
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.wordBank),
-      semanticLabel: AppStrings.wordBankSemanticLabel,
+      onTap: onTap,
+      semanticLabel: semanticLabel,
       builder: (context, pressed) {
         return ClaySurface(
-          color: ClayColors.coralDeep,
-          gradient: ClayColors.ludoGradient,
-          shadowColor: ClayColors.coralDeep,
+          color: accentColor,
+          gradient: gradient,
+          shadowColor: accentColor,
           radius: ClayRadius.md,
           pressed: pressed,
           padding: const EdgeInsets.all(ClaySpace.s16),
           child: Row(
             children: [
               ClaySphere(
-                diameter: 48,
-                color: ClayColors.coralDeep,
-                icon: Icons.menu_book_rounded,
+                diameter: r.gameSphereSize,
+                color: accentColor,
+                icon: icon,
                 iconColor: ClayColors.white,
-                iconSize: 24,
+                iconSize: r.gameIconSize,
                 pressed: pressed,
               ),
               const SizedBox(width: ClaySpace.s14),
@@ -46,12 +67,12 @@ class WordBankCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppStrings.wordBankTitle,
+                      title,
                       style: ClayText.cardTitle.copyWith(color: c.ink),
                     ),
                     const SizedBox(height: ClaySpace.s4),
                     Text(
-                      AppStrings.wordBankSubtitle,
+                      subtitle,
                       style: ClayText.caption.copyWith(color: c.ink),
                     ),
                     const SizedBox(height: ClaySpace.s8),
@@ -65,7 +86,7 @@ class WordBankCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(ClayRadius.pill),
                       ),
                       child: Text(
-                        AppStrings.wordBankCountChip(totalPairs),
+                        countLabel,
                         style: ClayText.caption.copyWith(color: c.ink),
                       ),
                     ),
@@ -77,9 +98,9 @@ class WordBankCard extends StatelessWidget {
                 child: ClaySphere(
                   diameter: 36,
                   color: ClayColors.white,
-                  icon: Icons.arrow_forward_rounded,
+                  icon: Icons.chevron_right_rounded,
                   iconColor: ClayColors.navy,
-                  iconSize: 18,
+                  iconSize: 20,
                   pressed: pressed,
                 ),
               ),
@@ -87,6 +108,26 @@ class WordBankCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class WordBankCard extends StatelessWidget {
+  const WordBankCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final totalPairs = context.watch<WordBankController>().totalCount;
+
+    return BankCollectionCard(
+      title: AppStrings.wordBankTitle,
+      subtitle: AppStrings.wordBankSubtitle,
+      countLabel: AppStrings.wordBankCountChip(totalPairs),
+      semanticLabel: AppStrings.wordBankSemanticLabel,
+      icon: Icons.menu_book_rounded,
+      accentColor: ClayColors.coralDeep,
+      gradient: ClayColors.ludoGradient,
+      onTap: () => Navigator.of(context).pushNamed(AppRoutes.wordBank),
     );
   }
 }

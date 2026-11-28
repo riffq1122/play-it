@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
+import '../../theme/clay_responsive.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
@@ -78,6 +79,7 @@ class GameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
+    final r = ClayResponsive.of(context);
 
     return ClayPressable(
       onTap: () => Navigator.of(context).pushNamed(data.route),
@@ -91,46 +93,45 @@ class GameCard extends StatelessWidget {
           pressed: pressed,
           width: double.infinity,
           height: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: ClaySpace.s12,
+          padding: EdgeInsets.symmetric(
+            horizontal: r.isCompactWidth ? ClaySpace.s12 : ClaySpace.s14,
             vertical: ClaySpace.s14,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ClaySphere(
-                diameter: 48,
+                diameter: r.gameSphereSize,
                 color: data.accentColor,
                 icon: data.icon,
                 iconColor: ClayColors.white,
-                iconSize: 24,
+                iconSize: r.gameIconSize,
                 pressed: pressed,
               ),
               Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     data.title,
                     style: ClayText.cardTitle.copyWith(color: c.ink),
-                    textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: ClaySpace.s6),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: ClaySpace.s10,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: ClayColors.white.withValues(alpha: 0.65),
+                      color: ClayColors.white.withValues(alpha: 0.68),
                       borderRadius: BorderRadius.circular(ClayRadius.pill),
                     ),
                     child: Text(
                       data.subtitle,
                       style: ClayText.caption.copyWith(color: c.ink),
-                      textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -150,16 +151,18 @@ class GameGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = ClayResponsive.of(context);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
         final availableWidth = constraints.maxWidth;
-        const gap = ClaySpace.s14;
+        final gap = r.gridGap;
         final cardWidth = (availableWidth - gap) / 2;
 
         final targetHeight = math.max(
-          cardWidth * 0.96,
-          150.0 * textScale,
+          cardWidth * 0.94,
+          (r.isCompactWidth ? 140.0 : 150.0) * textScale,
         );
 
         return Column(
@@ -171,19 +174,19 @@ class GameGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: GameCard(data: gameCardList[0])),
-                  const SizedBox(width: gap),
+                  SizedBox(width: gap),
                   Expanded(child: GameCard(data: gameCardList[1])),
                 ],
               ),
             ),
-            const SizedBox(height: gap),
+            SizedBox(height: gap),
             SizedBox(
               height: targetHeight,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: GameCard(data: gameCardList[2])),
-                  const SizedBox(width: gap),
+                  SizedBox(width: gap),
                   Expanded(child: GameCard(data: gameCardList[3])),
                 ],
               ),

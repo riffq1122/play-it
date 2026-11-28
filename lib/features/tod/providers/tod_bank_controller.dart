@@ -102,6 +102,13 @@ class TodBankController extends ChangeNotifier {
     await _repository.saveCustomPrompts(_customPrompts);
   }
 
+  Future<void> clearCustomPrompts() async {
+    _customPrompts = [];
+    _resetBags();
+    notifyListeners();
+    await _repository.saveCustomPrompts(_customPrompts);
+  }
+
   /// Mengambil satu kartu acak sesuai [type] dan [difficulty] menggunakan deck shuffle
   /// agar kartu tidak berulang sebelum semua kartu dalam dek keluar.
   TodPrompt drawPrompt(TodType type, [TodDifficulty? difficulty]) {
