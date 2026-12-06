@@ -14,6 +14,7 @@ import '../../../widgets/clay/clay_switch.dart';
 import '../../../widgets/clay/entrance_animation.dart';
 import '../../home/section_heading.dart';
 import '../../impostor/providers/word_bank_controller.dart';
+import '../../spin_wheel/providers/spin_wheel_controller.dart';
 import '../../tod/providers/tod_bank_controller.dart';
 import '../providers/settings_controller.dart';
 
@@ -83,11 +84,14 @@ class SettingsPage extends StatelessWidget {
                           onTap: () async {
                             final wordBank = context.read<WordBankController>();
                             final todBank = context.read<TodBankController>();
+                            final spinWheel =
+                                context.read<SpinWheelController>();
                             final messenger = ScaffoldMessenger.of(context);
 
                             await Future.wait([
                               wordBank.clearCustomWord(),
                               todBank.clearCustomPrompts(),
+                              spinWheel.clearCustomItems(),
                             ]);
 
                             if (dialogContext.mounted) {

@@ -8,6 +8,7 @@ import 'features/impostor/providers/word_bank_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final wordBankController = WordBankController();
   await wordBankController.load();
   runApp(

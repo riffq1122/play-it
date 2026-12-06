@@ -8,6 +8,7 @@ import 'features/home/home_screen.dart';
 import 'features/impostor/providers/impostor_game_controller.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
 import 'features/settings/providers/settings_controller.dart';
+import 'features/spin_wheel/providers/spin_wheel_controller.dart';
 import 'features/tod/providers/tod_bank_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -18,6 +19,7 @@ class PlayItApp extends StatelessWidget {
     this.gameController,
     this.todBankController,
     this.handSlapController,
+    this.spinWheelController,
     this.settingsController,
     this.initialRoute = AppRoutes.home,
   });
@@ -26,6 +28,7 @@ class PlayItApp extends StatelessWidget {
   final ImpostorGameController? gameController;
   final TodBankController? todBankController;
   final HandSlapController? handSlapController;
+  final SpinWheelController? spinWheelController;
   final SettingsController? settingsController;
   final String initialRoute;
 
@@ -64,6 +67,14 @@ class PlayItApp extends StatelessWidget {
         else
           ChangeNotifierProvider<HandSlapController>(
             create: (_) => HandSlapController(),
+          ),
+        if (spinWheelController != null)
+          ChangeNotifierProvider<SpinWheelController>.value(
+            value: spinWheelController!,
+          )
+        else
+          ChangeNotifierProvider<SpinWheelController>(
+            create: (_) => SpinWheelController()..load(),
           ),
         if (settingsController != null)
           ChangeNotifierProvider<SettingsController>.value(

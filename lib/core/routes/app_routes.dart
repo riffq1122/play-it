@@ -12,6 +12,8 @@ import '../../features/impostor/screens/setup_screen.dart';
 import '../../features/impostor/screens/voting_screen.dart';
 import '../../features/impostor/screens/word_bank_screen.dart';
 import '../../features/impostor/screens/word_reveal_screen.dart';
+import '../../features/spin_wheel/screens/spin_wheel_editor_screen.dart';
+import '../../features/spin_wheel/screens/spin_wheel_screen.dart';
 import '../../features/tod/screens/tod_bank_screen.dart';
 import '../../features/tod/screens/tod_screen.dart';
 import '../../theme/clay_colors.dart';
@@ -38,6 +40,7 @@ abstract final class AppRoutes {
   static const impostorChallenge = '/impostor/challenge';
   static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
+  static const spinwheelEditor = '/spinwheel/editor';
   static const tod = '/tod';
   static const todBank = '/tod/bank';
 
@@ -95,12 +98,10 @@ abstract final class AppRoutes {
         page = const WordBankScreen();
         break;
       case spinwheel:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.spinWheel,
-          icon: Icons.donut_large_rounded,
-          color: ClayColors.lavenderDeep,
-          gradient: ClayColors.spinWheelGradient,
-        );
+        page = const SpinWheelScreen();
+        break;
+      case spinwheelEditor:
+        page = const SpinWheelEditorScreen();
         break;
       case tod:
         page = const TodScreen();

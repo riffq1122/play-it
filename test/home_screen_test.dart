@@ -14,6 +14,7 @@ import 'package:play_it_app/features/impostor/screens/word_bank_screen.dart';
 import 'package:play_it_app/features/settings/data/settings_repository.dart';
 import 'package:play_it_app/features/settings/providers/settings_controller.dart';
 import 'package:play_it_app/features/settings/screens/settings_page.dart';
+import 'package:play_it_app/features/spin_wheel/data/spin_wheel_repository.dart';
 import 'package:play_it_app/features/tod/data/tod_bank_repository.dart';
 import 'package:play_it_app/features/tod/models/tod_card.dart';
 import 'package:play_it_app/features/tod/providers/tod_bank_controller.dart';
@@ -24,12 +25,14 @@ void main() {
   setUp(() {
     WordBankRepository.setMockInitialValues({});
     TodBankRepository.setMockInitialValues({});
+    SpinWheelRepository.setMockInitialValues({});
     SettingsRepository.setMockInitialValues({});
   });
 
   tearDown(() {
     WordBankRepository.setMockInitialValues();
     TodBankRepository.setMockInitialValues();
+    SpinWheelRepository.setMockInitialValues();
     SettingsRepository.setMockInitialValues();
   });
 
