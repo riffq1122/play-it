@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../logic/barricade_logic.dart';
 import '../models/barricade_models.dart';
 
@@ -176,6 +177,7 @@ class BarricadeController extends ChangeNotifier {
     _previewWall = null;
     _previewValidation = null;
     _winnerIndex = null;
+    AppAudioService.instance.playSfx(SfxType.gameStart);
     notifyListeners();
   }
 
@@ -251,6 +253,7 @@ class BarricadeController extends ChangeNotifier {
       _pawnSelected = true;
       _previewWall = null;
       _previewValidation = null;
+      AppAudioService.instance.playSfx(SfxType.tap);
       notifyListeners();
       return false;
     }
@@ -270,10 +273,12 @@ class BarricadeController extends ChangeNotifier {
       _winnerIndex = _currentTurnIndex;
       _previewWall = null;
       _previewValidation = null;
+      AppAudioService.instance.playSfx(SfxType.victory);
       notifyListeners();
       return true;
     }
 
+    AppAudioService.instance.playSfx(SfxType.move);
     _advanceTurn();
     return true;
   }
@@ -313,6 +318,9 @@ class BarricadeController extends ChangeNotifier {
       existingWalls: _walls,
       currentPlayerWallsRemaining: currentPlayer.wallsRemaining,
     );
+    AppAudioService.instance.playSfx(
+      (_previewValidation?.isValid ?? false) ? SfxType.tick : SfxType.error,
+    );
     notifyListeners();
   }
 
@@ -334,6 +342,7 @@ class BarricadeController extends ChangeNotifier {
     _players = List<BarricadePlayer>.of(_players)
       ..[_currentTurnIndex] = updatedPlayer;
 
+    AppAudioService.instance.playSfx(SfxType.wall);
     _advanceTurn();
     return true;
   }

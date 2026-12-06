@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -36,9 +37,12 @@ class _TodScreenState extends State<TodScreen>
   );
 
   final math.Random _random = math.Random();
-  double _pointerAngle = 0.0;
+  final ValueNotifier<double> _pointerAngleNotifier = ValueNotifier<double>(
+    0.0,
+  );
   double _startSpinAngle = 0.0;
   double _targetSpinAngle = 0.0;
+  int _lastSpinHalfTurn = 0;
   bool _isSpinning = false;
 
   TodType? _selectedType;
@@ -48,10 +52,14 @@ class _TodScreenState extends State<TodScreen>
   void initState() {
     super.initState();
     _spinController.addListener(() {
-      setState(() {
-        final t = Curves.easeOutCubic.transform(_spinController.value);
-        _pointerAngle = _startSpinAngle + (_targetSpinAngle - _startSpinAngle) * t;
-      });
+      final t = Curves.easeOutCubic.transform(_spinController.value);
+      final nextAngle = _startSpinAngle + (_targetSpinAngle - _startSpinAngle) * t;
+      final halfTurn = (nextAngle / math.pi).floor();
+      if (_isSpinning && halfTurn != _lastSpinHalfTurn) {
+        _lastSpinHalfTurn = halfTurn;
+        AppAudioService.instance.playSfx(SfxType.tick);
+      }
+      _pointerAngleNotifier.value = nextAngle;
     });
   }
 
@@ -59,6 +67,7 @@ class _TodScreenState extends State<TodScreen>
   void dispose() {
     _controller.dispose();
     _spinController.dispose();
+    _pointerAngleNotifier.dispose();
     super.dispose();
   }
 
@@ -70,18 +79,21 @@ class _TodScreenState extends State<TodScreen>
     final finalTarget = pickedType == TodType.truth ? 0.0 : math.pi;
     final fullSpins = 4 * 2 * math.pi;
 
-    final currentMod = _pointerAngle % (2 * math.pi);
+    final currentAngle = _pointerAngleNotifier.value;
+    final currentMod = currentAngle % (2 * math.pi);
     final additionalRot = (finalTarget - currentMod) + fullSpins;
 
+    AppAudioService.instance.playSfx(SfxType.whoosh);
     setState(() {
       _isSpinning = true;
-      _startSpinAngle = _pointerAngle;
-      _targetSpinAngle = _pointerAngle + additionalRot;
+      _startSpinAngle = currentAngle;
+      _targetSpinAngle = currentAngle + additionalRot;
+      _lastSpinHalfTurn = (currentAngle / math.pi).floor();
     });
 
     if (MediaQuery.disableAnimationsOf(context)) {
       _spinController.value = 1.0;
-      _pointerAngle = _targetSpinAngle;
+      _pointerAngleNotifier.value = _targetSpinAngle;
       _isSpinning = false;
       _onSelectMode(pickedType);
     } else {
@@ -96,6 +108,7 @@ class _TodScreenState extends State<TodScreen>
   void _onSelectMode(TodType type) {
     if (_controller.isAnimating || _selectedType != null) return;
     final prompt = context.read<TodBankController>().drawPrompt(type);
+    AppAudioService.instance.playSfx(SfxType.gameStart);
     setState(() {
       _selectedType = type;
       _activePrompt = prompt;
@@ -165,7 +178,10 @@ class _TodScreenState extends State<TodScreen>
                       ),
                       IconButton(
                         icon: Icon(Icons.close_rounded, color: c.secondaryText),
-                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        onPressed: () {
+                          AppAudioService.instance.playSfx(SfxType.tap);
+                          Navigator.of(sheetContext).pop();
+                        },
                       ),
                     ],
                   ),
@@ -260,15 +276,18 @@ class _TodScreenState extends State<TodScreen>
                     child: _buildLabels(size, t),
                   ),
 
-                  // 4. Center random spin button with pointer
+                  // 4. Center random spin button with pointer (tanpa setState seluruh layar)
                   if (t < 0.95)
                     Center(
                       child: Opacity(
                         opacity: (1.0 - t * 2.0).clamp(0.0, 1.0),
-                        child: _CenterSpinWheel(
-                          angle: _pointerAngle,
-                          isSpinning: _isSpinning,
-                          onTap: _onSpinRandom,
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: _pointerAngleNotifier,
+                          builder: (context, angle, _) => _CenterSpinWheel(
+                            angle: angle,
+                            isSpinning: _isSpinning,
+                            onTap: _onSpinRandom,
+                          ),
                         ),
                       ),
                     ),
@@ -296,6 +315,7 @@ class _TodScreenState extends State<TodScreen>
                               size: 24,
                             ),
                             onPressed: () {
+                              AppAudioService.instance.playSfx(SfxType.tap);
                               if (_controller.value > 0) {
                                 _onBackToHome();
                               } else {
@@ -324,9 +344,12 @@ class _TodScreenState extends State<TodScreen>
                               color: ClayColors.white.withValues(alpha: 0.85),
                               size: 24,
                             ),
-                            onPressed: () => Navigator.of(
-                              context,
-                            ).pushNamed(AppRoutes.todBank),
+                            onPressed: () {
+                              AppAudioService.instance.playSfx(SfxType.tap);
+                              Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.todBank);
+                            },
                           ),
                         ),
                       ],

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -64,13 +65,18 @@ class _DiscussionTimerState extends State<DiscussionTimer> {
       }
       if (_remainingSeconds <= 1) {
         timer.cancel();
+        AppAudioService.instance.playSfx(SfxType.alert);
         setState(() {
           _remainingSeconds = 0;
           _isRunning = false;
           _hasFinished = true;
         });
       } else {
-        setState(() => _remainingSeconds--);
+        final next = _remainingSeconds - 1;
+        if (next <= 5) {
+          AppAudioService.instance.playSfx(SfxType.tick);
+        }
+        setState(() => _remainingSeconds = next);
       }
     });
   }

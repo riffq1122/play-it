@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/spin_wheel_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -40,10 +41,13 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     duration: const Duration(milliseconds: 140),
   );
 
-  double _wheelAngle = 0.0;
+  final ValueNotifier<double> _wheelAngleNotifier = ValueNotifier<double>(0.0);
+  final ValueNotifier<double> _pointerWobbleNotifier = ValueNotifier<double>(
+    0.0,
+  );
+  final ValueNotifier<int> _currentSliceIndexNotifier = ValueNotifier<int>(0);
   double _startAngle = 0.0;
   double _targetAngle = 0.0;
-  double _pointerWobble = 0.0;
   bool _isSpinning = false;
   int _lastTickIndex = 0;
   SpinWheelItem? _lastResult;
@@ -55,10 +59,9 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     _wobbleController.addListener(() {
       if (!mounted) return;
       final t = _wobbleController.value;
-      // Gerakan kecil memantul saat batas segmen melewati penunjuk.
-      setState(() {
-        _pointerWobble = -0.18 * (1.0 - t) * (t < 0.5 ? (t * 2) : ((1 - t) * 2));
-      });
+      // Gerakan kecil memantul saat batas segmen melewati penunjuk (tanpa setState seluruh layar).
+      _pointerWobbleNotifier.value =
+          -0.18 * (1.0 - t) * (t < 0.5 ? (t * 2) : ((1 - t) * 2));
     });
   }
 
@@ -67,6 +70,9 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     _spinController.removeListener(_onSpinTick);
     _spinController.dispose();
     _wobbleController.dispose();
+    _wheelAngleNotifier.dispose();
+    _pointerWobbleNotifier.dispose();
+    _currentSliceIndexNotifier.dispose();
     super.dispose();
   }
 
@@ -91,6 +97,8 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
 
     if (currentIdx != _lastTickIndex && _isSpinning) {
       _lastTickIndex = currentIdx;
+      _currentSliceIndexNotifier.value = currentIdx;
+      AppAudioService.instance.playSfx(SfxType.tick);
       if (_isHapticsEnabled()) {
         HapticFeedback.selectionClick();
       }
@@ -99,9 +107,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
       }
     }
 
-    setState(() {
-      _wheelAngle = nextAngle;
-    });
+    _wheelAngleNotifier.value = nextAngle;
   }
 
   void _startSpin() {
@@ -109,16 +115,19 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     final items = controller.activeItems;
     if (_isSpinning || items.length < SpinWheelController.minItems) return;
 
+    final currentAngle = _wheelAngleNotifier.value;
     final plan = controller.computeNextSpinTarget(
-      currentAngle: _wheelAngle,
+      currentAngle: currentAngle,
       itemCount: items.length,
       items: items,
     );
     final landedItem = items[plan.targetIndex];
 
     if (MediaQuery.disableAnimationsOf(context)) {
+      AppAudioService.instance.playSfx(SfxType.victory);
+      _wheelAngleNotifier.value = plan.targetAngle;
+      _currentSliceIndexNotifier.value = plan.targetIndex;
       setState(() {
-        _wheelAngle = plan.targetAngle;
         _lastResult = landedItem;
         _isSpinning = false;
       });
@@ -126,24 +135,29 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
       return;
     }
 
+    AppAudioService.instance.playSfx(SfxType.whoosh);
+    final initialIdx = SpinWheelController.sliceIndexAtAngle(
+      currentAngle,
+      items.length,
+    );
+    _currentSliceIndexNotifier.value = initialIdx;
     setState(() {
       _isSpinning = true;
-      _startAngle = _wheelAngle;
+      _startAngle = currentAngle;
       _targetAngle = plan.targetAngle;
-      _lastTickIndex = SpinWheelController.sliceIndexAtAngle(
-        _wheelAngle,
-        items.length,
-      );
+      _lastTickIndex = initialIdx;
     });
 
     _spinController.forward(from: 0.0).then((_) {
       if (!mounted) return;
+      AppAudioService.instance.playSfx(SfxType.victory);
       if (_isHapticsEnabled()) {
         HapticFeedback.mediumImpact();
       }
+      _wheelAngleNotifier.value = _targetAngle;
+      _pointerWobbleNotifier.value = 0.0;
+      _currentSliceIndexNotifier.value = plan.targetIndex;
       setState(() {
-        _wheelAngle = _targetAngle;
-        _pointerWobble = 0.0;
         _isSpinning = false;
         _lastResult = landedItem;
       });
@@ -413,28 +427,20 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     final c = context.clay;
     final controller = context.watch<SpinWheelController>();
     final items = controller.activeItems;
-    final currentSliceText = items.isNotEmpty
-        ? items[SpinWheelController.sliceIndexAtAngle(
-                _wheelAngle,
-                items.length,
-              )]
-              .text
-        : null;
-
     final String statusBadge;
-    final String statusHeadline;
-    if (_isSpinning && currentSliceText != null) {
+    final String staticHeadline;
+    if (_isSpinning && items.isNotEmpty) {
       statusBadge = SpinWheelStrings.spinningBadge;
-      statusHeadline = currentSliceText;
+      staticHeadline = items[0].text;
     } else if (_lastResult != null) {
       statusBadge = SpinWheelStrings.resultBadge;
-      statusHeadline = _lastResult!.text;
+      staticHeadline = _lastResult!.text;
     } else if (!controller.canSpin) {
       statusBadge = SpinWheelStrings.customModeTitle;
-      statusHeadline = SpinWheelStrings.needMoreItemsHint;
+      staticHeadline = SpinWheelStrings.needMoreItemsHint;
     } else {
       statusBadge = SpinWheelStrings.readyBadge;
-      statusHeadline = SpinWheelStrings.readyPrompt;
+      staticHeadline = SpinWheelStrings.readyPrompt;
     }
 
     return Scaffold(
@@ -607,14 +613,23 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
                                 textColor: c.ink,
                               ),
                               const SizedBox(height: ClaySpace.s8),
-                              Text(
-                                statusHeadline,
-                                style: ClayText.cardTitle.copyWith(
-                                  color: c.ink,
-                                ),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                              ValueListenableBuilder<int>(
+                                valueListenable: _currentSliceIndexNotifier,
+                                builder: (context, sliceIdx, _) {
+                                  final headline =
+                                      (_isSpinning && items.isNotEmpty)
+                                      ? items[sliceIdx % items.length].text
+                                      : staticHeadline;
+                                  return Text(
+                                    headline,
+                                    style: ClayText.cardTitle.copyWith(
+                                      color: c.ink,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -646,10 +661,10 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
                 Expanded(
                   child: ClaySpinWheel(
                     items: items,
-                    angle: _wheelAngle,
+                    angleListenable: _wheelAngleNotifier,
                     isSpinning: _isSpinning,
                     canSpin: controller.canSpin,
-                    pointerWobble: _pointerWobble,
+                    pointerWobbleListenable: _pointerWobbleNotifier,
                     onSpinTap: _startSpin,
                   ),
                 ),

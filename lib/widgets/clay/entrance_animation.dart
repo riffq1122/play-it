@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/clay_tokens.dart';
@@ -22,6 +24,7 @@ class _EntranceAnimationState extends State<EntranceAnimation>
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _scaleAnimation;
+  Timer? _delayTimer;
   bool _isCompleted = false;
 
   @override
@@ -51,19 +54,21 @@ class _EntranceAnimationState extends State<EntranceAnimation>
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
-    _startWithDelay();
-  }
-
-  void _startWithDelay() async {
     final delayMs = widget.index * ClayDurations.stagger.inMilliseconds;
-    await Future.delayed(Duration(milliseconds: delayMs));
-    if (mounted) {
+    if (delayMs <= 0) {
       _controller.forward();
+    } else {
+      _delayTimer = Timer(Duration(milliseconds: delayMs), () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
     }
   }
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -71,7 +76,7 @@ class _EntranceAnimationState extends State<EntranceAnimation>
   @override
   Widget build(BuildContext context) {
     if (_isCompleted || MediaQuery.disableAnimationsOf(context)) {
-      return RepaintBoundary(child: widget.child);
+      return widget.child;
     }
 
     return RepaintBoundary(

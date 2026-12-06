@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_tokens.dart';
@@ -81,6 +82,7 @@ class ClayBottomDock extends StatelessWidget {
                 if (_isHapticsEnabled(context)) {
                   HapticFeedback.lightImpact();
                 }
+                AppAudioService.instance.playSfx(SfxType.tap);
                 onTap(i);
               },
             ),
