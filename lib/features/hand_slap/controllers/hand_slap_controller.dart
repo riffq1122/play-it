@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../hand_slap_punishment.dart';
 
 /// Status animasi cakar masing-masing pemain.
@@ -181,6 +182,7 @@ class HandSlapController extends ChangeNotifier {
     _winnerIndex = null;
     _isRoundEnding = false;
     _fishPhase = FishPhase.center;
+    AppAudioService.instance.playSfx(SfxType.gameStart);
     startWaitingPhase();
   }
 
@@ -228,6 +230,7 @@ class HandSlapController extends ChangeNotifier {
       _isGrabTime = true;
       _isRoundEnding = false;
       _grabbingPlayer = null;
+      AppAudioService.instance.playSfx(SfxType.alert);
       _safeNotify();
     });
   }
@@ -273,6 +276,7 @@ class HandSlapController extends ChangeNotifier {
       _pawStates[playerIndex] = PawState.grabbingFish;
       _fishPhase = FishPhase.grabbedAtCenter;
       _starBurstId += 1;
+      AppAudioService.instance.playSfx(SfxType.grab);
       _safeNotify();
 
       _clearRoundTimers();
@@ -305,6 +309,7 @@ class HandSlapController extends ChangeNotifier {
               _winnerIndex = playerIndex;
               _grabbingPlayer = null;
               _isRoundEnding = false;
+              AppAudioService.instance.playSfx(SfxType.victory);
               _safeNotify();
               return;
             }
@@ -329,6 +334,7 @@ class HandSlapController extends ChangeNotifier {
   void _startMissSequence(int playerIndex) {
     _cancelFalseStartTimersFor(playerIndex);
     _pawStates[playerIndex] = PawState.missingFish;
+    AppAudioService.instance.playSfx(SfxType.whoosh);
     _safeNotify();
 
     final backTimer = Timer(grabExtendDuration, () {
@@ -345,6 +351,7 @@ class HandSlapController extends ChangeNotifier {
     // 1. Kunci HANYA tombol pemain ini dan panjangkan cakar sampai tepi luar jaring (maxReachBlocked).
     _penalizedPlayers[playerIndex] = true;
     _pawStates[playerIndex] = PawState.extendingToWeb;
+    AppAudioService.instance.playSfx(SfxType.error);
     _safeNotify();
 
     // 2. Cakar berhenti tepat di tepi luar jaring lalu bergetar cepat kiri-kanan.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
 import '../../../theme/clay_tokens.dart';
@@ -256,6 +257,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                       ClayPressable(
                         onTap: onConfirmWall,
                         minTouchSize: 28,
+                        tapSfx: null,
                         semanticLabel: 'Pasang garis sekarang',
                         builder: (context, pressed) => ClaySurface(
                           color: ClayColors.mintDeep,
@@ -343,7 +345,12 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
             // Kartu Panel Sisi Pemain
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: (isCurrentTurn && hasWalls) ? onToggleWallMode : null,
+              onTap: (isCurrentTurn && hasWalls)
+                  ? () {
+                      AppAudioService.instance.playSfx(SfxType.tap);
+                      onToggleWallMode();
+                    }
+                  : null,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(
@@ -488,6 +495,7 @@ class _BarricadeHoldExitButtonState extends State<BarricadeHoldExitButton>
   }
 
   void _handleTapDown(TapDownDetails _) {
+    AppAudioService.instance.playSfx(SfxType.tap);
     setState(() => _isPressed = true);
     _holdController.forward(from: 0.0);
   }

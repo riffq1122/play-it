@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/strings/spin_wheel_strings.dart';
@@ -12,23 +13,31 @@ import '../models/spin_wheel_models.dart';
 /// Roda putar berbentuk setengah-lingkaran besar terpotong di tepi bawah,
 /// lengkap dengan penunjuk tetes air di puncak (jam 12) dan tombol hub tengah
 /// bergaya Matte Clay PLAYiT.
+///
+/// Dioptimalkan agar kanvas juring & teks hanya digambar sekali ke tekstur GPU
+/// (`RepaintBoundary`) lalu diputar menggunakan `Transform.rotate` tanpa
+/// me-layout `TextPainter` atau blur ulang setiap frame.
 class ClaySpinWheel extends StatelessWidget {
   const ClaySpinWheel({
     super.key,
     required this.items,
-    required this.angle,
+    this.angle = 0.0,
+    this.angleListenable,
     required this.isSpinning,
     required this.canSpin,
     required this.onSpinTap,
     this.pointerWobble = 0.0,
+    this.pointerWobbleListenable,
   });
 
   final List<SpinWheelItem> items;
   final double angle;
+  final ValueListenable<double>? angleListenable;
   final bool isSpinning;
   final bool canSpin;
   final VoidCallback onSpinTap;
   final double pointerWobble;
+  final ValueListenable<double>? pointerWobbleListenable;
 
   static const _slicePalettes = <({Color light, Color mid})>[
     (light: ClayColors.lavenderLight, mid: ClayColors.lavenderMid),
@@ -76,32 +85,77 @@ class ClaySpinWheel extends StatelessWidget {
         final cx = availW / 2;
         final cy = availH - (effectiveHubRadius + 18.0);
         final pointerTopY = cy - radius - outerRimThickness - 22.0;
+        final discDiameter = radius * 2;
+
+        // Cakram roda statis yang di-cache satu kali ke GPU texture.
+        final cachedDisc = RepaintBoundary(
+          child: CustomPaint(
+            size: Size(discDiameter, discDiameter),
+            painter: _SpinWheelDiscPainter(
+              items: items,
+              radius: radius,
+              hubRadius: effectiveHubRadius,
+              inkColor: c.ink,
+              wellColor: c.well,
+            ),
+          ),
+        );
+
+        final cachedPointer = RepaintBoundary(
+          child: CustomPaint(
+            painter: _TeardropPointerPainter(
+              fillColor: ClayColors.lavenderDeep,
+              innerDotColor: ClayColors.white,
+              shadowColor: c.shadow,
+            ),
+          ),
+        );
 
         return ClipRect(
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              // 1. Roda besar berputar (terpotong rapi di bagian bawah)
+              // 1a. Bayangan & bingkai cincin luar statis (tidak digambar ulang saat berputar)
               Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: canSpin && !isSpinning ? onSpinTap : null,
+                child: IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
                       size: Size(availW, availH),
-                      painter: _SpinWheelPainter(
-                        items: items,
-                        angle: angle,
+                      painter: _SpinWheelBackdropPainter(
                         center: Offset(cx, cy),
                         radius: radius,
-                        hubRadius: effectiveHubRadius,
                         outerRimThickness: outerRimThickness,
-                        inkColor: c.ink,
                         wellColor: c.well,
-                        shadowColor: c.shadow,
                       ),
                     ),
                   ),
+                ),
+              ),
+
+              // 1b. Cakram juring + teks berputar murni lewat GPU Transform.rotate
+              Positioned(
+                left: cx - radius,
+                top: cy - radius,
+                width: discDiameter,
+                height: discDiameter,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: canSpin && !isSpinning ? onSpinTap : null,
+                  child: angleListenable != null
+                      ? ValueListenableBuilder<double>(
+                          valueListenable: angleListenable!,
+                          child: cachedDisc,
+                          builder: (context, currentAngle, child) {
+                            return Transform.rotate(
+                              angle: currentAngle,
+                              child: child,
+                            );
+                          },
+                        )
+                      : Transform.rotate(
+                          angle: angle,
+                          child: cachedDisc,
+                        ),
                 ),
               ),
 
@@ -113,6 +167,7 @@ class ClaySpinWheel extends StatelessWidget {
                 height: effectiveHubRadius * 2,
                 child: ClayPressable(
                   onTap: canSpin && !isSpinning ? onSpinTap : () {},
+                  tapSfx: null,
                   semanticLabel: SpinWheelStrings.spinHubSemanticLabel,
                   builder: (context, pressed) {
                     return ClaySurface(
@@ -147,17 +202,23 @@ class ClaySpinWheel extends StatelessWidget {
                 width: 52,
                 height: 68,
                 child: IgnorePointer(
-                  child: Transform.rotate(
-                    angle: pointerWobble,
-                    alignment: const Alignment(0, -0.35),
-                    child: CustomPaint(
-                      painter: _TeardropPointerPainter(
-                        fillColor: ClayColors.lavenderDeep,
-                        innerDotColor: ClayColors.white,
-                        shadowColor: c.shadow,
-                      ),
-                    ),
-                  ),
+                  child: pointerWobbleListenable != null
+                      ? ValueListenableBuilder<double>(
+                          valueListenable: pointerWobbleListenable!,
+                          child: cachedPointer,
+                          builder: (context, wobble, child) {
+                            return Transform.rotate(
+                              angle: wobble,
+                              alignment: const Alignment(0, -0.35),
+                              child: child,
+                            );
+                          },
+                        )
+                      : Transform.rotate(
+                          angle: pointerWobble,
+                          alignment: const Alignment(0, -0.35),
+                          child: cachedPointer,
+                        ),
                 ),
               ),
             ],
@@ -168,46 +229,64 @@ class ClaySpinWheel extends StatelessWidget {
   }
 }
 
-class _SpinWheelPainter extends CustomPainter {
-  const _SpinWheelPainter({
-    required this.items,
-    required this.angle,
+/// Painter statis untuk bayangan lembut dan bingkai cincin luar roda.
+class _SpinWheelBackdropPainter extends CustomPainter {
+  const _SpinWheelBackdropPainter({
     required this.center,
     required this.radius,
-    required this.hubRadius,
     required this.outerRimThickness,
-    required this.inkColor,
     required this.wellColor,
-    required this.shadowColor,
   });
 
-  final List<SpinWheelItem> items;
-  final double angle;
   final Offset center;
   final double radius;
-  final double hubRadius;
   final double outerRimThickness;
-  final Color inkColor;
   final Color wellColor;
-  final Color shadowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final outerRadius = radius + outerRimThickness;
 
-    // 1. Bayangan lembut di belakang roda
     final wheelShadowPaint = Paint()
       ..color = Color.lerp(ClayColors.lavenderDeep, ClayColors.navy, 0.45)!
           .withValues(alpha: 0.20)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
     canvas.drawCircle(center.translate(0, 6), outerRadius, wheelShadowPaint);
 
-    // 2. Bingkai cincin luar matte clay (menyerupai cincin tepi pada referensi)
     final rimPaint = Paint()
       ..color = Color.lerp(ClayColors.lavenderMid, wellColor, 0.35)!
       ..isAntiAlias = true;
     canvas.drawCircle(center, outerRadius, rimPaint);
+  }
 
+  @override
+  bool shouldRepaint(covariant _SpinWheelBackdropPainter old) {
+    return old.center != center ||
+        old.radius != radius ||
+        old.outerRimThickness != outerRimThickness ||
+        old.wellColor != wellColor;
+  }
+}
+
+/// Painter cakram roda pada sudut `0.0` (di-cache sekali oleh `RepaintBoundary`).
+class _SpinWheelDiscPainter extends CustomPainter {
+  const _SpinWheelDiscPainter({
+    required this.items,
+    required this.radius,
+    required this.hubRadius,
+    required this.inkColor,
+    required this.wellColor,
+  });
+
+  final List<SpinWheelItem> items;
+  final double radius;
+  final double hubRadius;
+  final Color inkColor;
+  final Color wellColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
     final wheelRect = Rect.fromCircle(center: center, radius: radius);
 
     if (items.isEmpty) {
@@ -223,9 +302,8 @@ class _SpinWheelPainter extends CustomPainter {
     final sweep = twoPi / count;
     final baseStart = -math.pi / 2 - sweep / 2;
 
-    // 3. Gambar tiap segmen juring tanpa garis tebal yang kaku
     for (var i = 0; i < count; i++) {
-      final startAngle = baseStart + i * sweep + angle;
+      final startAngle = baseStart + i * sweep;
       final palette = ClaySpinWheel.paletteForSlice(i, count);
 
       final slicePaint = Paint()
@@ -238,7 +316,6 @@ class _SpinWheelPainter extends CustomPainter {
       canvas.drawArc(wheelRect, startAngle, sweep, true, slicePaint);
     }
 
-    // 4. Bayangan kedalaman tipis di bagian dalam cincin (matte clay inner rim)
     final innerRimStroke = Paint()
       ..color = ClayColors.navy.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
@@ -246,7 +323,6 @@ class _SpinWheelPainter extends CustomPainter {
       ..isAntiAlias = true;
     canvas.drawCircle(center, radius - 1.0, innerRimStroke);
 
-    // 5. Teks radial sejajar jari-jari di setiap segmen
     final textStart = hubRadius + 16.0;
     final textEnd = radius - 16.0;
     final maxTextWidth = math.max(36.0, textEnd - textStart);
@@ -258,7 +334,7 @@ class _SpinWheelPainter extends CustomPainter {
     );
 
     for (var i = 0; i < count; i++) {
-      final midAngle = baseStart + (i + 0.5) * sweep + angle;
+      final midAngle = baseStart + (i + 0.5) * sweep;
       final textPainter = TextPainter(
         text: TextSpan(text: items[i].text, style: textStyle),
         textDirection: TextDirection.ltr,
@@ -278,12 +354,12 @@ class _SpinWheelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SpinWheelPainter old) {
-    return old.angle != angle ||
-        old.items != items ||
+  bool shouldRepaint(covariant _SpinWheelDiscPainter old) {
+    return old.items != items ||
         old.radius != radius ||
-        old.center != center ||
-        old.hubRadius != hubRadius;
+        old.hubRadius != hubRadius ||
+        old.inkColor != inkColor ||
+        old.wellColor != wellColor;
   }
 }
 
@@ -336,23 +412,20 @@ class _TeardropPointerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = _buildTeardropPath(size);
 
-    // Bayangan lembut clay di bawah penunjuk
     canvas.save();
     canvas.translate(0, 4);
     final dropShadow = Paint()
       ..color = Color.lerp(fillColor, ClayColors.navy, 0.45)!
           .withValues(alpha: 0.30)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
     canvas.drawPath(path, dropShadow);
     canvas.restore();
 
-    // Badan penunjuk matte clay
     final fillPaint = Paint()
       ..color = fillColor
       ..isAntiAlias = true;
     canvas.drawPath(path, fillPaint);
 
-    // Bibir bawah 3D tipis (matte clay rim)
     final rimPaint = Paint()
       ..color = ClayColors.navy.withValues(alpha: 0.16)
       ..style = PaintingStyle.stroke
@@ -360,11 +433,14 @@ class _TeardropPointerPainter extends CustomPainter {
       ..isAntiAlias = true;
     canvas.drawPath(path, rimPaint);
 
-    // Titik putih kecil di pusat kubah atas sebagai detail clay
     final dotPaint = Paint()
       ..color = innerDotColor
       ..isAntiAlias = true;
-    canvas.drawCircle(Offset(size.width / 2, size.width * 0.38 + 4.0), 5.0, dotPaint);
+    canvas.drawCircle(
+      Offset(size.width / 2, size.width * 0.38 + 4.0),
+      5.0,
+      dotPaint,
+    );
   }
 
   @override

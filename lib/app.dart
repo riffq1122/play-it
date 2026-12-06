@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/routes/app_routes.dart';
+import 'core/services/app_audio_service.dart';
 import 'core/strings/app_strings.dart';
 import 'features/hand_slap/controllers/hand_slap_controller.dart';
 import 'features/home/home_screen.dart';
@@ -21,6 +22,7 @@ class PlayItApp extends StatelessWidget {
     this.handSlapController,
     this.spinWheelController,
     this.settingsController,
+    this.audioService,
     this.initialRoute = AppRoutes.home,
   });
 
@@ -30,10 +32,13 @@ class PlayItApp extends StatelessWidget {
   final HandSlapController? handSlapController;
   final SpinWheelController? spinWheelController;
   final SettingsController? settingsController;
+  final AppAudioService? audioService;
   final String initialRoute;
 
   @override
   Widget build(BuildContext context) {
+    final effectiveAudio = audioService ?? AppAudioService.instance;
+
     return MultiProvider(
       providers: [
         if (wordBankController != null)
@@ -85,29 +90,76 @@ class PlayItApp extends StatelessWidget {
             create: (_) => SettingsController()..load(),
           ),
       ],
-      child: MaterialApp(
-        title: AppStrings.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        themeMode: ThemeMode.light,
-        initialRoute: initialRoute,
-        builder: (context, child) {
-          return Consumer<SettingsController>(
-            builder: (context, settings, _) {
-              return MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  disableAnimations:
-                      MediaQuery.disableAnimationsOf(context) ||
-                      settings.reduceMotion,
-                ),
-                child: child ?? const SizedBox.shrink(),
-              );
-            },
-          );
-        },
-        onGenerateRoute: (settings) =>
-            AppRoutes.onGenerateRoute(settings, const HomeScreen()),
+      child: _AudioSettingsBridge(
+        audioService: effectiveAudio,
+        child: MaterialApp(
+          title: AppStrings.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          themeMode: ThemeMode.light,
+          initialRoute: initialRoute,
+          builder: (context, child) {
+            return Consumer<SettingsController>(
+              builder: (context, settings, _) {
+                return MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    disableAnimations:
+                        MediaQuery.disableAnimationsOf(context) ||
+                        settings.reduceMotion,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+            );
+          },
+          onGenerateRoute: (settings) =>
+              AppRoutes.onGenerateRoute(settings, const HomeScreen()),
+        ),
       ),
     );
   }
+}
+
+/// Menghubungkan `SettingsController.soundEnabled` ke [AppAudioService]
+/// secara sinkron tanpa overhead route observer maupun streaming BGM.
+class _AudioSettingsBridge extends StatefulWidget {
+  const _AudioSettingsBridge({
+    required this.audioService,
+    required this.child,
+  });
+
+  final AppAudioService audioService;
+  final Widget child;
+
+  @override
+  State<_AudioSettingsBridge> createState() => _AudioSettingsBridgeState();
+}
+
+class _AudioSettingsBridgeState extends State<_AudioSettingsBridge> {
+  SettingsController? _settings;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Provider.of<SettingsController>(context, listen: false);
+    if (!identical(_settings, next)) {
+      _settings?.removeListener(_syncSoundSetting);
+      _settings = next;
+      _settings?.addListener(_syncSoundSetting);
+      _syncSoundSetting();
+    }
+  }
+
+  void _syncSoundSetting() {
+    widget.audioService.setEnabled(_settings?.soundEnabled ?? true);
+  }
+
+  @override
+  void dispose() {
+    _settings?.removeListener(_syncSoundSetting);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/services/app_audio_service.dart';
 import '../../core/strings/hand_slap_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
@@ -138,10 +139,12 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
                       top: (h - 714.78 * scale) / 2 + (15 * scale),
                       width: 416.24 * scale,
                       height: 714.78 * scale,
-                      child: IgnorePointer(
-                        child: SvgPicture.asset(
-                          'assets/svg/hs_water_bg.svg',
-                          fit: BoxFit.contain,
+                      child: RepaintBoundary(
+                        child: IgnorePointer(
+                          child: SvgPicture.asset(
+                            'assets/svg/hs_water_bg.svg',
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ),
@@ -847,6 +850,7 @@ class _HoldToExitButtonState extends State<_HoldToExitButton>
   }
 
   void _handleTapDown(TapDownDetails _) {
+    AppAudioService.instance.playSfx(SfxType.tap);
     setState(() => _isPressed = true);
     _holdController.forward(from: 0.0);
   }

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/services/app_asset_preloader.dart';
+import '../../core/services/app_audio_service.dart';
 import '../../theme/clay_text.dart';
 import '../../widgets/clay/clay_pressable.dart';
 import 'widgets/splash_decorations.dart';
@@ -435,6 +436,7 @@ class _SplashPlayButton extends StatelessWidget {
     return ClayPressable(
       onTap: onTap,
       semanticLabel: 'PLAY',
+      tapSfx: SfxType.gameStart,
       builder: (context, pressed) {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 90),

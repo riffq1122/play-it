@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -26,6 +27,7 @@ class _WordRevealScreenState extends State<WordRevealScreen> {
   bool _isRevealed = false;
 
   void _showWord() {
+    AppAudioService.instance.playSfx(SfxType.cardFlip);
     setState(() => _isRevealed = true);
   }
 

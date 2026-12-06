@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/services/app_audio_service.dart';
 import '../../features/settings/providers/settings_controller.dart';
 import '../../theme/clay_tokens.dart';
 
@@ -12,12 +13,14 @@ class ClayPressable extends StatefulWidget {
     required this.builder,
     this.semanticLabel,
     this.minTouchSize = ClaySize.minTouch,
+    this.tapSfx = SfxType.tap,
   });
 
   final VoidCallback onTap;
   final Widget Function(BuildContext context, bool pressed) builder;
   final String? semanticLabel;
   final double minTouchSize;
+  final SfxType? tapSfx;
 
   @override
   State<ClayPressable> createState() => _ClayPressableState();
@@ -73,6 +76,14 @@ class _ClayPressableState extends State<ClayPressable>
     _controller.reverse();
   }
 
+  void _handleTap() {
+    final sfx = widget.tapSfx;
+    if (sfx != null) {
+      AppAudioService.instance.playSfx(sfx);
+    }
+    widget.onTap();
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -107,7 +118,7 @@ class _ClayPressableState extends State<ClayPressable>
       onTapDown: _handleTapDown,
       onTapUp: _handleTapUp,
       onTapCancel: _handleTapCancel,
-      onTap: widget.onTap,
+      onTap: _handleTap,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: widget.minTouchSize,

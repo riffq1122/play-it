@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_text.dart';
 import '../models/tod_card.dart';
@@ -136,6 +137,7 @@ class _TodFlipCardState extends State<TodFlipCard>
     if (_controller.isAnimating) return;
     if (_controller.value < 0.5) {
       HapticFeedback.lightImpact();
+      AppAudioService.instance.playSfx(SfxType.cardFlip);
       if (MediaQuery.disableAnimationsOf(context)) {
         _controller.value = 1.0;
       } else {

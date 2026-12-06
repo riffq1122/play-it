@@ -63,68 +63,76 @@ class BarricadeBoardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.clay;
 
+    // Pra-komputasi lookup O(1) agar grid 9x9 tidak melakukan 81x scan linear & alokasi list setiap build.
+    final playersByCoord = <GridCoord, List<BarricadePlayer>>{};
+    for (final player in players) {
+      (playersByCoord[player.position] ??= <BarricadePlayer>[]).add(player);
+    }
+    final validMoveSet = validPawnMoves.toSet();
+
     return AspectRatio(
       aspectRatio: 1.0,
-      child: ClaySurface(
-        color: c.well,
-        shadowColor: ClayColors.skyDeep,
-        radius: ClayRadius.lg,
-        padding: const EdgeInsets.all(ClaySpace.s10),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final boardSide = constraints.maxWidth;
-            const gap = 4.0;
-            final cellSize = (boardSide - (gap * 8)) / 9.0;
-            final step = cellSize + gap;
-            final isWallMode = actionMode == BarricadeActionMode.placeWall;
+      child: RepaintBoundary(
+        child: ClaySurface(
+          color: c.well,
+          shadowColor: ClayColors.skyDeep,
+          radius: ClayRadius.lg,
+          padding: const EdgeInsets.all(ClaySpace.s10),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final boardSide = constraints.maxWidth;
+              const gap = 4.0;
+              final cellSize = (boardSide - (gap * 8)) / 9.0;
+              final step = cellSize + gap;
+              final isWallMode = actionMode == BarricadeActionMode.placeWall;
 
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: isWallMode
-                  ? (details) {
-                      final local = details.localPosition;
-                      final approxCol =
-                          ((local.dx - cellSize) / step).round().clamp(0, 7);
-                      final approxRow =
-                          ((local.dy - cellSize) / step).round().clamp(0, 7);
-                      onGrooveTap(approxRow, approxCol);
-                    }
-                  : null,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // 1. 9x9 Petak Papan dengan spacing seragam
-                  for (var row = 0; row < 9; row++)
-                    for (var col = 0; col < 9; col++)
-                      Positioned(
-                        left: col * step,
-                        top: row * step,
-                        width: cellSize,
-                        height: cellSize,
-                        child: _BoardCell(
-                          coord: GridCoord(row, col),
-                          cellSize: cellSize,
-                          laneTint: _laneTintForCell(
-                            GridCoord(row, col),
-                            players.length,
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: isWallMode
+                    ? (details) {
+                        final local = details.localPosition;
+                        final approxCol =
+                            ((local.dx - cellSize) / step).round().clamp(0, 7);
+                        final approxRow =
+                            ((local.dy - cellSize) / step).round().clamp(0, 7);
+                        onGrooveTap(approxRow, approxCol);
+                      }
+                    : null,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // 1. 9x9 Petak Papan dengan spacing seragam
+                    for (var row = 0; row < 9; row++)
+                      for (var col = 0; col < 9; col++)
+                        Positioned(
+                          left: col * step,
+                          top: row * step,
+                          width: cellSize,
+                          height: cellSize,
+                          child: _BoardCell(
+                            coord: GridCoord(row, col),
+                            cellSize: cellSize,
+                            laneTint: _laneTintForCell(
+                              GridCoord(row, col),
+                              players.length,
+                            ),
+                            playersAtCell:
+                                playersByCoord[GridCoord(row, col)] ??
+                                const <BarricadePlayer>[],
+                            currentTurnIndex: currentTurnIndex,
+                            isValidMoveTarget:
+                                validMoveSet.contains(GridCoord(row, col)),
+                            onTap: () {
+                              if (isWallMode) {
+                                final anchorRow = row.clamp(0, 7);
+                                final anchorCol = col.clamp(0, 7);
+                                onGrooveTap(anchorRow, anchorCol);
+                              } else {
+                                onCellTap(row, col);
+                              }
+                            },
                           ),
-                          playersAtCell: players
-                              .where((p) => p.position == GridCoord(row, col))
-                              .toList(growable: false),
-                          currentTurnIndex: currentTurnIndex,
-                          isValidMoveTarget:
-                              validPawnMoves.contains(GridCoord(row, col)),
-                          onTap: () {
-                            if (isWallMode) {
-                              final anchorRow = row.clamp(0, 7);
-                              final anchorCol = col.clamp(0, 7);
-                              onGrooveTap(anchorRow, anchorCol);
-                            } else {
-                              onCellTap(row, col);
-                            }
-                          },
                         ),
-                      ),
 
                   // 2. Titik bantu sela grid saat mode Pasang Garis aktif
                   if (isWallMode)
@@ -187,6 +195,7 @@ class BarricadeBoardWidget extends StatelessWidget {
             );
           },
         ),
+      ),
       ),
     );
   }

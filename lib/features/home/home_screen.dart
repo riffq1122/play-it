@@ -61,9 +61,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 setState(() => _currentIndex = index);
               },
               children: const [
-                WordBankHubPage(),
-                _BerandaPage(),
-                SettingsPage(),
+                _KeepAliveTab(child: WordBankHubPage()),
+                _KeepAliveTab(child: _BerandaPage()),
+                _KeepAliveTab(child: SettingsPage()),
               ],
             ),
             Align(
@@ -83,6 +83,27 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

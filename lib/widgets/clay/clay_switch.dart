@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/services/app_audio_service.dart';
 import '../../features/settings/providers/settings_controller.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_tokens.dart';
@@ -54,7 +55,14 @@ class ClaySwitch extends StatelessWidget {
                 if (_isHapticsEnabled(context)) {
                   HapticFeedback.lightImpact();
                 }
-                onChanged!(!value);
+                final nextValue = !value;
+                if (!nextValue) {
+                  AppAudioService.instance.playSfx(SfxType.toggleOff);
+                }
+                onChanged!(nextValue);
+                if (nextValue) {
+                  AppAudioService.instance.playSfx(SfxType.toggleOn);
+                }
               },
         child: ConstrainedBox(
           constraints: const BoxConstraints(

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/services/app_audio_service.dart';
 import '../logic/game_rules.dart';
 import '../logic/role_assigner.dart';
 import '../models/game_settings.dart';
@@ -205,6 +206,7 @@ class ImpostorGameController extends ChangeNotifier {
       revealIndex: 0,
       clueOrder: clueOrder,
     );
+    AppAudioService.instance.playSfx(SfxType.gameStart);
     notifyListeners();
   }
 
@@ -258,6 +260,7 @@ class ImpostorGameController extends ChangeNotifier {
         clearWinner: true,
         challengeQueue: const <Player>[],
       );
+      AppAudioService.instance.playSfx(SfxType.eliminate);
       notifyListeners();
       return;
     }
@@ -277,6 +280,7 @@ class ImpostorGameController extends ChangeNotifier {
       clearWinner: winner == null,
       challengeQueue: queue,
     );
+    AppAudioService.instance.playSfx(SfxType.eliminate);
     notifyListeners();
   }
 
@@ -299,6 +303,9 @@ class ImpostorGameController extends ChangeNotifier {
       clearWinner: winner == null,
       challengeQueue: queue,
     );
+    AppAudioService.instance.playSfx(
+      isCorrect ? SfxType.victory : SfxType.error,
+    );
     notifyListeners();
     return isCorrect;
   }
@@ -309,6 +316,7 @@ class ImpostorGameController extends ChangeNotifier {
   bool continueAfterElimination() {
     if (_state.winner != null) {
       _state = _state.copyWith(phase: GamePhase.result);
+      AppAudioService.instance.playSfx(SfxType.victory);
       notifyListeners();
       return true;
     }
@@ -368,6 +376,7 @@ class ImpostorGameController extends ChangeNotifier {
       revealIndex: 0,
       clueOrder: clueOrder,
     );
+    AppAudioService.instance.playSfx(SfxType.gameStart);
     notifyListeners();
   }
 

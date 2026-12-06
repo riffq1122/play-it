@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rive/rive.dart';
 
 import '../strings/tod_strings.dart';
+import 'app_audio_service.dart';
 
 /// Immutable snapshot of splash preloading progress.
 class PreloadProgress {
@@ -78,6 +81,9 @@ class AppAssetPreloader {
     final stopwatch = Stopwatch()..start();
     final totalSteps = riveAssets.length + svgAssets.length;
     var completed = 0;
+
+    // Hangatkan cache SFX & SoundPool secara paralel agar tidak memblokir UI Splash.
+    unawaited(AppAudioService.instance.preloadSfx());
 
     void emit(String label) {
       final value = totalSteps == 0 ? 1.0 : (completed / totalSteps).clamp(0.0, 1.0);
