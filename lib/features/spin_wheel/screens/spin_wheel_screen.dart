@@ -112,6 +112,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     final plan = controller.computeNextSpinTarget(
       currentAngle: _wheelAngle,
       itemCount: items.length,
+      items: items,
     );
     final landedItem = items[plan.targetIndex];
 

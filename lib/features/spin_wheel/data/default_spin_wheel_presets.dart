@@ -7,14 +7,46 @@ const List<SpinWheelPreset> defaultSpinWheelPresets = [
     title: SpinWheelStrings.presetPartyTitle,
     subtitle: SpinWheelStrings.presetPartySubtitle,
     items: [
-      SpinWheelItem(id: 'party_1', text: 'Nyanyi 10 detik'),
-      SpinWheelItem(id: 'party_2', text: 'Joget bebas'),
-      SpinWheelItem(id: 'party_3', text: 'Traktir minuman'),
-      SpinWheelItem(id: 'party_4', text: 'Tirukan teman'),
-      SpinWheelItem(id: 'party_5', text: 'Cerita memalukan'),
-      SpinWheelItem(id: 'party_6', text: 'Push up 10 kali'),
-      SpinWheelItem(id: 'party_7', text: 'Puji orang kanan'),
-      SpinWheelItem(id: 'party_8', text: 'Bebas hukuman'),
+      SpinWheelItem(
+        id: 'party_1',
+        text: '3 Permintaan receh pemenang',
+        weight: 16,
+      ),
+      SpinWheelItem(
+        id: 'party_2',
+        text: 'Bebas dari hukuman',
+        weight: 10,
+      ),
+      SpinWheelItem(
+        id: 'party_3',
+        text: 'Bebas dari hukuman 2 game',
+        weight: 5,
+      ),
+      SpinWheelItem(
+        id: 'party_4',
+        text: 'Bisa menghukum pemenang',
+        weight: 5,
+      ),
+      SpinWheelItem(
+        id: 'party_5',
+        text: 'Recreate random story orang',
+        weight: 16,
+      ),
+      SpinWheelItem(
+        id: 'party_6',
+        text: 'Gabole ngomong & laugh selama 1 putaran game',
+        weight: 16,
+      ),
+      SpinWheelItem(
+        id: 'party_7',
+        text: 'Ubah gaya bicara (dramatis, bayi, slay)',
+        weight: 16,
+      ),
+      SpinWheelItem(
+        id: 'party_8',
+        text: 'Cosplay tokek',
+        weight: 16,
+      ),
     ],
   ),
   SpinWheelPreset(

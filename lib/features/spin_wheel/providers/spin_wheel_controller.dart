@@ -179,19 +179,40 @@ class SpinWheelController extends ChangeNotifier {
     return (normalized / sweep).floor() % itemCount;
   }
 
-  /// Menghitung target sudut putaran baru agar berhenti tepat pada segmen acak.
+  /// Memilih indeks item secara acak berbobot (weighted random) berdasarkan
+  /// total bobot seluruh item.
+  int pickWeightedIndex(List<SpinWheelItem> items) {
+    assert(items.isNotEmpty);
+    var totalWeight = 0;
+    for (final item in items) {
+      totalWeight += item.weight > 0 ? item.weight : 1;
+    }
+    var roll = _random.nextInt(totalWeight);
+    for (var i = 0; i < items.length; i++) {
+      final w = items[i].weight > 0 ? items[i].weight : 1;
+      if (roll < w) return i;
+      roll -= w;
+    }
+    return items.length - 1;
+  }
+
+  /// Menghitung target sudut putaran baru agar berhenti tepat di tengah
+  /// segmen terpilih menggunakan weighted random.
   ({int targetIndex, double targetAngle}) computeNextSpinTarget({
     required double currentAngle,
     required int itemCount,
+    List<SpinWheelItem>? items,
     int minFullSpins = 5,
     int maxFullSpins = 7,
   }) {
     assert(itemCount >= minItems);
     const twoPi = 2 * math.pi;
     final sweep = twoPi / itemCount;
-    final targetIndex = _random.nextInt(itemCount);
-    final jitter = (_random.nextDouble() * 0.7 - 0.35) * sweep;
-    final desiredMod = ((-targetIndex * sweep + jitter) % twoPi + twoPi) % twoPi;
+    final effectiveItems = items ?? (activeItems.length == itemCount ? activeItems : null);
+    final targetIndex = effectiveItems != null && effectiveItems.length == itemCount
+        ? pickWeightedIndex(effectiveItems)
+        : _random.nextInt(itemCount);
+    final desiredMod = ((-targetIndex * sweep) % twoPi + twoPi) % twoPi;
     final currentMod = ((currentAngle % twoPi) + twoPi) % twoPi;
     final forwardDelta = (desiredMod - currentMod + twoPi) % twoPi;
     final extraSpins =
