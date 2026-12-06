@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/barricade/screens/barricade_screen.dart';
 import '../../features/hand_slap/hand_slap_screen.dart';
+import '../../features/splash/splash_screen.dart';
 import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
@@ -22,6 +23,7 @@ import '../../widgets/clay/clay_surface.dart';
 import '../strings/app_strings.dart';
 
 abstract final class AppRoutes {
+  static const splash = '/splash';
   static const home = '/';
   static const ludo = '/ludo';
   static const barricade = '/barricade';
@@ -45,6 +47,9 @@ abstract final class AppRoutes {
   ) {
     Widget page;
     switch (settings.name) {
+      case splash:
+        page = const SplashScreen();
+        break;
       case home:
         page = homeWidget;
         break;

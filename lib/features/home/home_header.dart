@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
@@ -19,16 +20,17 @@ class HomeHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         ClaySurface(
-          color: ClayColors.royal,
-          shadowColor: ClayColors.royal,
+          color: ClayColors.white,
+          shadowColor: ClayColors.lavenderDeep,
           radius: ClayRadius.sm,
           width: r.logoSize,
           height: r.logoSize,
+          padding: const EdgeInsets.all(4),
           child: Center(
-            child: Icon(
-              Icons.sports_esports_rounded,
-              color: ClayColors.white,
-              size: r.logoIconSize,
+            child: SvgPicture.asset(
+              'assets/svg/app_logo.svg',
+              fit: BoxFit.contain,
+              semanticsLabel: AppStrings.appName,
             ),
           ),
         ),

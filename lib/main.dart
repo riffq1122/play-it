@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'core/routes/app_routes.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
 
 Future<void> main() async {
@@ -9,5 +10,10 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final wordBankController = WordBankController();
   await wordBankController.load();
-  runApp(PlayItApp(wordBankController: wordBankController));
+  runApp(
+    PlayItApp(
+      wordBankController: wordBankController,
+      initialRoute: AppRoutes.splash,
+    ),
+  );
 }
