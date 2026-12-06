@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/strings/app_strings.dart';
@@ -288,40 +289,27 @@ class SettingsPage extends StatelessWidget {
                       child: Row(
                         children: [
                           ClaySurface(
-                            color: ClayColors.royal,
-                            shadowColor: ClayColors.royal,
+                            color: ClayColors.white,
+                            shadowColor: ClayColors.lavenderDeep,
                             radius: ClayRadius.sm,
                             width: r.logoSize,
                             height: r.logoSize,
+                            padding: const EdgeInsets.all(4),
                             child: Center(
-                              child: ExcludeSemantics(
-                                child: Icon(
-                                  Icons.sports_esports_rounded,
-                                  color: ClayColors.white,
-                                  size: r.logoIconSize,
-                                ),
+                              child: SvgPicture.asset(
+                                'assets/svg/app_logo.svg',
+                                fit: BoxFit.contain,
+                                semanticsLabel: AppStrings.appName,
                               ),
                             ),
                           ),
                           const SizedBox(width: ClaySpace.s14),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  AppStrings.appName,
-                                  style: ClayText.cardTitle.copyWith(
-                                    color: c.ink,
-                                  ),
-                                ),
-                                const SizedBox(height: ClaySpace.s4),
-                                Text(
-                                  AppStrings.appInfoSubtitle,
-                                  style: ClayText.caption.copyWith(
-                                    color: c.secondaryText,
-                                  ),
-                                ),
-                              ],
+                            child: Text(
+                              AppStrings.appName,
+                              style: ClayText.cardTitle.copyWith(
+                                color: c.ink,
+                              ),
                             ),
                           ),
                           const SizedBox(width: ClaySpace.s8),
