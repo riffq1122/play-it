@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rive/rive.dart';
 
+import '../../../core/services/app_asset_preloader.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_tokens.dart';
@@ -118,9 +119,17 @@ class _TodSparkleOverlayState extends State<TodSparkleOverlay> {
 
   Future<void> _loadRive() async {
     try {
-      final bytes = await rootBundle.load(TodStrings.rivSparkle);
-      final file = RiveFile.import(bytes);
-      final artboard = file.mainArtboard;
+      final cachedFile = AppAssetPreloader.instance.getCachedRive(
+        TodStrings.rivSparkle,
+      );
+      final RiveFile file;
+      if (cachedFile != null) {
+        file = cachedFile;
+      } else {
+        final bytes = await rootBundle.load(TodStrings.rivSparkle);
+        file = RiveFile.import(bytes);
+      }
+      final artboard = file.mainArtboard.instance();
       final controller = StateMachineController.fromArtboard(
         artboard,
         'Sparkle',
