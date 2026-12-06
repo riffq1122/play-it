@@ -50,6 +50,14 @@ class _BarricadeGameScreenState extends State<BarricadeGameScreen> {
     });
   }
 
+  /// Perilaku sama seperti gameplay Impostor: tampilkan dialog konfirmasi
+  /// keluar, lalu kembali ke halaman Setup Barricade jika pemain memilih Keluar.
+  Future<void> _confirmExit(BuildContext context) async {
+    final shouldExit = await showBarricadeExitDialog(context);
+    if (!shouldExit || !context.mounted) return;
+    Navigator.of(context).pop();
+  }
+
   void _navigateToResultIfNeeded(BarricadeController controller) {
     if (_hasNavigatedToResult) return;
     if (!controller.isGameOver || controller.winner == null) return;
@@ -116,7 +124,13 @@ class _BarricadeGameScreenState extends State<BarricadeGameScreen> {
             );
           }
 
-          return Scaffold(
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) return;
+              _confirmExit(context);
+            },
+            child: Scaffold(
             backgroundColor: c.background,
             body: SafeArea(
               child: LayoutBuilder(
@@ -247,20 +261,19 @@ class _BarricadeGameScreenState extends State<BarricadeGameScreen> {
                         ),
                       ),
 
-                      // 2. Tombol Exit X Melayang (Overlay Terpisah di Pojok Kiri Atas)
+                      // 2. Tombol Kembali (←) Melayang di Pojok Kiri Atas (gaya Impostor)
                       Positioned(
                         top: ClaySpace.s12,
                         left: ClaySpace.s12,
-                        child: BarricadeHoldExitButton(
-                          onExitConfirmed: () {
-                            Navigator.of(context).pop();
-                          },
+                        child: BarricadeBackButton(
+                          onTap: () => _confirmExit(context),
                         ),
                       ),
                     ],
                   );
                 },
               ),
+            ),
             ),
           );
         },

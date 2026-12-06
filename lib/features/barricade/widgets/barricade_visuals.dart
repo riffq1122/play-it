@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/app_audio_service.dart';
+import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
 import '../../../theme/clay_tokens.dart';
@@ -461,116 +462,132 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
   }
 }
 
-/// Tombol keluar bulat kecil berisi ikon `Icons.close` (X) dengan mekanisme
-/// tekan & tahan (press & hold) selama 1,5 detik dan animasi `CircularProgressIndicator`.
-class BarricadeHoldExitButton extends StatefulWidget {
-  const BarricadeHoldExitButton({
+
+/// Tombol kembali (←) bergaya sama persis dengan tombol back di gameplay Impostor
+/// (`ImpostorScaffold`): kotak membulat putih, bayangan `skyDeep`, ukuran 48x48,
+/// ikon `Icons.arrow_back_rounded` warna `ink`.
+class BarricadeBackButton extends StatelessWidget {
+  const BarricadeBackButton({
     super.key,
-    required this.onExitConfirmed,
+    required this.onTap,
   });
 
-  final VoidCallback onExitConfirmed;
-
-  @override
-  State<BarricadeHoldExitButton> createState() =>
-      _BarricadeHoldExitButtonState();
-}
-
-class _BarricadeHoldExitButtonState extends State<BarricadeHoldExitButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _holdController;
-  bool _isPressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _holdController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed && mounted) {
-          widget.onExitConfirmed();
-        }
-      });
-  }
-
-  void _handleTapDown(TapDownDetails _) {
-    AppAudioService.instance.playSfx(SfxType.tap);
-    setState(() => _isPressed = true);
-    _holdController.forward(from: 0.0);
-  }
-
-  void _cancelHold() {
-    if (_isPressed) {
-      setState(() => _isPressed = false);
-    }
-    if (_holdController.status != AnimationStatus.completed) {
-      _holdController.stop();
-      _holdController.value = 0.0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _holdController.dispose();
-    super.dispose();
-  }
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Tahan 1,5 detik untuk keluar dari permainan',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: _handleTapDown,
-        onTapUp: (_) => _cancelHold(),
-        onTapCancel: _cancelHold,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: AnimatedBuilder(
-            animation: _holdController,
-            builder: (context, child) {
-              final progress = _holdController.value;
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  child!,
-                  if (progress > 0.0)
-                    SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 3.5,
-                        color: ClayColors.primary,
-                        backgroundColor:
-                            ClayColors.navy.withValues(alpha: 0.20),
-                      ),
-                    ),
-                ],
-              );
-            },
-            child: ClaySurface(
-              color: ClayColors.navy,
-              shadowColor: ClayColors.indigo,
-              radius: ClayRadius.pill,
-              isCircle: true,
-              pressed: _isPressed,
-              width: 40,
-              height: 40,
-              child: const Center(
-                child: Icon(
-                  Icons.close,
-                  color: ClayColors.white,
-                  size: 18,
-                ),
-              ),
+    final c = context.clay;
+
+    return ClayPressable(
+      onTap: onTap,
+      semanticLabel: ImpostorStrings.backButtonSemanticLabel,
+      builder: (context, pressed) => ClaySurface(
+        color: ClayColors.white,
+        shadowColor: ClayColors.skyDeep,
+        radius: ClayRadius.sm,
+        pressed: pressed,
+        width: ClaySize.minTouch,
+        height: ClaySize.minTouch,
+        child: Center(
+          child: ExcludeSemantics(
+            child: Icon(
+              Icons.arrow_back_rounded,
+              size: 22,
+              color: c.ink,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Dialog konfirmasi keluar yang meniru dialog keluar gameplay Impostor
+/// (`ImpostorScaffold`). Mengembalikan `true` jika pemain memilih Keluar.
+Future<bool> showBarricadeExitDialog(BuildContext context) async {
+  final c = context.clay;
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: ClaySurface(
+            color: c.surface,
+            shadowColor: ClayColors.coralDeep,
+            radius: ClayRadius.lg,
+            padding: const EdgeInsets.all(ClaySpace.s20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ImpostorStrings.exitDialogTitle,
+                  style: ClayText.title.copyWith(color: c.ink),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: ClaySpace.s10),
+                Text(
+                  ImpostorStrings.exitDialogMessage,
+                  style: ClayText.caption.copyWith(color: c.secondaryText),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: ClaySpace.s20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClayPressable(
+                        onTap: () => Navigator.of(dialogContext).pop(false),
+                        semanticLabel: ImpostorStrings.cancel,
+                        builder: (context, pressed) => ClaySurface(
+                          color: c.well,
+                          radius: ClayRadius.md,
+                          pressed: pressed,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: ClaySpace.s12,
+                          ),
+                          child: Center(
+                            child: Text(
+                              ImpostorStrings.cancel,
+                              style: ClayText.button.copyWith(color: c.ink),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpace.s12),
+                    Expanded(
+                      child: ClayPressable(
+                        onTap: () => Navigator.of(dialogContext).pop(true),
+                        semanticLabel: ImpostorStrings.exitGame,
+                        builder: (context, pressed) => ClaySurface(
+                          color: ClayColors.coralLight,
+                          gradient: ClayColors.impostorGradient,
+                          shadowColor: ClayColors.coralDeep,
+                          radius: ClayRadius.md,
+                          pressed: pressed,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: ClaySpace.s12,
+                          ),
+                          child: Center(
+                            child: Text(
+                              ImpostorStrings.exitGame,
+                              style: ClayText.button.copyWith(color: c.ink),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  return result ?? false;
 }
