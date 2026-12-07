@@ -7,6 +7,7 @@ import 'features/hand_slap/controllers/hand_slap_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/impostor/providers/impostor_game_controller.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
+import 'features/ludo/providers/ludo_controller.dart';
 import 'features/tod/providers/tod_bank_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -17,6 +18,7 @@ class PlayItApp extends StatelessWidget {
     this.gameController,
     this.todBankController,
     this.handSlapController,
+    this.ludoController,
     this.initialRoute = AppRoutes.home,
   });
 
@@ -24,6 +26,7 @@ class PlayItApp extends StatelessWidget {
   final ImpostorGameController? gameController;
   final TodBankController? todBankController;
   final HandSlapController? handSlapController;
+  final LudoController? ludoController;
   final String initialRoute;
 
   @override
@@ -61,6 +64,14 @@ class PlayItApp extends StatelessWidget {
         else
           ChangeNotifierProvider<HandSlapController>(
             create: (_) => HandSlapController(),
+          ),
+        if (ludoController != null)
+          ChangeNotifierProvider<LudoController>.value(
+            value: ludoController!,
+          )
+        else
+          ChangeNotifierProvider<LudoController>(
+            create: (_) => LudoController(),
           ),
       ],
       child: MaterialApp(

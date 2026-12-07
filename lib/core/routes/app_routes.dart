@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../features/hand_slap/hand_slap_screen.dart';
+import '../../features/ludo/screens/ludo_game_screen.dart';
+import '../../features/ludo/screens/ludo_result_screen.dart';
+import '../../features/ludo/screens/ludo_setup_screen.dart';
 import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
@@ -23,6 +26,8 @@ import '../strings/app_strings.dart';
 abstract final class AppRoutes {
   static const home = '/';
   static const ludo = '/ludo';
+  static const ludoPlay = '/ludo/play';
+  static const ludoResult = '/ludo/result';
   static const barricade = '/barricade';
   static const handslap = '/handslap';
   static const impostor = '/impostor';
@@ -48,12 +53,13 @@ abstract final class AppRoutes {
         page = homeWidget;
         break;
       case ludo:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.ludo,
-          icon: Icons.casino_rounded,
-          color: ClayColors.skyDeep,
-          gradient: ClayColors.handSlapGradient,
-        );
+        page = const LudoSetupScreen();
+        break;
+      case ludoPlay:
+        page = const LudoGameScreen();
+        break;
+      case ludoResult:
+        page = const LudoResultScreen();
         break;
       case barricade:
         page = const PlaceholderGameScreen(
