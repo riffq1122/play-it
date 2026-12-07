@@ -91,6 +91,8 @@ class ClaySpinWheel extends StatelessWidget {
         final cachedDisc = RepaintBoundary(
           child: CustomPaint(
             size: Size(discDiameter, discDiameter),
+            isComplex: true,
+            willChange: false,
             painter: _SpinWheelDiscPainter(
               items: items,
               radius: radius,
@@ -103,6 +105,8 @@ class ClaySpinWheel extends StatelessWidget {
 
         final cachedPointer = RepaintBoundary(
           child: CustomPaint(
+            isComplex: true,
+            willChange: false,
             painter: _TeardropPointerPainter(
               fillColor: ClayColors.lavenderDeep,
               innerDotColor: ClayColors.white,
@@ -121,6 +125,8 @@ class ClaySpinWheel extends StatelessWidget {
                   child: RepaintBoundary(
                     child: CustomPaint(
                       size: Size(availW, availH),
+                      isComplex: true,
+                      willChange: false,
                       painter: _SpinWheelBackdropPainter(
                         center: Offset(cx, cy),
                         radius: radius,
@@ -132,7 +138,7 @@ class ClaySpinWheel extends StatelessWidget {
                 ),
               ),
 
-              // 1b. Cakram juring + teks berputar murni lewat GPU Transform.rotate
+              // 1b. Cakram juring + teks berputar murni lewat GPU Transform.rotate (bilinear halus)
               Positioned(
                 left: cx - radius,
                 top: cy - radius,
@@ -148,12 +154,14 @@ class ClaySpinWheel extends StatelessWidget {
                           builder: (context, currentAngle, child) {
                             return Transform.rotate(
                               angle: currentAngle,
+                              filterQuality: FilterQuality.low,
                               child: child,
                             );
                           },
                         )
                       : Transform.rotate(
                           angle: angle,
+                          filterQuality: FilterQuality.low,
                           child: cachedDisc,
                         ),
                 ),
@@ -210,6 +218,7 @@ class ClaySpinWheel extends StatelessWidget {
                             return Transform.rotate(
                               angle: wobble,
                               alignment: const Alignment(0, -0.35),
+                              filterQuality: FilterQuality.low,
                               child: child,
                             );
                           },
@@ -217,6 +226,7 @@ class ClaySpinWheel extends StatelessWidget {
                       : Transform.rotate(
                           angle: pointerWobble,
                           alignment: const Alignment(0, -0.35),
+                          filterQuality: FilterQuality.low,
                           child: cachedPointer,
                         ),
                 ),

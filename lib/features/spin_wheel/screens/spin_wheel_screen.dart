@@ -28,8 +28,9 @@ class SpinWheelScreen extends StatefulWidget {
 
 class _SpinWheelScreenState extends State<SpinWheelScreen>
     with TickerProviderStateMixin {
-  static const _spinDuration = Duration(milliseconds: 3600);
-  static const _spinCurve = Cubic(0.12, 0.85, 0.20, 1.0);
+  static const _spinDuration = Duration(milliseconds: 3000);
+  // Kurva deselerasi fisik yang mulus tanpa ekor merayap sub-pixel di akhir putaran.
+  static const _spinCurve = Cubic(0.18, 0.72, 0.28, 1.0);
 
   late final AnimationController _spinController = AnimationController(
     vsync: this,
@@ -51,6 +52,9 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
   bool _isSpinning = false;
   int _lastTickIndex = 0;
   SpinWheelItem? _lastResult;
+  List<SpinWheelItem> _spinningItems = const [];
+  bool _spinHapticsEnabled = true;
+  bool _spinReduceMotion = false;
 
   @override
   void initState() {
@@ -86,23 +90,22 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
   }
 
   void _onSpinTick() {
-    if (!mounted) return;
-    final items = context.read<SpinWheelController>().activeItems;
+    if (!mounted || !_isSpinning || _spinningItems.isEmpty) return;
     final t = _spinCurve.transform(_spinController.value);
     final nextAngle = _startAngle + (_targetAngle - _startAngle) * t;
     final currentIdx = SpinWheelController.sliceIndexAtAngle(
       nextAngle,
-      items.length,
+      _spinningItems.length,
     );
 
-    if (currentIdx != _lastTickIndex && _isSpinning) {
+    if (currentIdx != _lastTickIndex) {
       _lastTickIndex = currentIdx;
       _currentSliceIndexNotifier.value = currentIdx;
       AppAudioService.instance.playSfx(SfxType.tick);
-      if (_isHapticsEnabled()) {
+      if (_spinHapticsEnabled) {
         HapticFeedback.selectionClick();
       }
-      if (!MediaQuery.disableAnimationsOf(context)) {
+      if (!_spinReduceMotion) {
         _wobbleController.forward(from: 0.0);
       }
     }
@@ -140,6 +143,9 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
       currentAngle,
       items.length,
     );
+    _spinningItems = items;
+    _spinHapticsEnabled = _isHapticsEnabled();
+    _spinReduceMotion = MediaQuery.disableAnimationsOf(context);
     _currentSliceIndexNotifier.value = initialIdx;
     setState(() {
       _isSpinning = true;
@@ -151,7 +157,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     _spinController.forward(from: 0.0).then((_) {
       if (!mounted) return;
       AppAudioService.instance.playSfx(SfxType.victory);
-      if (_isHapticsEnabled()) {
+      if (_spinHapticsEnabled) {
         HapticFeedback.mediumImpact();
       }
       _wheelAngleNotifier.value = _targetAngle;
@@ -613,23 +619,38 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
                                 textColor: c.ink,
                               ),
                               const SizedBox(height: ClaySpace.s8),
-                              ValueListenableBuilder<int>(
-                                valueListenable: _currentSliceIndexNotifier,
-                                builder: (context, sliceIdx, _) {
-                                  final headline =
-                                      (_isSpinning && items.isNotEmpty)
-                                      ? items[sliceIdx % items.length].text
-                                      : staticHeadline;
-                                  return Text(
-                                    headline,
-                                    style: ClayText.cardTitle.copyWith(
-                                      color: c.ink,
+                              // Tinggi tetap untuk 2 baris agar pergantian teks 1 <-> 2 baris
+                              // saat berputar tidak mengubah ukuran Expanded(ClaySpinWheel).
+                              RepaintBoundary(
+                                child: SizedBox(
+                                  height:
+                                      MediaQuery.textScalerOf(context).scale(16) *
+                                          1.3 *
+                                          2 +
+                                      4,
+                                  child: Center(
+                                    child: ValueListenableBuilder<int>(
+                                      valueListenable:
+                                          _currentSliceIndexNotifier,
+                                      builder: (context, sliceIdx, _) {
+                                        final headline =
+                                            (_isSpinning && items.isNotEmpty)
+                                            ? items[sliceIdx % items.length]
+                                                  .text
+                                            : staticHeadline;
+                                        return Text(
+                                          headline,
+                                          style: ClayText.cardTitle.copyWith(
+                                            color: c.ink,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        );
+                                      },
                                     ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
                             ],
                           ),
