@@ -279,7 +279,7 @@ void main() {
     );
 
     testWidgets(
-      'Tapping Ludo navigates to placeholder and pops back',
+      'Tapping Ludo navigates to Ludo setup screen and pops back',
       (tester) async {
         await tester.pumpWidget(const PlayItApp());
         await tester.pumpAndSettle();
@@ -292,10 +292,11 @@ void main() {
         await tester.tap(ludoFinder);
         await tester.pumpAndSettle();
 
-        expect(find.text(AppStrings.comingSoon), findsOneWidget);
-        expect(find.text(AppStrings.backToHome), findsOneWidget);
+        // Ludo Setup screen should be visible
+        expect(find.text('Mulai Permainan'), findsOneWidget);
 
-        await tester.tap(find.text(AppStrings.backToHome));
+        // Tapping back button pops back to home
+        await tester.tap(find.bySemanticsLabel('Kembali'));
         await tester.pumpAndSettle();
 
         expect(find.text(AppStrings.appName), findsOneWidget);

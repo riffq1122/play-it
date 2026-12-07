@@ -8,6 +8,7 @@ import 'features/hand_slap/controllers/hand_slap_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/impostor/providers/impostor_game_controller.dart';
 import 'features/impostor/providers/word_bank_controller.dart';
+import 'features/ludo/providers/ludo_controller.dart';
 import 'features/settings/providers/settings_controller.dart';
 import 'features/spin_wheel/providers/spin_wheel_controller.dart';
 import 'features/tod/providers/tod_bank_controller.dart';
@@ -23,6 +24,7 @@ class PlayItApp extends StatelessWidget {
     this.spinWheelController,
     this.settingsController,
     this.audioService,
+    this.ludoController,
     this.initialRoute = AppRoutes.home,
   });
 
@@ -33,6 +35,7 @@ class PlayItApp extends StatelessWidget {
   final SpinWheelController? spinWheelController;
   final SettingsController? settingsController;
   final AppAudioService? audioService;
+  final LudoController? ludoController;
   final String initialRoute;
 
   @override
@@ -88,6 +91,14 @@ class PlayItApp extends StatelessWidget {
         else
           ChangeNotifierProvider<SettingsController>(
             create: (_) => SettingsController()..load(),
+          ),
+        if (ludoController != null)
+          ChangeNotifierProvider<LudoController>.value(
+            value: ludoController!,
+          )
+        else
+          ChangeNotifierProvider<LudoController>(
+            create: (_) => LudoController(),
           ),
       ],
       child: _AudioSettingsBridge(
