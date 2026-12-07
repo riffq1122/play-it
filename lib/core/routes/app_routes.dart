@@ -6,6 +6,7 @@ import '../../features/ludo/screens/ludo_game_screen.dart';
 import '../../features/ludo/screens/ludo_result_screen.dart';
 import '../../features/ludo/screens/ludo_setup_screen.dart';
 import '../../features/splash/splash_screen.dart';
+import '../../features/impostor/screens/challenge_spin_wheel_screen.dart';
 import '../../features/impostor/screens/challenge_tod_screen.dart';
 import '../../features/impostor/screens/discussion_screen.dart';
 import '../../features/impostor/screens/elimination_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const impostorElimination = '/impostor/elimination';
   static const impostorResult = '/impostor/result';
   static const impostorChallenge = '/impostor/challenge';
+  static const impostorChallengeSpinWheel = '/impostor/challenge/spinwheel';
   static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
   static const spinwheelEditor = '/spinwheel/editor';
@@ -99,6 +101,9 @@ abstract final class AppRoutes {
         break;
       case impostorChallenge:
         page = const ChallengeTodScreen();
+        break;
+      case impostorChallengeSpinWheel:
+        page = const ChallengeSpinWheelScreen();
         break;
       case wordBank:
         page = const WordBankScreen();

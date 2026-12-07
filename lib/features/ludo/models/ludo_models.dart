@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../impostor/widgets/challenge_selector.dart';
+
 /// Empat warna standar Ludo searah jarum jam: Merah, Hijau, Kuning, Biru.
 enum LudoColor {
   red(
@@ -174,6 +176,7 @@ class LudoGameState {
     this.phase = LudoPhase.roll,
     this.finishOrder = const <String>[],
     this.challengesEnabled = false,
+    this.challengeType = ChallengeType.tod,
     this.rollId = 0,
     this.movingTokenId,
     this.lastStatusMessage,
@@ -195,8 +198,11 @@ class LudoGameState {
   /// Urutan `player.id` yang sudah menyelesaikan 4 bidaknya ke posisi 57.
   final List<String> finishOrder;
 
-  /// Opsi setup: apakah tantangan hukuman (Truth or Dare) untuk peringkat terakhir aktif.
+  /// Opsi setup: apakah tantangan hukuman untuk peringkat terakhir aktif.
   final bool challengesEnabled;
+
+  /// Jenis tantangan hukuman yang dipilih pada halaman Setup.
+  final ChallengeType challengeType;
 
   /// Nomor urut lemparan dadu untuk menyingkronkan animasi putaran 3D.
   final int rollId;
@@ -245,6 +251,7 @@ class LudoGameState {
     LudoPhase? phase,
     List<String>? finishOrder,
     bool? challengesEnabled,
+    ChallengeType? challengeType,
     int? rollId,
     String? movingTokenId,
     bool clearMovingTokenId = false,
@@ -262,6 +269,7 @@ class LudoGameState {
       phase: phase ?? this.phase,
       finishOrder: finishOrder ?? this.finishOrder,
       challengesEnabled: challengesEnabled ?? this.challengesEnabled,
+      challengeType: challengeType ?? this.challengeType,
       rollId: rollId ?? this.rollId,
       movingTokenId:
           clearMovingTokenId ? null : (movingTokenId ?? this.movingTokenId),

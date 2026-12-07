@@ -8,6 +8,14 @@ abstract final class SpinWheelStrings {
   static const spinHubSemanticLabel = 'Putar roda tantangan';
   static const spinButtonLabel = 'Putar Roda';
   static const spinningLabel = 'Sedang memutar...';
+  static const punishmentSubtitle =
+      'Putar roda untuk menentukan tantangan hukuman';
+  static const handSlapPunishmentSubtitle =
+      'Hukuman putar roda untuk pemain dengan skor terendah';
+  static const ludoPunishmentSubtitle =
+      'Putar roda hukuman untuk pemain peringkat terakhir';
+  static const punishmentReadyPrompt =
+      'Ketuk roda atau tombol untuk memutar tantanganmu';
 
   // Status & Prompt Banner
   static const readyBadge = 'Siap diputar';
@@ -89,6 +97,10 @@ abstract final class SpinWheelStrings {
     spinHubSemanticLabel,
     spinButtonLabel,
     spinningLabel,
+    punishmentSubtitle,
+    handSlapPunishmentSubtitle,
+    ludoPunishmentSubtitle,
+    punishmentReadyPrompt,
     readyBadge,
     spinningBadge,
     resultBadge,

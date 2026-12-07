@@ -5,20 +5,30 @@ import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
 import '../../../theme/clay_tokens.dart';
-import '../../../widgets/clay/clay_badge.dart';
+import '../../../widgets/clay/clay_pressable.dart';
 import '../../../widgets/clay/clay_sphere.dart';
 import '../../../widgets/clay/clay_surface.dart';
 import '../../../widgets/clay/clay_switch.dart';
+
+/// Jenis tantangan hukuman yang tersedia pada halaman Setup permainan.
+enum ChallengeType {
+  spinWheel,
+  tod,
+}
 
 class ChallengeSelector extends StatelessWidget {
   const ChallengeSelector({
     super.key,
     required this.enabled,
     required this.onEnabledChanged,
+    this.selectedType = ChallengeType.tod,
+    this.onTypeChanged,
   });
 
   final bool enabled;
   final ValueChanged<bool> onEnabledChanged;
+  final ChallengeType selectedType;
+  final ValueChanged<ChallengeType>? onTypeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +47,7 @@ class ChallengeSelector extends StatelessWidget {
             ),
             child: Row(
               children: [
-                ExcludeSemantics(
+                const ExcludeSemantics(
                   child: ClaySphere(
                     diameter: 40,
                     color: ClayColors.lavenderDeep,
@@ -80,20 +90,35 @@ class ChallengeSelector extends StatelessWidget {
             style: ClayText.caption.copyWith(color: c.secondaryText),
           ),
           const SizedBox(height: ClaySpace.s10),
-          const Row(
-            children: [
-              Expanded(
-                child: _ChallengePlaceholderCard(
-                  title: AppStrings.spinWheel,
-                  subtitle: AppStrings.spinWheelSubtitle,
-                  icon: Icons.donut_large_rounded,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _SelectableChallengeCard(
+                    title: AppStrings.spinWheel,
+                    subtitle: AppStrings.spinWheelSubtitle,
+                    icon: Icons.donut_large_rounded,
+                    accentColor: ClayColors.lavenderDeep,
+                    selectedGradient: ClayColors.spinWheelGradient,
+                    selected: selectedType == ChallengeType.spinWheel,
+                    onTap: () => onTypeChanged?.call(ChallengeType.spinWheel),
+                  ),
                 ),
-              ),
-              SizedBox(width: ClaySpace.s14),
-              Expanded(
-                child: _ActiveTodChallengeCard(),
-              ),
-            ],
+                const SizedBox(width: ClaySpace.s14),
+                Expanded(
+                  child: _SelectableChallengeCard(
+                    title: AppStrings.truthOrDare,
+                    subtitle: AppStrings.truthOrDareSubtitle,
+                    icon: Icons.style_rounded,
+                    accentColor: ClayColors.violetDeep,
+                    selectedGradient: ClayColors.todGradient,
+                    selected: selectedType == ChallengeType.tod,
+                    onTap: () => onTypeChanged?.call(ChallengeType.tod),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ],
@@ -101,134 +126,97 @@ class ChallengeSelector extends StatelessWidget {
   }
 }
 
-class _ActiveTodChallengeCard extends StatelessWidget {
-  const _ActiveTodChallengeCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.clay;
-
-    return Semantics(
-      selected: true,
-      label: '${AppStrings.truthOrDare}, ${AppStrings.truthOrDareSubtitle}',
-      excludeSemantics: true,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ClayRadius.md),
-          border: Border.all(
-            color: ClayColors.navy,
-            width: ClaySize.border,
-          ),
-        ),
-        child: ClaySurface(
-          color: ClayColors.violetDeep,
-          gradient: ClayColors.todGradient,
-          shadowColor: ClayColors.violetDeep,
-          radius: ClayRadius.md,
-          padding: const EdgeInsets.all(ClaySpace.s14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(width: 24),
-                  const ClaySphere(
-                    diameter: 44,
-                    color: ClayColors.violetDeep,
-                    icon: Icons.style_rounded,
-                    iconColor: ClayColors.white,
-                    iconSize: 22,
-                  ),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: const BoxDecoration(
-                      color: ClayColors.navy,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      size: 16,
-                      color: ClayColors.white,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ClaySpace.s10),
-              Text(
-                AppStrings.truthOrDare,
-                style: ClayText.cardTitleSm.copyWith(color: c.ink),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ClaySpace.s4),
-              Text(
-                AppStrings.truthOrDareSubtitle,
-                style: ClayText.caption.copyWith(color: c.ink),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChallengePlaceholderCard extends StatelessWidget {
-  const _ChallengePlaceholderCard({
+class _SelectableChallengeCard extends StatelessWidget {
+  const _SelectableChallengeCard({
     required this.title,
     required this.subtitle,
     required this.icon,
+    required this.accentColor,
+    required this.selectedGradient,
+    required this.selected,
+    required this.onTap,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
+  final Color accentColor;
+  final LinearGradient selectedGradient;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
 
     return Semantics(
-      enabled: false,
-      label: '$title, $subtitle, ${AppStrings.comingSoon}',
-      excludeSemantics: true,
-      child: Opacity(
-        opacity: 0.65,
-        child: ClaySurface(
-          color: c.well,
-          radius: ClayRadius.md,
-          padding: const EdgeInsets.all(ClaySpace.s14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClaySphere(
-                diameter: 44,
-                color: c.secondaryText,
-                icon: icon,
-                iconColor: ClayColors.white,
-                iconSize: 22,
-              ),
-              const SizedBox(height: ClaySpace.s10),
-              Text(
-                title,
-                style: ClayText.cardTitleSm.copyWith(color: c.secondaryText),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ClaySpace.s4),
-              Text(
-                subtitle,
-                style: ClayText.caption.copyWith(color: c.secondaryText),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ClaySpace.s8),
-              ClayBadge(
-                text: AppStrings.comingSoon,
-                backgroundColor: ClayColors.white,
-                textColor: c.secondaryText,
-              ),
-            ],
+      selected: selected,
+      child: ClayPressable(
+        onTap: onTap,
+        semanticLabel: '$title, $subtitle',
+        builder: (context, pressed) => Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ClayRadius.md),
+            border: Border.all(
+              color: selected ? ClayColors.navy : Colors.transparent,
+              width: ClaySize.border,
+            ),
+          ),
+          child: ClaySurface(
+            color: selected ? accentColor : c.surface,
+            gradient: selected ? selectedGradient : null,
+            shadowColor: selected ? accentColor : null,
+            radius: ClayRadius.md,
+            pressed: pressed,
+            padding: const EdgeInsets.all(ClaySpace.s14),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(width: 24),
+                    ClaySphere(
+                      diameter: 44,
+                      color: accentColor,
+                      icon: icon,
+                      iconColor: ClayColors.white,
+                      iconSize: 22,
+                    ),
+                    if (selected)
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: const BoxDecoration(
+                          color: ClayColors.navy,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: ClayColors.white,
+                        ),
+                      )
+                    else
+                      const SizedBox(width: 24),
+                  ],
+                ),
+                const SizedBox(height: ClaySpace.s10),
+                Text(
+                  title,
+                  style: ClayText.cardTitleSm.copyWith(color: c.ink),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: ClaySpace.s4),
+                Text(
+                  subtitle,
+                  style: ClayText.caption.copyWith(
+                    color: selected ? c.ink : c.secondaryText,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
       ),

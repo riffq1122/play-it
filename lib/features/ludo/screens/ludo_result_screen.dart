@@ -5,6 +5,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../core/strings/ludo_strings.dart';
+import '../../../core/strings/spin_wheel_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
 import '../../../theme/clay_tokens.dart';
@@ -13,7 +14,9 @@ import '../../../widgets/clay/clay_sphere.dart';
 import '../../../widgets/clay/clay_surface.dart';
 import '../../../widgets/clay/entrance_animation.dart';
 import '../../home/section_heading.dart';
+import '../../impostor/widgets/challenge_selector.dart';
 import '../../impostor/widgets/impostor_scaffold.dart';
+import '../../spin_wheel/screens/spin_wheel_punishment_screen.dart';
 import '../models/ludo_models.dart';
 import '../providers/ludo_controller.dart';
 import '../widgets/ludo_color_theme.dart';
@@ -33,10 +36,16 @@ class _LudoResultScreenState extends State<LudoResultScreen> {
   Future<void> _startPunishment(
     BuildContext context,
     LudoPlayer loserPlayer,
+    ChallengeType challengeType,
   ) async {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => LudoPunishmentScreen(loserPlayer: loserPlayer),
+        builder: (_) => challengeType == ChallengeType.spinWheel
+            ? SpinWheelPunishmentScreen(
+                loserNames: [loserPlayer.name],
+                subtitle: SpinWheelStrings.ludoPunishmentSubtitle,
+              )
+            : LudoPunishmentScreen(loserPlayer: loserPlayer),
       ),
     );
     if (!mounted) return;
@@ -217,7 +226,11 @@ class _LudoResultScreenState extends State<LudoResultScreen> {
                 ClayButton(
                   label: ImpostorStrings.proceedToChallenge,
                   icon: Icons.emoji_events_rounded,
-                  onTap: () => _startPunishment(context, lastPlacePlayer),
+                  onTap: () => _startPunishment(
+                    context,
+                    lastPlacePlayer,
+                    state.challengeType,
+                  ),
                 ),
                 const SizedBox(height: ClaySpace.s12),
               ],

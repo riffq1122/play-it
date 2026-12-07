@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/strings/ludo_strings.dart';
+import '../../impostor/widgets/challenge_selector.dart';
 import '../logic/ludo_logic.dart';
 import '../models/ludo_models.dart';
 
@@ -44,6 +45,7 @@ class LudoController extends ChangeNotifier {
   );
   final Set<int> _touchedNameIndexes = <int>{};
   bool _challengesEnabled = false;
+  ChallengeType _challengeType = ChallengeType.tod;
 
   // Active game state
   LudoGameState _state = LudoLogic.createInitialState(
@@ -59,6 +61,7 @@ class LudoController extends ChangeNotifier {
   int get playerCount => _playerCount;
   TwoPlayerColorPair get twoPlayerColorPair => _twoPlayerColorPair;
   bool get challengesEnabled => _challengesEnabled;
+  ChallengeType get challengeType => _challengeType;
   LudoGameState get state => _state;
   bool get isDiceAnimating => _isDiceAnimating;
   bool get isTokenAnimating => _isTokenAnimating;
@@ -108,6 +111,12 @@ class LudoController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setChallengeType(ChallengeType type) {
+    if (_challengeType == type) return;
+    _challengeType = type;
+    notifyListeners();
+  }
+
   void updatePlayerName(int index, String value) {
     if (index < 0 || index >= _draftNames.length) return;
     _draftNames[index] = value;
@@ -132,6 +141,7 @@ class LudoController extends ChangeNotifier {
       playerColors: assignedColors,
       twoPlayerPair: _twoPlayerColorPair,
       challengesEnabled: _challengesEnabled,
+      challengeType: _challengeType,
     );
     notifyListeners();
     return true;
@@ -360,6 +370,7 @@ class LudoController extends ChangeNotifier {
       playerColors: colors,
       twoPlayerPair: _twoPlayerColorPair,
       challengesEnabled: _state.challengesEnabled,
+      challengeType: _state.challengeType,
     );
     notifyListeners();
   }

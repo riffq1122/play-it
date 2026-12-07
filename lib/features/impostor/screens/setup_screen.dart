@@ -273,6 +273,8 @@ class ImpostorSetupScreen extends StatelessWidget {
               ChallengeSelector(
                 enabled: controller.challengesEnabled,
                 onEnabledChanged: controller.setChallengesEnabled,
+                selectedType: controller.challengeType,
+                onTypeChanged: controller.setChallengeType,
               ),
             ],
           ),

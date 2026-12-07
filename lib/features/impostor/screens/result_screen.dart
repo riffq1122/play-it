@@ -14,6 +14,7 @@ import '../../home/section_heading.dart';
 import '../models/role.dart';
 import '../providers/impostor_game_controller.dart';
 import '../providers/word_bank_controller.dart';
+import '../widgets/challenge_selector.dart';
 import '../widgets/impostor_scaffold.dart';
 import '../widgets/player_tile.dart';
 
@@ -25,7 +26,11 @@ class ResultScreen extends StatelessWidget {
     ImpostorGameController controller,
   ) {
     controller.startChallenges();
-    Navigator.of(context).pushReplacementNamed(AppRoutes.impostorChallenge);
+    final route =
+        controller.state.settings.challengeType == ChallengeType.spinWheel
+        ? AppRoutes.impostorChallengeSpinWheel
+        : AppRoutes.impostorChallenge;
+    Navigator.of(context).pushReplacementNamed(route);
   }
 
   void _playAgainSamePlayers(BuildContext context) {

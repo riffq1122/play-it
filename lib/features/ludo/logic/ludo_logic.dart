@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../../core/strings/ludo_strings.dart';
+import '../../impostor/widgets/challenge_selector.dart';
 import '../models/ludo_models.dart';
 
 /// Kumpulan fungsi murni (pure functions) untuk logika, aturan, dan validasi Ludo.
@@ -141,6 +142,7 @@ abstract final class LudoLogic {
     List<LudoColor>? playerColors,
     TwoPlayerColorPair twoPlayerPair = TwoPlayerColorPair.redYellow,
     bool challengesEnabled = false,
+    ChallengeType challengeType = ChallengeType.tod,
   }) {
     if (playerNames.length < minPlayers || playerNames.length > maxPlayers) {
       throw ArgumentError(
@@ -192,6 +194,7 @@ abstract final class LudoLogic {
       phase: LudoPhase.roll,
       finishOrder: const <String>[],
       challengesEnabled: challengesEnabled,
+      challengeType: challengeType,
     );
   }
 

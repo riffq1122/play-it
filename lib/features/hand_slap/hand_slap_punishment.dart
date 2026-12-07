@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/strings/hand_slap_strings.dart';
 import '../../core/strings/impostor_strings.dart';
+import '../../core/strings/spin_wheel_strings.dart';
 import '../../core/strings/tod_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
@@ -13,14 +14,14 @@ import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
 import '../../widgets/clay/entrance_animation.dart';
 import '../impostor/widgets/impostor_scaffold.dart';
+import '../spin_wheel/screens/spin_wheel_punishment_screen.dart';
 import '../tod/models/tod_card.dart';
 import '../tod/providers/tod_bank_controller.dart';
 import '../tod/widgets/tod_deck_picker.dart';
 import '../tod/widgets/tod_flip_card.dart';
 
 /// Jenis hukuman yang tersedia di Hand Slap.
-/// Untuk menambah Spin Wheel nanti, cukup tambahkan nilai enum di sini.
-enum PunishmentType { tod }
+enum PunishmentType { tod, spinWheel }
 
 /// Titik pemanggilan terpusat untuk membuka layar hukuman berdasarkan [type].
 /// Mengembalikan `true` jika seluruh rangkaian hukuman telah diselesaikan.
@@ -37,6 +38,19 @@ Future<bool> openPunishment(
         MaterialPageRoute<bool>(
           builder: (_) => HandSlapTodPunishmentScreen(
             playerIndexes: List<int>.unmodifiable(playerIndexes),
+          ),
+        ),
+      );
+      return completed ?? false;
+    case PunishmentType.spinWheel:
+      final names = playerIndexes
+          .map((index) => HandSlapStrings.playerFullName(index + 1))
+          .toList(growable: false);
+      final completed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => SpinWheelPunishmentScreen(
+            loserNames: names,
+            subtitle: SpinWheelStrings.handSlapPunishmentSubtitle,
           ),
         ),
       );

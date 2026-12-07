@@ -17,6 +17,7 @@ enum BarricadeActionMode {
 /// Jenis tantangan hukuman yang tersedia di akhir permainan Barricade.
 enum BarricadePunishmentType {
   tod,
+  spinWheel,
 }
 
 /// Posisi sisi meja masing-masing pemain mengelilingi papan 9x9.

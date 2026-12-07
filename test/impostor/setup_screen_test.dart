@@ -7,6 +7,7 @@ import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/providers/impostor_game_controller.dart';
 import 'package:play_it_app/features/impostor/providers/word_bank_controller.dart';
+import 'package:play_it_app/features/impostor/widgets/challenge_selector.dart';
 import 'package:play_it_app/widgets/clay/clay_switch.dart';
 
 void main() {
@@ -129,9 +130,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(gameController.challengesEnabled, isTrue);
+        expect(gameController.challengeType, ChallengeType.tod);
         expect(find.text(AppStrings.spinWheel), findsOneWidget);
         expect(find.text(AppStrings.truthOrDare), findsOneWidget);
-        expect(find.text(AppStrings.comingSoon), findsOneWidget);
+        expect(find.text(AppStrings.comingSoon), findsNothing);
+        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+        // Select Spin Wheel challenge type
+        await tester.ensureVisible(find.text(AppStrings.spinWheel));
+        await tester.tap(find.text(AppStrings.spinWheel));
+        await tester.pumpAndSettle();
+        expect(gameController.challengeType, ChallengeType.spinWheel);
         expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
         // Open sidebar guide drawer via menu button

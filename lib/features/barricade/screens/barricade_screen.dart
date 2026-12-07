@@ -154,13 +154,17 @@ class _BarricadeScreenState extends State<BarricadeScreen> {
                     const SizedBox(height: ClaySpace.s10),
                     ChallengeSelector(
                       enabled: controller.challengesEnabled,
-                      onEnabledChanged: (enabled) {
-                        controller.setChallengesEnabled(enabled);
-                        if (enabled) {
-                          controller.setPunishmentType(
-                            BarricadePunishmentType.tod,
-                          );
-                        }
+                      onEnabledChanged: controller.setChallengesEnabled,
+                      selectedType: controller.punishmentType ==
+                              BarricadePunishmentType.spinWheel
+                          ? ChallengeType.spinWheel
+                          : ChallengeType.tod,
+                      onTypeChanged: (type) {
+                        controller.setPunishmentType(
+                          type == ChallengeType.spinWheel
+                              ? BarricadePunishmentType.spinWheel
+                              : BarricadePunishmentType.tod,
+                        );
                       },
                     ),
                   ],

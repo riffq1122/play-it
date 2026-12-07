@@ -10,6 +10,7 @@ import '../models/game_state.dart';
 import '../models/player.dart';
 import '../models/role.dart';
 import '../models/word_pair.dart';
+import '../widgets/challenge_selector.dart';
 
 class ImpostorGameController extends ChangeNotifier {
   ImpostorGameController({Random? random})
@@ -35,6 +36,7 @@ class ImpostorGameController extends ChangeNotifier {
     (index) => 'Player ${index + 1}',
   );
   bool _challengesEnabled = false;
+  ChallengeType _challengeType = ChallengeType.tod;
 
   int get playerCount => _playerCount;
   RoleMode get roleMode => _roleMode;
@@ -60,6 +62,7 @@ class ImpostorGameController extends ChangeNotifier {
   List<String> get activePlayerNames =>
       List.unmodifiable(_draftNames.take(_playerCount));
   bool get challengesEnabled => _challengesEnabled;
+  ChallengeType get challengeType => _challengeType;
 
   Set<int> get duplicateNameIndexes =>
       GameRules.duplicateNameIndexes(activePlayerNames);
@@ -170,6 +173,12 @@ class ImpostorGameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setChallengeType(ChallengeType type) {
+    if (_challengeType == type) return;
+    _challengeType = type;
+    notifyListeners();
+  }
+
   void startGame(WordPair pair) {
     if (!canStartGame) return;
 
@@ -187,6 +196,7 @@ class ImpostorGameController extends ChangeNotifier {
       roleMode: _roleMode,
       roleCount: currentRoleCount,
       challengesEnabled: _challengesEnabled,
+      challengeType: _challengeType,
     );
 
     final assignment = _roleAssigner.assign(

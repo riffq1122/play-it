@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/strings/impostor_strings.dart';
+import '../../../core/strings/spin_wheel_strings.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -12,6 +13,7 @@ import '../../../widgets/clay/clay_sphere.dart';
 import '../../../widgets/clay/clay_surface.dart';
 import '../../../widgets/clay/entrance_animation.dart';
 import '../../impostor/widgets/impostor_scaffold.dart';
+import '../../spin_wheel/screens/spin_wheel_punishment_screen.dart';
 import '../../tod/models/tod_card.dart';
 import '../../tod/providers/tod_bank_controller.dart';
 import '../../tod/widgets/tod_deck_picker.dart';
@@ -33,6 +35,18 @@ Future<bool> openPunishment(
         MaterialPageRoute<bool>(
           builder: (_) => BarricadeTodPunishmentScreen(
             losingPlayers: List<BarricadePlayer>.unmodifiable(losingPlayers),
+          ),
+        ),
+      );
+      return completed ?? false;
+    case BarricadePunishmentType.spinWheel:
+      final names =
+          losingPlayers.map((player) => player.name).toList(growable: false);
+      final completed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => SpinWheelPunishmentScreen(
+            loserNames: names,
+            subtitle: SpinWheelStrings.punishmentSubtitle,
           ),
         ),
       );
