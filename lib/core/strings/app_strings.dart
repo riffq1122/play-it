@@ -1,5 +1,6 @@
 import 'hand_slap_strings.dart';
 import 'impostor_strings.dart';
+import 'ludo_strings.dart';
 import 'spin_wheel_strings.dart';
 import 'tod_strings.dart';
 
@@ -176,6 +177,7 @@ abstract final class AppStrings {
     appInfoSubtitle,
     appVersionBadge,
     ...ImpostorStrings.all,
+    ...LudoStrings.all,
     ...TodStrings.all,
     ...HandSlapStrings.all,
     ...SpinWheelStrings.all,

@@ -12,6 +12,7 @@ import '../../features/impostor/screens/setup_screen.dart';
 import '../../features/impostor/screens/voting_screen.dart';
 import '../../features/impostor/screens/word_bank_screen.dart';
 import '../../features/impostor/screens/word_reveal_screen.dart';
+import '../../features/ludo/screens/ludo_setup_screen.dart';
 import '../../features/spin_wheel/screens/spin_wheel_editor_screen.dart';
 import '../../features/spin_wheel/screens/spin_wheel_screen.dart';
 import '../../features/tod/screens/tod_bank_screen.dart';
@@ -57,12 +58,7 @@ abstract final class AppRoutes {
         page = homeWidget;
         break;
       case ludo:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.ludo,
-          icon: Icons.casino_rounded,
-          color: ClayColors.skyDeep,
-          gradient: ClayColors.handSlapGradient,
-        );
+        page = const LudoSetupScreen();
         break;
       case barricade:
         page = const BarricadeScreen();

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
+import 'package:play_it_app/core/strings/impostor_strings.dart';
+import 'package:play_it_app/core/strings/ludo_strings.dart';
 import 'package:play_it_app/core/strings/tod_strings.dart';
+import 'package:play_it_app/features/ludo/screens/ludo_setup_screen.dart';
 import 'package:play_it_app/features/home/game_card.dart';
 import 'package:play_it_app/features/home/home_header.dart';
 import 'package:play_it_app/features/home/pages/word_bank_hub_page.dart';
@@ -279,7 +282,7 @@ void main() {
     );
 
     testWidgets(
-      'Tapping Ludo navigates to placeholder and pops back',
+      'Tapping Ludo navigates to Ludo setup screen and pops back',
       (tester) async {
         await tester.pumpWidget(const PlayItApp());
         await tester.pumpAndSettle();
@@ -292,10 +295,12 @@ void main() {
         await tester.tap(ludoFinder);
         await tester.pumpAndSettle();
 
-        expect(find.text(AppStrings.comingSoon), findsOneWidget);
-        expect(find.text(AppStrings.backToHome), findsOneWidget);
+        expect(find.byType(LudoSetupScreen), findsOneWidget);
+        expect(find.text(LudoStrings.startGame), findsOneWidget);
 
-        await tester.tap(find.text(AppStrings.backToHome));
+        await tester.tap(
+          find.bySemanticsLabel(ImpostorStrings.backButtonSemanticLabel),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text(AppStrings.appName), findsOneWidget);
