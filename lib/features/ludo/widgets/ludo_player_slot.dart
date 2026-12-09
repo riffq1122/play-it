@@ -48,42 +48,40 @@ class LudoPlayerSlot extends StatelessWidget {
     }
 
     final c = context.clay;
-    final activePlayer = player!;
 
     final tokenBadge = ExcludeSemantics(
       child: LudoTokenPiece(
         color: color,
-        size: 26,
+        size: 38,
       ),
     );
 
-    final playerInfo = Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment:
-            alignRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          Text(
-            activePlayer.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: alignRight ? TextAlign.right : TextAlign.left,
-            style: ClayText.cardTitleSm.copyWith(color: c.ink),
-          ),
-          if (finishRank > 0) ...[
-            const SizedBox(height: 2),
-            Text(
-              LudoStrings.rankLabel(finishRank),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: alignRight ? TextAlign.right : TextAlign.left,
-              style: ClayText.caption.copyWith(color: c.ink),
-            ),
-          ],
-        ],
-      ),
-    );
+    final logoBadge = finishRank > 0
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              tokenBadge,
+              const SizedBox(height: 2),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ClaySpace.s6,
+                  vertical: 1,
+                ),
+                decoration: BoxDecoration(
+                  color: c.well,
+                  borderRadius: BorderRadius.circular(ClayRadius.pill),
+                ),
+                child: Text(
+                  '#$finishRank',
+                  style: ClayText.caption.copyWith(
+                    color: c.ink,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ],
+          )
+        : tokenBadge;
 
     final diceBox = _PlayerDiceSlotBox(
       key: ValueKey('dice_slot_${color.name}'),
@@ -96,40 +94,41 @@ class LudoPlayerSlot extends StatelessWidget {
       onRollDice: onRollDice,
     );
 
-    return Container(
-      key: ValueKey('player_slot_${color.name}'),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(ClayRadius.md),
-        border: Border.all(
-          color: isActiveTurn ? ClayColors.navy : Colors.transparent,
-          width: ClaySize.border,
-        ),
-      ),
-      child: ClaySurface(
-        color: isActiveTurn ? color.surfaceLight : c.surface,
-        gradient: isActiveTurn ? color.gradient : null,
-        shadowColor: isActiveTurn ? color.deepAccent : null,
-        radius: ClayRadius.md,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ClaySpace.s10,
-          vertical: ClaySpace.s8,
-        ),
-        child: Row(
-          children: alignRight
-              ? [
-                  diceBox,
-                  const SizedBox(width: ClaySpace.s8),
-                  playerInfo,
-                  const SizedBox(width: ClaySpace.s8),
-                  tokenBadge,
-                ]
-              : [
-                  tokenBadge,
-                  const SizedBox(width: ClaySpace.s8),
-                  playerInfo,
-                  const SizedBox(width: ClaySpace.s8),
-                  diceBox,
-                ],
+    return RepaintBoundary(
+      child: IntrinsicWidth(
+        child: Container(
+          key: ValueKey('player_slot_${color.name}'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ClayRadius.md),
+            border: Border.all(
+              color: isActiveTurn ? ClayColors.navy : Colors.transparent,
+              width: ClaySize.border,
+            ),
+          ),
+          child: ClaySurface(
+            color: isActiveTurn ? color.surfaceLight : c.surface,
+            gradient: isActiveTurn ? color.gradient : null,
+            shadowColor: isActiveTurn ? color.deepAccent : null,
+            radius: ClayRadius.md,
+            padding: const EdgeInsets.symmetric(
+              horizontal: ClaySpace.s10,
+              vertical: ClaySpace.s8,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: alignRight
+                  ? [
+                      diceBox,
+                      const SizedBox(width: ClaySpace.s8),
+                      logoBadge,
+                    ]
+                  : [
+                      logoBadge,
+                      const SizedBox(width: ClaySpace.s8),
+                      diceBox,
+                    ],
+            ),
+          ),
         ),
       ),
     );
@@ -160,12 +159,13 @@ class _PlayerDiceSlotBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.clay;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    const diceSlotSize = 60.0;
 
     // Dadu hanya tampil di slot pemain yang sedang giliran
     if (!isActiveTurn) {
       return Container(
-        width: ClaySize.minTouch,
-        height: ClaySize.minTouch,
+        width: diceSlotSize,
+        height: diceSlotSize,
         decoration: BoxDecoration(
           color: c.well,
           borderRadius: BorderRadius.circular(ClayRadius.sm),
@@ -175,8 +175,8 @@ class _PlayerDiceSlotBox extends StatelessWidget {
     }
 
     final slotWell = Container(
-      width: ClaySize.minTouch,
-      height: ClaySize.minTouch,
+      width: diceSlotSize,
+      height: diceSlotSize,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: c.well,
@@ -192,7 +192,7 @@ class _PlayerDiceSlotBox extends StatelessWidget {
         value: diceValue,
         rollId: rollId,
         isAnimating: isDiceAnimating,
-        size: 30,
+        size: 40,
         spinDuration: spinDuration,
       ),
     );
@@ -202,6 +202,7 @@ class _PlayerDiceSlotBox extends StatelessWidget {
         key: const ValueKey('active_dice_button'),
         onTap: () => onRollDice(reduceMotion),
         semanticLabel: LudoStrings.rollDiceButton,
+        tapSfx: null,
         builder: (context, _) => slotWell,
       );
     }

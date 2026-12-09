@@ -156,14 +156,15 @@ abstract final class LudoBoardData {
     LudoColor.blue: (7.5, 6.55), // Segitiga kiri
   };
 
-  /// Mengembalikan 4 titik pusat slot bidak `(row, col)` di dalam kotak putih kandang.
+  /// Mengembalikan 4 titik pusat slot bidak `(row, col)` membentuk formasi
+  /// belah ketupat di tengah 4 segitiga motif jam pasir kandang.
   static List<(double, double)> yardSlotCenters(LudoColor color) {
     final (baseRow, baseCol) = yardOrigins[color]!;
     return [
-      (baseRow + 1.95, baseCol + 1.95),
-      (baseRow + 1.95, baseCol + 4.05),
-      (baseRow + 4.05, baseCol + 1.95),
-      (baseRow + 4.05, baseCol + 4.05),
+      (baseRow + 1.55, baseCol + 3.0), // Segitiga atas
+      (baseRow + 3.0, baseCol + 4.45), // Segitiga kanan
+      (baseRow + 4.45, baseCol + 3.0), // Segitiga bawah
+      (baseRow + 3.0, baseCol + 1.55), // Segitiga kiri
     ];
   }
 

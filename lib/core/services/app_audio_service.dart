@@ -19,6 +19,8 @@ enum SfxType {
   whoosh('audio/sfx_whoosh.wav', 0.80, minIntervalMs: 70),
   alert('audio/sfx_alert.wav', 0.92, minIntervalMs: 120),
   eliminate('audio/sfx_eliminate.wav', 0.90, minIntervalMs: 150),
+  star('audio/sfx_star.wav', 0.92, minIntervalMs: 120),
+  capture('audio/sfx_capture.wav', 0.95, minIntervalMs: 140),
   victory('audio/sfx_victory.wav', 0.95, minIntervalMs: 250);
 
   const SfxType(
