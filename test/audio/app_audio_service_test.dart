@@ -26,7 +26,7 @@ class _FakeAudioBackend implements AudioBackend {
 
 void main() {
   group('AppAudioService (SFX-only)', () {
-    test('semua 14 aset SFX tersedia, valid WAV, dan tidak ada file BGM besar', () {
+    test('semua aset SFX tersedia, valid WAV, dan tidak ada file BGM besar', () {
       for (final assetPath in AppAudioService.allAudioAssetPaths) {
         final file = File(assetPath);
         expect(file.existsSync(), isTrue, reason: 'Aset hilang: $assetPath');

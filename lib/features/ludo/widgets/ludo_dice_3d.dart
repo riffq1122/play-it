@@ -87,10 +87,16 @@ class LudoDice3D extends StatefulWidget {
     return frontFace;
   }
 
-  static Matrix4 _buildWorldRotation(double rx, double ry, double rz) {
+  static Matrix4 _buildWorldRotation(
+    double rx,
+    double ry,
+    double rz, {
+    double tiltFactor = 1.0,
+  }) {
     // Sedikit kemiringan perspektif tetap (~9 derajat) agar volume 3D kubus terlihat jelas
-    // sembari menjaga sisi hasil tetap menghadap depan secara tegas.
-    final viewTilt = Matrix4.rotationX(-0.16)..rotateY(0.16);
+    // selama putaran, lalu dilandaikan ke 0 di akhir spin agar mendarat mulus ke wajah 2D.
+    final viewTilt = Matrix4.rotationX(-0.16 * tiltFactor)
+      ..rotateY(0.16 * tiltFactor);
     final spin = Matrix4.rotationX(rx)
       ..rotateY(ry)
       ..rotateZ(rz);
@@ -236,11 +242,50 @@ class _LudoDice3DState extends State<LudoDice3D>
   @override
   Widget build(BuildContext context) {
     final cubeSize = widget.size;
+    final bool spinning3D = _controller.isAnimating;
+
+    return RepaintBoundary(
+      child: spinning3D
+          ? _buildSpinning3DCube(cubeSize)
+          : _buildFlat2DFace(cubeSize),
+    );
+  }
+
+  Widget _buildFlat2DFace(double cubeSize) {
+    return SizedBox(
+      width: cubeSize,
+      height: cubeSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          KeyedSubtree(
+            key: ValueKey('dice_face_$_displayedFace'),
+            child: _FlatDice2DFace(
+              faceValue: _displayedFace,
+              size: cubeSize,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpinning3DCube(double cubeSize) {
     final half = cubeSize / 2.0;
+    final rawProgress = _controller.value.clamp(0.0, 1.0);
+    final double tiltFactor;
+    if (rawProgress <= 0.80) {
+      tiltFactor = 1.0;
+    } else {
+      final blend = ((rawProgress - 0.80) / 0.20).clamp(0.0, 1.0);
+      tiltFactor = 1.0 - Curves.easeOut.transform(blend);
+    }
+
     final worldRotation = LudoDice3D._buildWorldRotation(
       _currentRx,
       _currentRy,
       _currentRz,
+      tiltFactor: tiltFactor,
     );
     final perspective = Matrix4.identity()..setEntry(3, 2, 0.0032);
 
@@ -307,6 +352,73 @@ class _RenderedCubeFace {
   final double shadeAlpha;
 }
 
+class _FlatDice2DFace extends StatelessWidget {
+  const _FlatDice2DFace({
+    required this.faceValue,
+    required this.size,
+  });
+
+  final int faceValue;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = size * 0.20;
+    final innerRadius = math.max(0.0, radius - 1.4);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: ClayColors.white,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: ClayColors.navy.withValues(alpha: 0.34),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: ClayColors.navy.withValues(alpha: 0.14),
+            offset: const Offset(0, 2),
+            blurRadius: 3,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(innerRadius),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: size * 0.16,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ClayColors.navy.withValues(alpha: 0.0),
+                      ClayColors.navy.withValues(alpha: 0.11),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            _DicePipsLayer(
+              faceValue: faceValue,
+              size: size,
+              onePipRatio: 0.26,
+              otherPipRatio: 0.19,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CubeFaceWidget extends StatelessWidget {
   const _CubeFaceWidget({
     required this.faceValue,
@@ -317,6 +429,46 @@ class _CubeFaceWidget extends StatelessWidget {
   final int faceValue;
   final double size;
   final double shadeAlpha;
+
+  @override
+  Widget build(BuildContext context) {
+    final faceColor = Color.lerp(
+      ClayColors.white,
+      ClayColors.navy,
+      shadeAlpha,
+    )!;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: faceColor,
+        borderRadius: BorderRadius.circular(size * 0.16),
+        border: Border.all(
+          color: ClayColors.navy.withValues(alpha: 0.28),
+          width: 1.2,
+        ),
+      ),
+      child: _DicePipsLayer(
+        faceValue: faceValue,
+        size: size,
+      ),
+    );
+  }
+}
+
+class _DicePipsLayer extends StatelessWidget {
+  const _DicePipsLayer({
+    required this.faceValue,
+    required this.size,
+    this.onePipRatio = 0.24,
+    this.otherPipRatio = 0.185,
+  });
+
+  final int faceValue;
+  final double size;
+  final double onePipRatio;
+  final double otherPipRatio;
 
   // Posisi titik dadu pada grid 3x3 (-1, 0, +1) tanpa library gambar
   static List<(double, double)> _pipAlignments(int value) {
@@ -339,42 +491,25 @@ class _CubeFaceWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final faceColor = Color.lerp(
-      ClayColors.white,
-      ClayColors.navy,
-      shadeAlpha,
-    )!;
-    final pipSize = faceValue == 1 ? size * 0.24 : size * 0.185;
+    final pipSize = faceValue == 1 ? size * onePipRatio : size * otherPipRatio;
     final pipColor = faceValue == 1 ? ClayColors.red : ClayColors.navy;
     final alignments = _pipAlignments(faceValue);
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: faceColor,
-        borderRadius: BorderRadius.circular(size * 0.16),
-        border: Border.all(
-          color: ClayColors.navy.withValues(alpha: 0.28),
-          width: 1.2,
-        ),
-      ),
-      child: Stack(
-        children: [
-          for (final (ax, ay) in alignments)
-            Align(
-              alignment: Alignment(ax, ay),
-              child: Container(
-                width: pipSize,
-                height: pipSize,
-                decoration: BoxDecoration(
-                  color: pipColor,
-                  shape: BoxShape.circle,
-                ),
+    return Stack(
+      children: [
+        for (final (ax, ay) in alignments)
+          Align(
+            alignment: Alignment(ax, ay),
+            child: Container(
+              width: pipSize,
+              height: pipSize,
+              decoration: BoxDecoration(
+                color: pipColor,
+                shape: BoxShape.circle,
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

@@ -1,13 +1,198 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:play_it_app/core/services/app_audio_service.dart';
 import 'package:play_it_app/core/strings/ludo_strings.dart';
 import 'package:play_it_app/features/ludo/logic/ludo_logic.dart';
 import 'package:play_it_app/features/ludo/models/ludo_board_data.dart';
 import 'package:play_it_app/features/ludo/models/ludo_models.dart';
+import 'package:play_it_app/features/ludo/providers/ludo_controller.dart';
 import 'package:play_it_app/features/ludo/widgets/ludo_dice_3d.dart';
 
+class _FakeAudioBackend implements AudioBackend {
+  final List<String> playedAssets = <String>[];
+
+  @override
+  Future<void> preload(List<String> assetPaths) async {}
+
+  @override
+  Future<void> playSfx(String assetPath, double volume) async {
+    playedAssets.add(assetPath);
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 void main() {
+  group('LudoController SFX Unit Tests', () {
+    test(
+      'plays gameStart, whoosh, move, star, capture, and victory SFX on corresponding actions',
+      () {
+        var now = DateTime(2026, 1, 1);
+        final backend = _FakeAudioBackend();
+        final audioService = AppAudioService(
+          backend: backend,
+          clock: () {
+            now = now.add(const Duration(seconds: 1));
+            return now;
+          },
+        );
+
+        final controller = LudoController(
+          audioService: audioService,
+          mockDiceRolls: [6, 3, 4, 1, 1],
+          diceRollDuration: Duration.zero,
+          diceResultHoldDuration: Duration.zero,
+          tokenStepDuration: Duration.zero,
+          yardExitDuration: Duration.zero,
+        );
+        addTearDown(controller.dispose);
+
+        controller.setPlayerCount(3);
+        controller.startGame();
+        expect(backend.playedAssets, equals([SfxType.gameStart.assetPath]));
+
+        // Roll 6 -> whoosh; memanggil rollDice lagi saat selectToken tidak memutar whoosh
+        backend.playedAssets.clear();
+        expect(controller.rollDice(), 6);
+        expect(controller.rollDice(), isNull);
+        expect(backend.playedAssets, equals([SfxType.whoosh.assetPath]));
+
+        // Keluarkan M1 ke petak start (abs 0 = safe zone) -> move + star (safe zone SFX)
+        expect(controller.selectToken('M1'), isTrue);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.star.assetPath,
+          ]),
+        );
+
+        // Setup M1 di pos 11 (abs 10) -> roll 3 mendarat di pos 14 (abs 13 = petak start safe zone) -> whoosh, move, star
+        controller.setGameState(
+          controller.state.copyWith(
+            phase: LudoPhase.roll,
+            currentPlayerIndex: 0,
+            tokens: controller.state.tokens.map((t) {
+              if (t.id == 'M1') return t.copyWith(position: 11);
+              return t;
+            }).toList(),
+          ),
+        );
+        backend.playedAssets.clear();
+        expect(controller.rollDice(forcedDice: 3), 3);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.star.assetPath,
+          ]),
+        );
+
+        // Setup M1 di pos 6 (abs 5) -> roll 3 mendarat di pos 9 (abs 8 = petak bintang) -> whoosh, move, star
+        controller.setGameState(
+          controller.state.copyWith(
+            phase: LudoPhase.roll,
+            currentPlayerIndex: 0,
+            tokens: controller.state.tokens.map((t) {
+              if (t.id == 'M1') return t.copyWith(position: 6);
+              return t;
+            }).toList(),
+          ),
+        );
+        backend.playedAssets.clear();
+        expect(controller.rollDice(), 3);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.star.assetPath,
+          ]),
+        );
+
+        // Setup M1 di pos 12 (abs 11) dan H1 di pos 3 Hijau (abs 15, bukan petak aman)
+        controller.setGameState(
+          controller.state.copyWith(
+            phase: LudoPhase.roll,
+            currentPlayerIndex: 0,
+            tokens: controller.state.tokens.map((t) {
+              if (t.id == 'M1') return t.copyWith(position: 12);
+              if (t.id == 'H1') return t.copyWith(position: 3);
+              return t;
+            }).toList(),
+          ),
+        );
+
+        // Roll 4 -> hanya M1 valid -> auto-move menangkap H1 -> whoosh, move, capture
+        backend.playedAssets.clear();
+        expect(controller.rollDice(), 4);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.capture.assetPath,
+          ]),
+        );
+
+        // Setup P1 (Merah) 1 langkah menuju finish sementara P2 & P3 masih aktif
+        controller.setGameState(
+          controller.state.copyWith(
+            phase: LudoPhase.roll,
+            currentPlayerIndex: 0,
+            tokens: controller.state.tokens.map((t) {
+              if (t.id == 'M1' || t.id == 'M2' || t.id == 'M3') {
+                return t.copyWith(position: LudoLogic.finishPosition);
+              }
+              if (t.id == 'M4') return t.copyWith(position: 56);
+              if (t.id == 'H1' || t.id == 'H2' || t.id == 'H3') {
+                return t.copyWith(position: LudoLogic.finishPosition);
+              }
+              if (t.id == 'H4') return t.copyWith(position: 56);
+              if (t.id == 'K1') return t.copyWith(position: 10);
+              return t;
+            }).toList(),
+          ),
+        );
+
+        // P1 finish -> game masih lanjut, namun victory SFX berbunyi
+        backend.playedAssets.clear();
+        expect(controller.rollDice(), 1);
+        expect(controller.state.finishOrder, equals(['P1']));
+        expect(controller.state.phase, LudoPhase.roll);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.victory.assetPath,
+          ]),
+        );
+
+        // P2 (Hijau) finish -> gameOver -> victory SFX berbunyi lagi
+        backend.playedAssets.clear();
+        expect(controller.rollDice(), 1);
+        expect(controller.state.phase, LudoPhase.gameOver);
+        expect(
+          backend.playedAssets,
+          equals([
+            SfxType.whoosh.assetPath,
+            SfxType.move.assetPath,
+            SfxType.victory.assetPath,
+          ]),
+        );
+
+        backend.playedAssets.clear();
+        controller.restartSamePlayers();
+        expect(backend.playedAssets, equals([SfxType.gameStart.assetPath]));
+      },
+    );
+  });
+
   group('Ludo Pure Logic Unit Tests', () {
     test('rollDice produces uniform integers in range 1..6', () {
       final rng = Random(42);
