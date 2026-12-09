@@ -1,5 +1,5 @@
 abstract final class HandSlapStrings {
-  static const title = 'Hand Slap';
+  static const title = 'Cat Paws';
   static const mode2Players = '2 Pemain';
   static const mode4Players = '4 Pemain';
   static const waitingHint = 'Tunggu jaring hilang...';

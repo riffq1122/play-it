@@ -531,20 +531,12 @@ class _ImpostorGuideDrawerState extends State<_ImpostorGuideDrawer> {
                                 width: 28,
                                 height: 28,
                                 child: Center(
-                                  child: isHowToPlay
-                                      ? Text(
-                                          '${i + 1}',
-                                          style: ClayText.badge.copyWith(
-                                            color: ClayColors.navy,
-                                          ),
-                                        )
-                                      : const ExcludeSemantics(
-                                          child: Icon(
-                                            Icons.check_rounded,
-                                            size: 16,
-                                            color: ClayColors.navy,
-                                          ),
-                                        ),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: ClayText.badge.copyWith(
+                                      color: ClayColors.navy,
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: ClaySpace.s12),
