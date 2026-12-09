@@ -1,0 +1,53 @@
+modifikasi aplikasi TOD Card (Truth or Dare) sesuai desain Figma:
+https://www.figma.com/design/hjIGMMTlWdCodyuVjmxQBA
+
+## Setup
+- Package: flutter_svg, flutter_riverpod (atau provider), google_fonts (Inter)
+- Orientasi portrait saja
+- Aset SVG ada di assets/svg/, daftarkan di pubspec.yaml:
+  - Group 15.svg = kartu belakang DARE (ungu)
+  - Group 16.svg = kartu belakang TRUTH (biru)
+  - Group 17.svg = kartu depan TRUTH (frame kosong, biru)
+  - Group 18.svg = kartu depan DARE (frame kosong, ungu)
+  - Group 19.svg = label "Tell me the, TRUTH"
+  - Group 20.svg = label "Now, I DARE you!"
+- Pakai SVG apa adanya (jangan digambar ulang), render dengan SvgPicture.asset
+
+## Warna
+sesuaikan dengan design.md
+
+## Alur & layar
+1. HOME
+   - Layar penuh terbelah diagonal. Atas = Truth (truthDark), bawah = Dare (dareDark).
+   - Garis diagonal miring naik ke kanan, sudut 12°, titik tengah di tengah layar (y = 50%).
+   - Di sepanjang garis ada strip tipis (tebal 18px): truthLight di sisi Truth, dareLight di sisi Dare.
+   - Label Group 19 di area atas (lebar ±230), label Group 20 di area bawah (lebar ±210).
+   - Tap area Truth atau Dare memilih mode.
+2. TRANSISI HOME -> TRUTH/DARE (600 ms, Curves.easeInOut)
+   - Truth dipilih: garis diagonal TURUN sampai keluar layar bawah, warna Truth memenuhi layar.
+   - Dare dipilih: garis diagonal NAIK sampai keluar layar atas, warna Dare memenuhi layar.
+   - Label yang dipilih mengecil dan pindah ke header (lebar ±166 untuk Truth, ±140 untuk Dare, y=60). Label lawan memudar.
+   - Implementasi disarankan: satu AnimationController yang menggerakkan posisi garis (CustomPainter atau dua Positioned + Transform.rotate yang di-clip), bukan pindah halaman.
+3. LAYAR MODE (Truth/Dare), background = warna gelap mode itu
+   - Header label, lalu kartu di tengah (243x340, rasio 243:340, radius 15), mulai dengan sisi BELAKANG.
+   - Teks hint di bawah kartu: "Tap kartu untuk membuka" (Inter 14, putih 85%).
+   - Tombol "Pilih kembali kartu" di bawah: lebar 300, tinggi 56, radius 28, fill = warna terang mode (truthLight/dareLight), teks warna gelap mode, Inter SemiBold 16.
+4. FLIP KARTU saat kartu di-tap (total ±300 ms)
+   - Pakai Transform dengan Matrix4 perspektif + rotateY: 0 -> 90° (sisi belakang), ganti ke sisi depan, 90° -> 0 (sisi depan). Sisi depan jangan tampil mirror.
+   - Sisi depan = SVG frame kartu depan + overlay teks:
+     - Tag "TRUTH"/"DARE": Inter Bold 12, letterSpacing 3, warna gelap mode
+     - Pertanyaan/tantangan: Inter Bold 20, rata tengah, warna gelap mode, padding horizontal 38
+   - Setelah terbuka, hint berubah: Truth "Jawab jujur ya!", Dare "Lakuin tantangannya!".
+5. TAP "Pilih kembali kartu"
+   - Garis diagonal kembali ke posisi Home (animasi kebalikan, 600 ms), kartu di-reset ke sisi belakang, kembali ke layar HOME.
+
+
+
+## Kualitas
+- Responsif: ukuran kartu pakai AspectRatio 243/340 dengan lebar maksimal 270, posisi lain pakai proporsi layar, bukan angka tetap.
+- Kode rapi, widget kecil dan reusable, jangan ada logika di build() yang berat.
+- Setelah selesai, jelaskan cara menjalankan dan bagian mana yang perlu aku ubah untuk menambah pertanyaan.
+
+##tambahan
+- improvisasi animasi terlihat menarik dan agar tidak kaku 
+- gunakan rive untuk animasi flip kartu agar lebih menarik

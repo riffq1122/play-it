@@ -24,51 +24,44 @@ class ClayInnerShadowPainter extends CustomPainter {
         : borderRadius.toRRect(rect);
 
     // Extract top highlight and bottom shade colors from shadows list
-    final first = shadows.first;
-    final last = shadows.length > 1 ? shadows.last : first;
-
-    // Determine whether highlight is at top (raised) or bottom (pressed)
-    final isPressed = first.offset.dy < 0;
-    final topColor = isPressed ? last.color : first.color;
-    final bottomColor = isPressed ? first.color : last.color;
+    final last = shadows.length > 1 ? shadows.last : shadows.first;
+    final shadeColor = last.color;
+    final shadeAlpha = shadeColor.a;
+    if (shadeAlpha == 0.0) return;
 
     final shortest = size.shortestSide;
-    final bevelDepth = (shortest * 0.22).clamp(4.0, 14.0);
-    final topStop = (bevelDepth / size.height).clamp(0.08, 0.35);
-    final bottomStop = (1.0 - (bevelDepth / size.height)).clamp(0.65, 0.92);
 
-    // 1. Fast single-pass inner surface bevel gradient (no clip, no blur)
-    final fillPaint = Paint()
+    // 1. Matte 3D bottom-edge depth gradient (no top white lighting/glare)
+    final bottomDepthPaint = Paint()
       ..shader = ui.Gradient.linear(
-        rect.topCenter,
-        rect.bottomCenter,
+        Alignment.topCenter.withinRect(rect),
+        Alignment.bottomCenter.withinRect(rect),
         [
-          topColor.withValues(alpha: topColor.a * 0.65),
-          topColor.withValues(alpha: 0.0),
-          bottomColor.withValues(alpha: 0.0),
-          bottomColor.withValues(alpha: bottomColor.a * 0.65),
+          shadeColor.withValues(alpha: 0.0),
+          shadeColor.withValues(alpha: (shadeAlpha * 0.12).clamp(0.0, 1.0)),
+          shadeColor.withValues(alpha: (shadeAlpha * 0.35).clamp(0.0, 1.0)),
+          shadeColor.withValues(alpha: (shadeAlpha * 0.68).clamp(0.0, 1.0)),
         ],
-        [0.0, topStop, bottomStop, 1.0],
+        const [0.76, 0.86, 0.94, 1.0],
       );
-    canvas.drawRRect(rrect, fillPaint);
+    canvas.drawRRect(rrect, bottomDepthPaint);
 
-    // 2. Crisp 3D clay inner rim highlight & shade stroke
-    final strokeWidth = (shortest * 0.06).clamp(1.5, 3.0);
-    final rimRRect = rrect.deflate(strokeWidth * 0.5);
+    // 2. Defined 3D bottom lip rim (gives the thick matte clay slab look from reference)
+    final rimWidth = (shortest * 0.032).clamp(1.5, 2.5);
+    final rimRRect = rrect.deflate(rimWidth * 0.5);
     if (rimRRect.width > 0 && rimRRect.height > 0) {
       final rimPaint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = rimWidth
         ..shader = ui.Gradient.linear(
-          rect.topCenter,
-          rect.bottomCenter,
+          Alignment.topCenter.withinRect(rect),
+          Alignment.bottomCenter.withinRect(rect),
           [
-            topColor,
-            topColor.withValues(alpha: 0.0),
-            bottomColor.withValues(alpha: 0.0),
-            bottomColor,
+            shadeColor.withValues(alpha: 0.0),
+            shadeColor.withValues(alpha: (shadeAlpha * 0.25).clamp(0.0, 1.0)),
+            shadeColor.withValues(alpha: (shadeAlpha * 0.85).clamp(0.0, 1.0)),
           ],
-          [0.0, 0.28, 0.72, 1.0],
+          const [0.55, 0.80, 1.0],
         );
       canvas.drawRRect(rimRRect, rimPaint);
     }

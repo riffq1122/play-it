@@ -1,20 +1,55 @@
 import 'package:flutter/material.dart';
 
+import '../../features/barricade/screens/barricade_screen.dart';
+import '../../features/hand_slap/hand_slap_screen.dart';
+import '../../features/ludo/screens/ludo_game_screen.dart';
+import '../../features/ludo/screens/ludo_result_screen.dart';
+import '../../features/ludo/screens/ludo_setup_screen.dart';
+import '../../features/splash/splash_screen.dart';
+import '../../features/impostor/screens/challenge_spin_wheel_screen.dart';
+import '../../features/impostor/screens/challenge_tod_screen.dart';
+import '../../features/impostor/screens/discussion_screen.dart';
+import '../../features/impostor/screens/elimination_screen.dart';
+import '../../features/impostor/screens/play_screen.dart';
+import '../../features/impostor/screens/result_screen.dart';
+import '../../features/impostor/screens/setup_screen.dart';
+import '../../features/impostor/screens/voting_screen.dart';
+import '../../features/impostor/screens/word_bank_screen.dart';
+import '../../features/impostor/screens/word_reveal_screen.dart';
+import '../../features/spin_wheel/screens/spin_wheel_editor_screen.dart';
+import '../../features/spin_wheel/screens/spin_wheel_screen.dart';
+import '../../features/tod/screens/tod_bank_screen.dart';
+import '../../features/tod/screens/tod_screen.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
+import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
 import '../strings/app_strings.dart';
 
 abstract final class AppRoutes {
+  static const splash = '/splash';
   static const home = '/';
   static const ludo = '/ludo';
+  static const ludoPlay = '/ludo/play';
+  static const ludoResult = '/ludo/result';
   static const barricade = '/barricade';
   static const handslap = '/handslap';
   static const impostor = '/impostor';
+  static const impostorReveal = '/impostor/reveal';
+  static const impostorPlay = '/impostor/play';
+  static const impostorDiscussion = '/impostor/discussion';
+  static const impostorVoting = '/impostor/voting';
+  static const impostorElimination = '/impostor/elimination';
+  static const impostorResult = '/impostor/result';
+  static const impostorChallenge = '/impostor/challenge';
+  static const impostorChallengeSpinWheel = '/impostor/challenge/spinwheel';
+  static const wordBank = '/word-bank';
   static const spinwheel = '/spinwheel';
+  static const spinwheelEditor = '/spinwheel/editor';
   static const tod = '/tod';
+  static const todBank = '/tod/bank';
 
   static Route<dynamic>? onGenerateRoute(
     RouteSettings settings,
@@ -22,50 +57,68 @@ abstract final class AppRoutes {
   ) {
     Widget page;
     switch (settings.name) {
+      case splash:
+        page = const SplashScreen();
+        break;
       case home:
         page = homeWidget;
         break;
       case ludo:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.ludo,
-          icon: Icons.casino_rounded,
-          color: ClayColors.red,
-        );
+        page = const LudoSetupScreen();
+        break;
+      case ludoPlay:
+        page = const LudoGameScreen();
+        break;
+      case ludoResult:
+        page = const LudoResultScreen();
         break;
       case barricade:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.barricade,
-          icon: Icons.shield_rounded,
-          color: ClayColors.primary,
-        );
+        page = const BarricadeScreen();
         break;
       case handslap:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.handSlap,
-          icon: Icons.back_hand_rounded,
-          color: ClayColors.sky,
-        );
+        page = const HandSlapScreen();
         break;
       case impostor:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.impostor,
-          icon: Icons.person_search_rounded,
-          color: ClayColors.royal,
-        );
+        page = const ImpostorSetupScreen();
+        break;
+      case impostorReveal:
+        page = const WordRevealScreen();
+        break;
+      case impostorPlay:
+        page = const PlayScreen();
+        break;
+      case impostorDiscussion:
+        page = const DiscussionScreen();
+        break;
+      case impostorVoting:
+        page = const VotingScreen();
+        break;
+      case impostorElimination:
+        page = const EliminationScreen();
+        break;
+      case impostorResult:
+        page = const ResultScreen();
+        break;
+      case impostorChallenge:
+        page = const ChallengeTodScreen();
+        break;
+      case impostorChallengeSpinWheel:
+        page = const ChallengeSpinWheelScreen();
+        break;
+      case wordBank:
+        page = const WordBankScreen();
         break;
       case spinwheel:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.spinWheel,
-          icon: Icons.donut_large_rounded,
-          color: ClayColors.royal,
-        );
+        page = const SpinWheelScreen();
+        break;
+      case spinwheelEditor:
+        page = const SpinWheelEditorScreen();
         break;
       case tod:
-        page = const PlaceholderGameScreen(
-          title: AppStrings.truthOrDare,
-          icon: Icons.style_rounded,
-          color: ClayColors.indigo,
-        );
+        page = const TodScreen();
+        break;
+      case todBank:
+        page = const TodBankScreen();
         break;
       default:
         page = homeWidget;
@@ -76,8 +129,8 @@ abstract final class AppRoutes {
       opaque: true,
       pageBuilder: (context, animation, secondaryAnimation) =>
           RepaintBoundary(child: page),
-      transitionDuration: const Duration(milliseconds: 280),
-      reverseTransitionDuration: const Duration(milliseconds: 210),
+      transitionDuration: ClayDurations.route,
+      reverseTransitionDuration: ClayDurations.route,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         if (MediaQuery.disableAnimationsOf(context)) {
           return child;
@@ -129,11 +182,13 @@ class PlaceholderGameScreen extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.color,
+    this.gradient,
   });
 
   final String title;
   final IconData icon;
   final Color color;
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -150,18 +205,19 @@ class PlaceholderGameScreen extends StatelessWidget {
               children: [
                 ClaySurface(
                   color: color,
+                  gradient: gradient,
+                  shadowColor: color,
                   radius: ClayRadius.lg,
-                  width: 88,
-                  height: 88,
+                  width: 112,
+                  height: 112,
                   child: Center(
-                    child: Icon(
-                      icon,
-                      size: 44,
-                      color:
-                          (color == ClayColors.primary ||
-                              color == ClayColors.sky)
-                          ? ClayColors.navy
-                          : ClayColors.white,
+                    child: ClaySphere(
+                      diameter: 56,
+                      color: ClayColors.white,
+                      icon: icon,
+                      iconColor: color,
+                      iconSize: 28,
+                      hasHaloRing: true,
                     ),
                   ),
                 ),
@@ -184,6 +240,12 @@ class PlaceholderGameScreen extends StatelessWidget {
                   builder: (context, pressed) {
                     return ClaySurface(
                       color: ClayColors.primary,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFFFDF85), ClayColors.primary],
+                      ),
+                      shadowColor: ClayColors.amberDeep,
                       radius: ClayRadius.md,
                       pressed: pressed,
                       padding: const EdgeInsets.symmetric(

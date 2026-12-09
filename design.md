@@ -1,577 +1,619 @@
-# PLAYiT: Design Spec Layar Home (v2, lengkap)
+# PLAYiT — Design System (Clay Party Edition)
 
-| | |
-|---|---|
-| **Layar** | Home / Beranda |
-| **Gaya** | Claymorphism, palet LapisLazuli |
-| **Platform** | Flutter (Android & iOS, portrait) |
-| **Mode** | Light dan Dark |
-| **Referensi visual** | `playit_clay_v2.html`, tab "Beranda" |
+Dokumen ini adalah **sumber kebenaran desain** untuk PLAYiT, diturunkan dari implementasi
+Home Screen (`lib/features/home/`). Setiap layar/komponen baru **wajib** mengikuti aturan di
+sini agar tampilan tetap konsisten, rapi, dan aksesibel.
 
-Dokumen ini dibuat supaya bisa dipakai langsung oleh developer atau AI coding assistant tanpa perlu menebak nilai apa pun. Satuan: `dp` untuk dimensi, `sp` untuk teks.
+> Aturan emas: **Jangan hardcode nilai visual.** Semua warna, ukuran teks, spacing, radius,
+> durasi, dan teks harus diambil dari token di `lib/theme/` dan `lib/core/strings/`.
 
 ---
 
-## 0. Prinsip Desain
+## Daftar Isi
 
-1. **Empuk, bukan keras.** Bentuk besar dan membulat, bayangan lembut, border tipis yang searah warna fill. Tidak ada outline hitam tebal.
-2. **Satu aksi utama = satu warna.** Amber (`primary`) hanya untuk tombol aksi utama. Badge dan elemen dekoratif tidak boleh amber.
-3. **Kontras dulu.** Teks di atas amber dan sky blue selalu navy. Teks di atas royal, indigo, dan merah selalu putih.
-4. **Sentuh mudah.** Semua target sentuh minimal 48dp, teks minimal 12sp.
-5. **Satu bahasa bentuk.** Radius hanya dari skala 16 / 24 / 32 / pill.
-
----
-
-## 1. Design Tokens
-
-### 1.1 Warna: palet
-
-| Token | Light | Dark | Peran |
-|---|---|---|---|
-| `background` | `#DCE8FA` | `#050B29` | Latar layar |
-| `surface` | `#F5F9FF` | `#0B1545` | Permukaan dasar |
-| `surfaceRaised` | `#FFFFFF` | `#101A5A` | Kartu putih ("white clay") |
-| `well` | `#CFE0F7` | `#070E33` | Area cekung, input |
-| `ink` | `#081140` | `#F0F6FF` | Teks utama |
-| `primary` | `#F9B949` | `#F9B949` | Aksi utama (amber) |
-| `royal` | `#084594` | `#084594` | Kartu unggulan, Spin Wheel |
-| `sky` | `#4B83DB` | `#4B83DB` | Selected, badge, ikon aksen |
-| `indigo` | `#101A5A` | `#101A5A` | Kartu Truth or Dare |
-| `border` | navy α 0.26 | sky α 0.32 | Border 2dp semua clay |
-| `shadow` | navy α 0.24 | `#020514` α 0.75 | Bayangan luar |
-| `innerHighlight` | putih α 0.60 | sky α 0.32 | Kilau dalam kiri-atas |
-| `innerShade` | navy α 0.20 | `#020514` α 0.70 | Bayangan dalam kanan-bawah |
-
-### 1.2 Warna pemain (di luar palet UI)
-
-| Pemain | Fill | Teks/ikon di atasnya |
-|---|---|---|
-| 1 Biru | `#4B83DB` | `#081140` |
-| 2 Kuning | `#F9B949` | `#081140` |
-| 3 Merah | `#E5484D` | `#FFFFFF` (hanya ukuran ≥ 18sp bold) |
-| 4 Hijau | `#2FA36B` | `#081140` |
-
-### 1.3 Pasangan kontras (wajib dipatuhi)
-
-| Latar | Teks/ikon | Rasio | Catatan |
-|---|---|---|---|
-| Amber `#F9B949` | Navy `#081140` | ≈ 10,6 : 1 | Lolos AA |
-| Sky `#4B83DB` | Navy `#081140` | ≈ 4,8 : 1 | Lolos AA |
-| Sky `#4B83DB` | Putih | ≈ 3,8 : 1 | **DILARANG** untuk teks kecil |
-| Amber `#F9B949` | Putih | ≈ 1,7 : 1 | **DILARANG** |
-| Royal `#084594` | Putih | ≈ 9,2 : 1 | Lolos AAA |
-| Indigo `#101A5A` | Putih | > 12 : 1 | Lolos AAA |
-
-**Teks sekunder 12sp di atas kartu putih:** light pakai `royal` (`#084594`), dark pakai `sky` (`#4B83DB`). Jangan pakai `sky` di atas putih (light) karena hanya 3,8:1.
-
-### 1.4 Tipografi
-
-Font: **Plus Jakarta Sans** (w600 / w700 / w800). **JetBrains Mono** (w700 / w800) hanya untuk angka dan counter (badge).
-
-| Style | Ukuran | Berat | Line height | Letter spacing | Dipakai di |
-|---|---|---|---|---|---|
-| `headline` | 24sp | w800 | 1.2 | -0.02em | "PLAYiT", "Mainkan Ludo" |
-| `title` | 18sp | w800 | 1.3 | 0 | "Tantangan" |
-| `cardTitle` | 16sp | w800 | 1.3 | 0 | Judul kartu game |
-| `cardTitleSm` | 14sp | w800 | 1.3 | 0 | Judul kartu tantangan, teks tombol |
-| `button` | 14sp | w800 | 1.2 | 0 | Tombol sekunder |
-| `buttonLg` | 16sp | w800 | 1.2 | 0 | Tombol primary penuh |
-| `caption` | 12sp | w700 | 1.4 | 0 | Subtitle, info |
-| `label` | 12sp | w800 | 1.4 | 0.06em | "PILIH PERMAINAN" (uppercase, opacity 0.75) |
-| `badge` | 12sp | w800 (Mono) | 1.2 | 0 | Badge pill |
-
-Uppercase **hanya** untuk `label`. Jangan uppercase untuk heading.
-
-### 1.5 Spacing
-
-Skala: `4 · 8 · 10 · 12 · 14 · 16 · 20`.
-
-| Penggunaan | Nilai |
-|---|---|
-| Padding layar | 20 |
-| Jarak antar section | 20 |
-| Jarak label section ke isi | 10 |
-| Gap grid kartu | 14 |
-| Padding kartu game / tantangan | 16 |
-| Padding hero | 20 |
-| Gap dalam hero (kolom kiri) | 12 |
-| Gap bola pemain di hero | 8 |
-
-### 1.6 Radius
-
-| Token | Nilai | Dipakai di |
-|---|---|---|
-| `radiusSm` | 16 | Kotak logo, tombol ikon |
-| `radiusMd` | 24 | Kartu, tombol, kotak bola pemain |
-| `radiusLg` | 32 | Hero card, container layar |
-| `radiusPill` | 999 | Badge, bola (lingkaran) |
-
-### 1.7 Resep clay (elevation)
-
-Setiap permukaan clay terdiri dari **border 2dp + 1 bayangan luar + 2 bayangan dalam**.
-
-| Level | Outer shadow | Inner highlight | Inner shade | Dipakai di |
-|---|---|---|---|---|
-| `raised` (default) | `0 8 16 -4` `shadow` | `0 4 6` `innerHighlight` | `0 -5 8` `innerShade` | Kartu, tombol, badge, bola |
-| `pressed` | `0 2 6 -2` `shadow` | `0 -2 4` `innerHighlight` | `0 3 6` `innerShade` | Saat ditekan |
-| `well` | tanpa | `0 -3 6` `innerHighlight` | `0 4 8` `shadow` (inset) | Area cekung (tidak dipakai di Home) |
-
-Format: `offsetX offsetY blur spread`, spread ditulis di akhir bila ada.
-
-> Flutter tidak punya inner shadow bawaan. Pakai `flutter_inset_shadow` (`BoxShadow(inset: true)`), atau tiru dengan gradient overlay tipis + dua outer shadow (terang kiri-atas, gelap kanan-bawah). Cek README paket untuk versi terbaru.
+1. [Prinsip Desain](#1-prinsip-desain)
+2. [Struktur File](#2-struktur-file)
+3. [Warna](#3-warna)
+4. [Tipografi](#4-tipografi)
+5. [Spacing](#5-spacing)
+6. [Radius](#6-radius)
+7. [Elevasi & Bayangan (Clay Depth)](#7-elevasi--bayangan-clay-depth)
+8. [Ukuran & Layout](#8-ukuran--layout)
+9. [Motion & Animasi](#9-motion--animasi)
+10. [Komponen Dasar (Clay Widgets)](#10-komponen-dasar-clay-widgets)
+11. [Anatomi Home Screen](#11-anatomi-home-screen)
+12. [Pola Kartu](#12-pola-kartu)
+13. [Konten & Copywriting](#13-konten--copywriting)
+14. [Aksesibilitas](#14-aksesibilitas)
+15. [Do & Don't](#15-do--dont)
+16. [Checklist Sebelum Merge](#16-checklist-sebelum-merge)
+17. [Catatan Inkonsistensi / Design Debt](#17-catatan-inkonsistensi--design-debt)
 
 ---
 
-## 2. Layout
+## 1. Prinsip Desain
 
-Layar scrollable vertikal. Konten dibatasi **lebar maksimum 480dp**, rata tengah (untuk tablet atau layar lebar).
-
-```
-SafeArea
-└─ SingleChildScrollView (padding 20)
-   └─ Column (gap 20)
-      ├─ HomeHeader
-      ├─ FeaturedGameCard
-      ├─ Section "Pilih permainan"  → GameGrid (2 kolom)
-      └─ Section "Tantangan"        → ChallengeRow (2 kolom)
-```
-
-Wireframe (lebar 360dp):
-
-```
- 20  ┌──────────────────────────────────────┐
-     │ [▣48] PLAYiT              [● Party on]│  ← header, tinggi 48
-     │       Clay Party Edition              │
- 20  │                                       │
-     │ ┌───────────────────────────────────┐ │
-     │ │ [Game unggulan]         ┌───┬───┐ │ │  ← hero, radius 32
-     │ │ Mainkan Ludo            │●30│●30│ │ │
-     │ │ [Main sekarang →]  44   ├───┼───┤ │ │
-     │ │                         │●30│●30│ │ │
-     │ └─────────────────────────┴───┴───┘─┘ │
- 20  │                                       │
-     │ PILIH PERMAINAN                       │  ← label 12sp
-     │ ┌────────────┐ 14 ┌────────────┐      │
-     │ │ ●44        │    │ ●44        │      │  ← kartu, min tinggi 132
-     │ │ Ludo       │    │ Barricade  │      │
-     │ │ 2-4 pemain │    │ 2-4 pemain │      │
-     │ └────────────┘    └────────────┘      │
-     │ ┌────────────┐ 14 ┌────────────┐      │
-     │ │ Hand Slap  │    │ Impostor   │      │
-     │ └────────────┘    └────────────┘      │
- 20  │                                       │
-     │ Tantangan                             │  ← title 18sp
-     │ ┌────────────┐ 14 ┌────────────┐      │
-     │ │ ●40        │    │ ●40        │      │
-     │ │ Spin Wheel │    │ Truth or   │      │
-     │ │ Putar roda │    │ Dare       │      │
-     │ └────────────┘    └────────────┘      │
- 20  └──────────────────────────────────────┘
-```
-
-Lebar tiap kartu grid = `(lebarKonten - 14) / 2`. Di 360dp: `(320 - 14) / 2 = 153dp`.
-
-### Perilaku responsif
-
-| Kondisi | Perilaku |
-|---|---|
-| Lebar < 340dp | Tetap 2 kolom, judul kartu boleh 2 baris, tidak ada teks yang dipotong |
-| Lebar > 480dp | Konten rata tengah, maks 480dp |
-| Font scale hingga 1,3× | Tinggi kartu membesar mengikuti isi (`minHeight`, bukan tinggi tetap), tidak ada overflow |
-| Orientasi | Portrait dikunci untuk MVP |
+| Prinsip | Penjelasan |
+| --- | --- |
+| **Matte Clay** | Permukaan terlihat seperti tanah liat matte yang tebal: tanpa glare/highlight putih di atas, dengan bayangan bawah yang tegas dan "bibir" (rim) gelap di tepi bawah. |
+| **Pastel & Ceria** | Permukaan memakai warna pastel lembut (`*Light`/`*Mid`), aksen memakai warna pekat (`*Deep`). |
+| **Bulat & Ramah** | Semua sudut membulat (min. 16dp). Tidak ada sudut tajam. Ikon selalu varian `_rounded`. |
+| **Taktil** | Setiap elemen yang bisa ditekan memberi respons: skala turun, sedikit turun ke bawah, dan haptic ringan. |
+| **Konten Terpusat** | Konten dibatasi lebar maksimum 480dp dan diletakkan di tengah — nyaman di HP maupun tablet. |
+| **Aksesibel Secara Default** | Target sentuh ≥ 48dp, mendukung text scaling, menghormati *reduce motion*, label semantik jelas. |
 
 ---
 
-## 3. Komponen
-
-### 3.1 HomeHeader
-
-| Properti | Nilai |
-|---|---|
-| Tata letak | `Row`, `spaceBetween`, rata tengah vertikal |
-| Kotak logo | 48×48, radius 16, clay `royal`, ikon gamepad putih 24dp |
-| Gap logo ke teks | 12 |
-| Judul | "PLAYiT", style `headline`, warna `ink` |
-| Subtitle | "Clay Party Edition", style `caption`, warna: light `royal`, dark `sky` |
-| Badge status | "● Party on", style `badge`, clay `sky`, teks navy, padding `4 × 12`, radius pill |
-
-Badge status **non-interaktif**: tidak ada efek tekan, tidak masuk urutan fokus, `ExcludeSemantics` atau diberi label statis.
-
-### 3.2 FeaturedGameCard (hero "Mainkan Ludo")
-
-| Properti | Nilai |
-|---|---|
-| Surface | clay `royal`, radius 32, padding 20, level `raised` |
-| Tata letak | `Row`, `spaceBetween`, rata tengah vertikal |
-| Kolom kiri | `Column`, gap 12, rata kiri |
-| Badge | "Game unggulan", clay `surfaceRaised`, teks navy (light) / putih (dark), style `badge` |
-| Judul | "Mainkan Ludo", `headline`, putih |
-| Tombol | "Main sekarang →", varian **primary-compact** (lihat 3.6) |
-| Kotak kanan | clay `surfaceRaised`, radius 24, padding 10, grid 2×2, gap 8 |
-| Bola pemain | 4 bola clay diameter 30, berisi warna pemain 1 sampai 4 (urutan: biru, kuning / merah, hijau) |
-| Tindakan | Tombol dan area hero → `Navigator.pushNamed('/ludo')` |
-
-Badge di hero **tidak boleh amber**. Di hero, amber hanya milik tombol.
-
-### 3.3 SectionLabel
-
-"PILIH PERMAINAN", style `label`, warna `ink` opacity 0.75, jarak ke grid 10.
-
-### 3.4 GameCard (×4)
-
-| Properti | Nilai |
-|---|---|
-| Surface | clay `surfaceRaised`, radius 24, padding 16, level `raised` |
-| Ukuran | Lebar mengisi kolom, **tinggi minimum 132** |
-| Tata letak | `Column`, `spaceBetween`, rata kiri |
-| Bola ikon | Diameter 44, clay, ikon 22dp |
-| Judul | `cardTitle`, warna `ink` |
-| Subtitle | `caption`, warna sekunder (lihat 1.3) |
-| Area tekan | Seluruh kartu |
-
-| Game | Warna bola | Warna ikon | Subtitle | Route |
-|---|---|---|---|---|
-| Ludo | `#E5484D` | putih | 2-4 pemain | `/ludo` |
-| Barricade | `primary` amber | **navy** | 2-4 pemain | `/barricade` |
-| Hand Slap | `sky` | **navy** | 2 atau 4 pemain | `/handslap` |
-| Impostor | `royal` | putih | 3-12 pemain | `/impostor` |
-
-Tidak ada badge "2-4P" di pojok kartu (info dobel dengan subtitle).
-
-### 3.5 ChallengeCard (×2)
-
-| Properti | Nilai |
-|---|---|
-| Judul section | "Tantangan", style `title` |
-| Surface | radius 24, padding 16, level `raised` |
-| Tata letak | `Column`, gap 12, rata kiri |
-| Bola ikon | Diameter 40, clay putih, ikon navy 20dp |
-| Judul | `cardTitleSm`, putih |
-| Subtitle | `caption`, putih opacity 0.85 |
-
-| Kartu | Surface | Subtitle | Route |
-|---|---|---|---|
-| Spin Wheel | clay `royal` | Putar roda | `/spinwheel` |
-| Truth or Dare | clay `indigo` | Tarik kartu | `/tod` |
-
-### 3.6 Varian tombol yang muncul di Home
-
-| Varian | Tinggi | Padding H | Radius | Fill | Teks | Dipakai |
-|---|---|---|---|---|---|---|
-| `primary-compact` | 44 | 16 | 24 | `primary` | Navy, `button` | "Main sekarang" |
-| Kartu-tombol | ≥ 132 / auto | 16 | 24 | sesuai kartu | sesuai kartu | GameCard, ChallengeCard |
-
-Area sentuh tombol 44dp **diperluas ke 48dp** lewat `InkWell`/`GestureDetector` dengan padding hit-test (visual tetap 44).
-
----
-
-## 4. Ikon
-
-Rekomendasi: Material Symbols **Rounded** supaya serasi dengan bentuk clay. Prototype memakai emoji sebagai placeholder.
-
-| Elemen | Ikon Flutter | Prototype |
-|---|---|---|
-| Logo | `Icons.sports_esports_rounded` | 🎮 |
-| Ludo | `Icons.casino_rounded` | 🎲 |
-| Barricade | `Icons.shield_rounded` | 🛡️ |
-| Hand Slap | `Icons.back_hand_rounded` | ✋ |
-| Impostor | `Icons.person_search_rounded` | 🕵️ |
-| Spin Wheel | `Icons.donut_large_rounded` | 🎡 |
-| Truth or Dare | `Icons.style_rounded` | 🃏 |
-| Panah "Main sekarang" | `Icons.arrow_forward_rounded` | → |
-
-Ukuran ikon: 22dp di bola 44, 20dp di bola 40, 24dp di logo. Warna ikon mengikuti tabel kontras 1.3.
-
----
-
-## 5. Teks (Copy)
-
-| Elemen | Teks |
-|---|---|
-| Judul app | PLAYiT |
-| Subtitle app | Clay Party Edition |
-| Badge status | Party on |
-| Badge hero | Game unggulan |
-| Judul hero | Mainkan Ludo |
-| Tombol hero | Main sekarang |
-| Label section | Pilih permainan (ditampilkan uppercase oleh style) |
-| Judul section | Tantangan |
-| Subtitle game | 2-4 pemain · 2-4 pemain · 2 atau 4 pemain · 3-12 pemain |
-| Kartu tantangan | Spin Wheel / Putar roda · Truth or Dare / Tarik kartu |
-
-Semua string masuk `AppLocalizations` / file string terpusat, tidak ditulis langsung di widget.
-
----
-
-## 6. Interaksi & Motion
-
-### 6.1 Tekan (semua elemen interaktif)
-
-| Fase | Perilaku | Durasi | Curve |
-|---|---|---|---|
-| Tekan | `scale 0.96`, geser turun 2dp, ganti ke bayangan `pressed` | 120ms | `Curves.easeOut` |
-| Lepas | Kembali ke `scale 1.0`, posisi awal, bayangan `raised` | 240ms | `Curves.easeOutBack` |
-| Haptic | `HapticFeedback.lightImpact()` saat `onTapDown` | n/a | n/a |
-| Hover | **Tidak ada** | n/a | n/a |
-
-Tap batal (jari geser keluar) = kembali ke keadaan semula seperti "lepas".
-
-### 6.2 Animasi masuk layar
-
-Setiap section (header, hero, label+grid, tantangan) muncul bergantian:
-
-| Properti | Nilai |
-|---|---|
-| Efek | Fade 0→1 + geser naik 16dp + scale 0.97→1 |
-| Durasi per section | 460ms |
-| Curve | `Curves.easeOutBack` (opacity pakai `easeOut`) |
-| Jeda antar section (stagger) | 60ms |
-
-### 6.3 Reduce motion
-
-Jika `MediaQuery.of(context).disableAnimations == true`: matikan animasi masuk dan efek `scale`, sisakan perubahan bayangan saja (tanpa durasi).
-
-### 6.4 Navigasi
-
-Transisi antar layar: `FadeThrough` atau `PageRouteBuilder` fade+slide 240ms. Tombol back sistem dari layar game kembali ke Home.
-
----
-
-## 7. State
-
-| State | Tampilan |
-|---|---|
-| Default | Resep `raised` |
-| Pressed | Resep `pressed`, `scale 0.96` |
-| Focus (TalkBack / keyboard) | Ring 3dp warna `sky` di luar border, offset 2dp |
-| Dark mode | Token kolom Dark, `surfaceRaised` jadi `#101A5A` |
-| Font scale besar | Kartu tumbuh ke bawah, tanpa overflow |
-| Disabled | Tidak dipakai di Home |
-| Loading / kosong / error | Tidak ada (konten statis) |
-
----
-
-## 8. Aksesibilitas
-
-- Semua target sentuh ≥ **48×48dp**. Tombol visual 44dp diberi `hitTestBehavior` + padding sampai 48.
-- Teks minimum 12sp, tanpa pemotongan pada font scale 1,3×.
-- `Semantics` per kartu (`button: true`), label contoh:
-  - Ludo → "Ludo, 2 sampai 4 pemain, tombol"
-  - Spin Wheel → "Spin Wheel, putar roda, tombol"
-  - Hero → "Mainkan Ludo, game unggulan, tombol"
-- Badge "Party on" diberi label "Status: Party on" atau dikecualikan dari semantics.
-- Urutan fokus mengikuti urutan visual: header → hero → grid (kiri ke kanan, atas ke bawah) → tantangan.
-- Warna bukan satu-satunya pembeda: ikon dan teks selalu menyertai warna.
-- Kontras divalidasi di light **dan** dark mode (lihat 1.3).
-
----
-
-## 9. Implementasi Flutter
-
-### 9.1 Dependencies
-
-```yaml
-dependencies:
-  google_fonts: ^latest
-  flutter_inset_shadow: ^latest   # inner shadow; cek README versi terbaru
-```
-
-### 9.2 Struktur file
+## 2. Struktur File
 
 ```
 lib/
-├─ theme/
-│  ├─ clay_colors.dart       # ThemeExtension light & dark
-│  ├─ clay_text.dart         # TextStyle sesuai tabel 1.4
-│  └─ clay_tokens.dart       # radius, spacing, durasi
-├─ widgets/clay/
-│  ├─ clay_surface.dart
-│  ├─ clay_pressable.dart    # efek tekan + haptic
-│  ├─ clay_sphere.dart
-│  └─ clay_badge.dart
-└─ features/home/
-   ├─ home_screen.dart
-   ├─ home_header.dart
-   ├─ featured_game_card.dart
-   ├─ game_card.dart
-   └─ challenge_card.dart
+├── theme/
+│   ├── app_theme.dart         # ThemeData (Material 3) + registrasi ClayColors
+│   ├── clay_colors.dart       # Palet warna, gradien, token light mode, context.clay
+│   ├── clay_text.dart         # Skala tipografi (ClayText)
+│   ├── clay_tokens.dart       # ClayRadius, ClaySpace, ClayDurations, ClaySize
+│   └── clay_shadows.dart      # ClayElevation (raised / pressed)
+├── widgets/clay/              # Komponen dasar reusable (ClaySurface, ClayPressable, ...)
+├── core/strings/app_strings.dart  # SEMUA teks UI & label semantik
+├── core/routes/app_routes.dart    # Nama route + transisi halaman
+└── features/<fitur>/          # Layar & widget spesifik fitur
 ```
 
-### 9.3 Token warna (ringkas)
+**Aturan:**
+- Widget yang dipakai > 1 fitur → pindahkan ke `lib/widgets/clay/`.
+- Widget khusus satu fitur → simpan di `lib/features/<fitur>/`.
+- Satu file = satu komponen utama (+ data class & widget privat pendukungnya).
+
+---
+
+## 3. Warna
+
+Akses token adaptif lewat `context.clay` dan konstanta statis lewat `ClayColors.*`.
 
 ```dart
-@immutable
-class ClayColors extends ThemeExtension<ClayColors> {
-  const ClayColors({
-    required this.background, required this.surface, required this.surfaceRaised,
-    required this.ink, required this.border, required this.shadow,
-    required this.innerHighlight, required this.innerShade,
-  });
-  final Color background, surface, surfaceRaised, ink,
-      border, shadow, innerHighlight, innerShade;
-
-  // Warna tetap di kedua mode
-  static const primary = Color(0xFFF9B949);
-  static const royal   = Color(0xFF084594);
-  static const sky     = Color(0xFF4B83DB);
-  static const indigo  = Color(0xFF101A5A);
-  static const navy    = Color(0xFF081140);
-  static const players = [Color(0xFF4B83DB), Color(0xFFF9B949),
-                          Color(0xFFE5484D), Color(0xFF2FA36B)];
-
-  static const light = ClayColors(
-    background: Color(0xFFDCE8FA), surface: Color(0xFFF5F9FF),
-    surfaceRaised: Color(0xFFFFFFFF), ink: Color(0xFF081140),
-    border: Color(0x42081140), shadow: Color(0x3D081140),
-    innerHighlight: Color(0x99FFFFFF), innerShade: Color(0x33081140),
-  );
-  static const dark = ClayColors(
-    background: Color(0xFF050B29), surface: Color(0xFF0B1545),
-    surfaceRaised: Color(0xFF101A5A), ink: Color(0xFFF0F6FF),
-    border: Color(0x524B83DB), shadow: Color(0xBF020514),
-    innerHighlight: Color(0x524B83DB), innerShade: Color(0xB3020514),
-  );
-
-  @override
-  ClayColors copyWith() => this;
-  @override
-  ClayColors lerp(ThemeExtension<ClayColors>? other, double t) => this;
-}
+final c = context.clay;          // token yang bergantung tema
+Text('...', style: ClayText.title.copyWith(color: c.ink));
+ClaySurface(color: ClayColors.lavenderDeep, ...);  // konstanta palet
 ```
 
-### 9.4 ClaySurface (resep clay)
+### 3.1 Token Netral (Light Mode) — `context.clay`
+
+| Token | Hex | Kegunaan |
+| --- | --- | --- |
+| `background` | `#F7F9FC` | Latar `Scaffold` semua layar |
+| `surface` | `#FFFFFF` | Permukaan kartu netral |
+| `surfaceRaised` | `#FFFFFF` | Permukaan terangkat |
+| `well` | `#E9EFF8` | Area cekung (input, slot, track) |
+| `ink` | `#141B41` | Teks utama — **default untuk semua teks di atas pastel** |
+| `secondaryText` | `#3E4C7A` | Subjudul, caption, teks pendukung |
+| `border` | `#081140` @ 9% | Garis tipis / divider |
+| `shadow` | `#141B41` @ 24% | Basis bayangan luar |
+| `innerHighlight` | transparan | Sengaja dimatikan (tanpa glare) |
+| `innerShade` | `#081140` @ 16% | Rim bawah 3D clay |
+
+### 3.2 Warna Brand
+
+| Token | Hex | Kegunaan |
+| --- | --- | --- |
+| `ClayColors.primary` | `#F9B949` | Golden Amber — tombol primer (dengan teks `navy`) |
+| `ClayColors.royal` | `#084594` | Logo app / aksen brand |
+| `ClayColors.sky` | `#4B83DB` | Aksen biru, Player 1 |
+| `ClayColors.indigo` | `#101A5A` | Aksen gelap |
+| `ClayColors.navy` | `#081140` | Teks di atas `primary`/`white`, basis warna bayangan |
+| `ClayColors.white` | `#FFFFFF` | Badge, kotak dalam, ikon di atas warna `*Deep` |
+
+### 3.3 Palet Pastel Clay
+
+Setiap keluarga punya 3 tingkat dengan peran tetap:
+
+| Keluarga | `Light` (surface) | `Mid` (surface bawah gradien) | `Deep` (aksen/ikon/bayangan) |
+| --- | --- | --- | --- |
+| Coral | `#FFC2C7` | `#FFB3BA` | `#E86F68` |
+| Amber / Peach | `#FFDFC2` | `#FCD2AF` | `#E58A4E` |
+| Sky | `#BDE0FE` | `#AAD6FC` | `#4A8FE7` |
+| Mint | `#B2DFDB` | `#9EDBD0` | `#38A88E` |
+| Lavender | `#D0C4FC` | `#C3B5FA` | `#6B5AE0` |
+| Butter (`violet*`) | `#FFF0B8` | `#FCE69C` | `#D99B26` |
+
+**Aturan pemakaian:**
+- `Light`/`Mid` → **hanya untuk latar permukaan** (melalui gradien). Teks di atasnya selalu `c.ink`.
+- `Deep` → untuk `ClaySphere`, `shadowColor`, ikon, dan tombol kecil.
+- **Jangan** menaruh teks body putih di atas warna `Deep` kecuali kontrasnya sudah dicek ≥ 4.5:1
+  (lihat [§14](#14-aksesibilitas)).
+
+### 3.4 Gradien Kartu
+
+Semua gradien memakai pola yang sama — **wajib diikuti bila membuat gradien baru**:
 
 ```dart
-import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
-
-class ClaySurface extends StatelessWidget {
-  const ClaySurface({super.key, required this.color, required this.child,
-    this.radius = 24, this.padding = EdgeInsets.zero, this.pressed = false});
-  final Color color; final Widget child; final double radius;
-  final EdgeInsets padding; final bool pressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<ClayColors>()!;
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: c.border, width: 2),
-        boxShadow: pressed
-          ? [BoxShadow(color: c.shadow, offset: const Offset(0, 2), blurRadius: 6, spreadRadius: -2),
-             BoxShadow(color: c.innerShade, offset: const Offset(0, 3), blurRadius: 6, inset: true),
-             BoxShadow(color: c.innerHighlight, offset: const Offset(0, -2), blurRadius: 4, inset: true)]
-          : [BoxShadow(color: c.shadow, offset: const Offset(0, 8), blurRadius: 16, spreadRadius: -4),
-             BoxShadow(color: c.innerHighlight, offset: const Offset(0, 4), blurRadius: 6, inset: true),
-             BoxShadow(color: c.innerShade, offset: const Offset(0, -5), blurRadius: 8, inset: true)],
-      ),
-      child: child,
-    );
-  }
-}
+static const xxxGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [<tint lebih terang dari Light>, xxxLight, xxxMid],
+  stops: [0.0, 0.5, 1.0],
+);
 ```
 
-### 9.5 ClayPressable (efek tekan)
+| Gradien | Warna dasar | Dipakai di |
+| --- | --- | --- |
+| `heroGradient` | Lavender | Featured card (hero) |
+| `spinWheelGradient` | Lavender | Challenge: Spin Wheel |
+| `todGradient` | Butter | Challenge: Truth or Dare |
+| `handSlapGradient` | Peach | Game card: **Ludo** |
+| `impostorGradient` | Coral | Game card: **Barricade** |
+| `barricadeGradient` | Mint | Game card: **Hand Slap** |
+| `ludoGradient` | Sky | Game card: **Impostor** |
 
-```dart
-class ClayPressable extends StatefulWidget {
-  const ClayPressable({super.key, required this.onTap, required this.builder});
-  final VoidCallback onTap;
-  final Widget Function(BuildContext, bool pressed) builder;
-  @override State<ClayPressable> createState() => _ClayPressableState();
-}
+> [!NOTE]
+> Nama gradien game tidak sesuai dengan game yang memakainya (lihat [§17](#17-catatan-inkonsistensi--design-debt)).
+> Saat memilih gradien, **lihat warna dasarnya, bukan namanya**.
 
-class _ClayPressableState extends State<ClayPressable> {
-  bool _down = false;
-  @override
-  Widget build(BuildContext context) {
-    final reduce = MediaQuery.of(context).disableAnimations;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) { HapticFeedback.lightImpact(); setState(() => _down = true); },
-      onTapUp: (_) => setState(() => _down = false),
-      onTapCancel: () => setState(() => _down = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _down && !reduce ? 0.96 : 1.0,
-        duration: Duration(milliseconds: reduce ? 0 : (_down ? 120 : 240)),
-        curve: _down ? Curves.easeOut : Curves.easeOutBack,
-        child: AnimatedSlide(
-          offset: _down && !reduce ? const Offset(0, 0.02) : Offset.zero,
-          duration: Duration(milliseconds: reduce ? 0 : (_down ? 120 : 240)),
-          curve: _down ? Curves.easeOut : Curves.easeOutBack,
-          child: widget.builder(context, _down),
-        ),
-      ),
-    );
-  }
-}
+### 3.5 Pemetaan Warna per Game / Fitur
+
+Setiap game punya identitas warna tetap. Gunakan pasangan yang sama di Home, placeholder,
+dan layar game-nya.
+
+| Fitur | Ikon | Surface (gradien) | Aksen (`Deep`) |
+| --- | --- | --- | --- |
+| Featured (Ludo) | — | Lavender (`heroGradient`) | `lavenderDeep` + tombol `coralDeep` |
+| Ludo | `casino_rounded` | Peach | `skyDeep` |
+| Barricade | `shield_rounded` | Coral | `mintDeep` |
+| Hand Slap | `back_hand_rounded` | Mint | `amberDeep` |
+| Impostor | `person_search_rounded` | Sky | `coralDeep` |
+| Spin Wheel | `donut_large_rounded` | Lavender | `lavenderDeep` |
+| Truth or Dare | `style_rounded` | Butter | `violetDeep` |
+
+> Pola **Game card**: surface dan aksen dari keluarga **berbeda** (komplementer) agar sphere menonjol.
+> Pola **Challenge card**: surface dan aksen dari keluarga **sama** (monokrom).
+
+### 3.6 Warna Pemain
+
+| Pemain | Token | Hex |
+| --- | --- | --- |
+| Player 1 | `ClayColors.player1` (= `sky`) | `#4B83DB` |
+| Player 2 | `ClayColors.player2` (= `primary`) | `#F9B949` |
+| Player 3 | `ClayColors.player3` (= `red`) | `#E5484D` |
+| Player 4 | `ClayColors.player4` (= `green`) | `#2FA36B` |
+
+Gunakan `ClayColors.players[i]` untuk iterasi. Jangan memakai warna pemain sebagai satu-satunya
+pembeda informasi — selalu sertakan nama/nomor/ikon pemain.
+
+---
+
+## 4. Tipografi
+
+Dua keluarga font:
+- **Fredoka** — display: judul, tombol, label, badge (juga font default `ThemeData`).
+- **Nunito** — body: caption & teks pendukung.
+
+| Token `ClayText` | Font | Size | Weight | Line height | Letter spacing | Kegunaan |
+| --- | --- | --- | --- | --- | --- | --- |
+| `headline` | Fredoka | 24 | 700 | 1.2 | -0.3 | Nama app, judul hero, judul layar |
+| `title` | Fredoka | 18 | 700 | 1.3 | 0 | Judul section (`SectionTitle`) |
+| `cardTitle` | Fredoka | 16 | 700 | 1.3 | 0 | Judul kartu game |
+| `cardTitleSm` | Fredoka | 14 | 700 | 1.3 | 0 | Judul kartu kecil (challenge) |
+| `buttonLg` | Fredoka | 16 | 700 | 1.2 | 0.2 | Tombol besar |
+| `button` | Fredoka | 14 | 600 | 1.2 | 0.2 | Tombol standar / pill |
+| `label` | Fredoka | 12 | 700 | 1.4 | 0.8 | Label section UPPERCASE (`SectionLabel`) |
+| `badge` | Fredoka | 12 | 600 | 1.2 | 0.2 | Teks badge/chip |
+| `caption` | Nunito | 12 | 700 | 1.35 | 0.1 | Subtitle, info jumlah pemain |
+
+**Aturan:**
+- Selalu `ClayText.xxx.copyWith(color: ...)` — jangan membuat `TextStyle` baru di widget.
+- Warna teks hanya: `c.ink`, `c.secondaryText`, `ClayColors.navy`, atau `ClayColors.white`
+  (putih hanya di atas warna gelap yang lolos kontras).
+- Ukuran teks minimum **12**.
+- Butuh gaya baru? Tambahkan ke `ClayText`, jangan inline.
+- Font `PlusJakartaSans` & `JetBrainsMono` terdaftar di `pubspec.yaml` tapi belum dipakai —
+  jangan dipakai tanpa menambah token ke `ClayText` terlebih dulu.
+
+---
+
+## 5. Spacing
+
+Gunakan `ClaySpace`:
+
+| Token | Nilai | Kegunaan umum |
+| --- | --- | --- |
+| `s4` | 4 | Padding vertikal badge |
+| `s8` | 8 | Jarak ikon–teks, jarak antar sphere kecil |
+| `s10` | 10 | Jarak label section → konten |
+| `s12` | 12 | Padding horizontal kartu, jarak logo–judul, jarak elemen dalam hero |
+| `s14` | 14 | Gap antar kartu grid, padding vertikal kartu |
+| `s16` | 16 | Jarak kolom hero ↔ kotak kanan, padding horizontal tombol pill |
+| `s20` | 20 | Padding layar, jarak antar section, padding hero |
+
+### Ritme vertikal Home (acuan untuk layar lain)
+
+```
+Padding layar ............ 20 (semua sisi)
+Header
+  ↕ 20
+Hero / Featured card
+  ↕ 20
+Section label/title
+  ↕ 10
+Konten section (grid/row, gap 14)
+  ↕ 20
+Section berikutnya ...
 ```
 
-### 9.6 Kerangka HomeScreen
+**Aturan:** jarak antar section = `s20`, judul → konten = `s10`, gap antar kartu = `s14`.
+
+---
+
+## 6. Radius
+
+| Token | Nilai | Kegunaan |
+| --- | --- | --- |
+| `ClayRadius.sm` | 16 | Logo/ikon kotak kecil (48×48) |
+| `ClayRadius.md` | 24 | Kartu game/challenge, kotak dalam, tombol persegi |
+| `ClayRadius.lg` | 32 | Hero/featured card, kartu besar, ikon placeholder 112×112 |
+| `ClayRadius.pill` | 999 | Tombol pill, badge, chip subtitle |
+
+Aturan: elemen di dalam kartu harus memakai radius **≤** radius kartu induknya
+(mis. kotak dalam `md` di dalam hero `lg`).
+
+---
+
+## 7. Elevasi & Bayangan (Clay Depth)
+
+Efek clay dibuat oleh `ClaySurface` dari dua lapis:
+
+1. **Bayangan luar** (drop shadow)
+2. **Inner depth** (`ClayInnerShadowPainter`): gradien gelap di 24% bagian bawah + rim stroke 1.5–2.5dp di tepi bawah. **Tanpa highlight putih di atas.**
+
+### Bayangan luar berwarna (saat `shadowColor` diisi) — **direkomendasikan untuk kartu berwarna**
+
+Warna dasar = `Color.lerp(shadowColor, navy, 0.45)`
+
+| State | Lapis | Offset | Blur | Alpha |
+| --- | --- | --- | --- | --- |
+| Raised | Key | (0, 6) | 10 | 0.30 |
+| Raised | Ambient | (0, 12) | 20 | 0.16 |
+| Pressed | Key | (0, 3) | 6 | 0.28 |
+
+### Bayangan netral (`ClayElevation`)
+
+| State | Offset | Blur | Alpha (dari `c.shadow`) |
+| --- | --- | --- | --- |
+| Raised | (0,6) + (0,12) | 10 + 20 | 0.28 + 0.16 |
+| Pressed | (0,3) | 6 | 0.24 |
+| Circle (sphere) | (0,4) | 8 | 0.24 |
+
+**Aturan:**
+- Kartu berwarna → `shadowColor` = warna `Deep` dari keluarga kartunya.
+- Kotak putih di dalam kartu berwarna → `shadowColor` = warna `Deep` kartu induk (contoh: kotak pemain di hero memakai `lavenderDeep`).
+- **Jangan** memakai `BoxShadow` manual atau `Card`/`elevation` Material. Selalu `ClaySurface`.
+
+---
+
+## 8. Ukuran & Layout
+
+| Token `ClaySize` | Nilai | Kegunaan |
+| --- | --- | --- |
+| `minTouch` | 48 | Target sentuh minimum (otomatis di `ClayPressable`) |
+| `maxContentWidth` | 480 | Lebar maksimum konten layar |
+| `border` | 2 | Ketebalan border |
+| `cardMinHeight` | 132 | Tinggi minimum kartu |
+| `heroButtonHeight` | 44 | Tinggi tombol di hero |
+
+### Ukuran elemen yang dipakai di Home
+
+| Elemen | Ukuran |
+| --- | --- |
+| Logo app | 48×48, radius `sm`, ikon 24 |
+| Sphere kartu game | Ø48, ikon 24 |
+| Sphere kartu challenge | Ø44, ikon 22 |
+| Sphere pemain (hero) | Ø28, gap 8 (grid 2×2) |
+| Ikon play dalam tombol | lingkaran 20, ikon 14 |
+| Sphere placeholder | Ø56 + halo ring (+12), ikon 28 |
+
+### Shell layar standar
+
+Semua layar utama memakai kerangka yang sama dengan Home:
 
 ```dart
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<ClayColors>()!;
-    return Scaffold(
-      backgroundColor: c.background,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  HomeHeader(),                 SizedBox(height: 20),
-                  FeaturedGameCard(),           SizedBox(height: 20),
-                  SectionLabel('Pilih permainan'), SizedBox(height: 10),
-                  GameGrid(),                   SizedBox(height: 20),
-                  SectionTitle('Tantangan'),    SizedBox(height: 10),
-                  ChallengeRow(),
-                ],
-              ),
-            ),
+Scaffold(
+  backgroundColor: c.background,
+  body: SafeArea(
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: ClaySize.maxContentWidth),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          padding: const EdgeInsets.all(ClaySpace.s20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [ /* section-section */ ],
           ),
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
 ```
 
-Grid game: pakai `Wrap` atau `GridView.count(shrinkWrap: true, physics: NeverScrollableScrollPhysics(), crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 14)` dengan tinggi kartu mengikuti isi (bukan `childAspectRatio` tetap) agar aman di font scale besar. Alternatif paling aman: dua `Row` berisi `Expanded` + `IntrinsicHeight`.
+### Grid kartu responsif
+
+- 2 kolom, gap `s14`, lebar kartu = `(lebarTersedia - gap) / 2`.
+- Tinggi kartu = `max(lebarKartu × rasio, tinggiDasar × textScale)` sehingga ikut membesar saat font diperbesar.
+
+| Jenis | Rasio | Tinggi dasar |
+| --- | --- | --- |
+| Game card | 0.96 | 150 |
+| Challenge card | 0.90 | 144 |
+
+- Semua kartu dalam satu grid **harus berukuran identik** (sudah diuji di `test/home_screen_test.dart`).
 
 ---
 
-## 10. Checklist QA
+## 9. Motion & Animasi
 
-- [ ] Light dan dark mode sama-sama terbaca, border dan bayangan tetap kelihatan.
-- [ ] Tidak ada teks putih di atas amber atau sky blue.
-- [ ] Semua target sentuh ≥ 48dp (uji dengan Accessibility Scanner / Layout Inspector).
-- [ ] Tidak ada teks < 12sp.
-- [ ] Font scale 1,3×: tidak ada overflow, kartu membesar wajar.
-- [ ] Lebar 320dp dan 411dp: layout tetap rapi, tidak ada teks terpotong.
-- [ ] Efek tekan: mengecil, memantul balik, haptic ringan terasa.
-- [ ] Reduce motion aktif: tidak ada animasi scale/slide.
-- [ ] Badge "Party on" tidak bisa ditekan dan tidak masuk urutan fokus.
-- [ ] TalkBack membaca setiap kartu dengan label yang jelas dan urutan yang benar.
-- [ ] Semua route (`/ludo`, `/barricade`, `/handslap`, `/impostor`, `/spinwheel`, `/tod`) terhubung (boleh placeholder).
-- [ ] Tidak ada hex warna di dalam widget, semua lewat `ClayColors`.
+| Token `ClayDurations` | Nilai | Kegunaan |
+| --- | --- | --- |
+| `pressDown` | 120ms | Animasi tekan (curve `easeOutCubic`) |
+| `pressUp` | 240ms | Animasi lepas (curve `easeOutBack` — memantul) |
+| `entrance` | 460ms | Animasi masuk section |
+| `stagger` | 60ms | Delay antar section (`index × 60ms`) |
+| `route` | 240ms | Transisi halaman |
+
+### Press feedback (`ClayPressable`)
+- Skala 1.0 → 0.95, translasi Y 0 → 2.5dp, + `HapticFeedback.lightImpact()`.
+
+### Entrance (`EntranceAnimation`)
+- Fade (0–65% durasi, `easeOut`), slide Y 6% → 0, scale 0.97 → 1.0 (`easeOutBack`).
+- Bungkus setiap section top-level dengan `EntranceAnimation(index: n)` berurutan dari 0.
+
+### Transisi halaman (`AppRoutes.onGenerateRoute`)
+- Masuk: slide Y 12% → 0 + scale 0.88 → 1.0 (`easeOutBack`), latar fade-in.
+
+**Aturan wajib:** setiap animasi baru **harus** dimatikan bila
+`MediaQuery.disableAnimationsOf(context)` bernilai `true` (reduce motion).
 
 ---
 
-## 11. Tidak Dibawa dari Prototype
+## 10. Komponen Dasar (Clay Widgets)
 
-- Panel navigasi kiri dan tab pindah layar di atas ponsel
-- Badge "PDF HALAMAN" dan tombol tema di status bar
-- Hover scale (tidak ada di mobile)
-- Emoji sebagai ikon (diganti Material Symbols Rounded)
-- Warna tetap `#084594` / `#4B83DB` pada subtitle di prototype: untuk Flutter ikuti aturan 1.3 (light `royal`, dark `sky`)
+Lokasi: `lib/widgets/clay/`. **Gunakan komponen ini sebelum membuat yang baru.**
+
+### `ClaySurface`
+Permukaan clay dasar untuk semua kartu, tombol, badge, logo.
+
+| Prop | Default | Catatan |
+| --- | --- | --- |
+| `color` | wajib | Warna solid (dipakai jika `gradient` null) |
+| `gradient` | null | Gradien permukaan |
+| `shadowColor` | null | Isi dengan warna `Deep` untuk bayangan berwarna |
+| `radius` | `ClayRadius.md` | |
+| `padding` | zero | |
+| `pressed` | false | Bayangan versi ditekan |
+| `isCircle` | false | Bentuk lingkaran |
+| `width` / `height` | null | |
+
+### `ClayPressable`
+Pembungkus semua elemen interaktif: animasi tekan, haptic, min touch 48dp, semantik tombol.
+
+```dart
+ClayPressable(
+  onTap: () => Navigator.of(context).pushNamed(AppRoutes.xxx),
+  semanticLabel: AppStrings.xxxSemanticLabel,
+  builder: (context, pressed) => ClaySurface(pressed: pressed, ...),
+);
+```
+- **Jangan** memakai `GestureDetector`/`InkWell` langsung untuk elemen bergaya clay.
+- Selalu isi `semanticLabel`.
+
+### `ClaySphere`
+Bola clay untuk ikon fitur & token pemain. Warna ikon otomatis `navy` di atas `primary`/`sky`/`white`, selain itu `white`. `hasHaloRing: true` untuk ikon hero/placeholder.
+
+### `ClayBadge`
+Chip pill kecil (mis. "Game unggulan"). Latar putih + teks `navy` di atas kartu berwarna. Mendukung `leading` widget dan `excludeSemantics`.
+
+### `SectionLabel` & `SectionTitle` (`features/home/section_heading.dart`)
+| Komponen | Gaya | Kapan |
+| --- | --- | --- |
+| `SectionLabel` | `label`, UPPERCASE, `ink` @ 75% | Section utama berupa daftar pilihan ("PILIH PERMAINAN") |
+| `SectionTitle` | `title`, sentence case, `ink` | Section sekunder/tematik ("Tantangan") |
+
+> Jika dipakai di luar Home, pindahkan ke `lib/widgets/clay/`.
+
+### `EntranceAnimation`
+Animasi masuk ber-stagger; lihat [§9](#9-motion--animasi).
+
+---
+
+## 11. Anatomi Home Screen
+
+```
+┌──────────────────────────────────────┐
+│ [■] PLAYiT                           │  Header: logo royal 48×48 + headline + caption
+│     Clay Party Edition               │
+├──────────────────────────────────────┤
+│ ┌──────────────────────────────────┐ │  Featured card (radius lg, heroGradient)
+│ │ (Game unggulan)        ┌───────┐ │ │   - ClayBadge putih
+│ │ Mainkan Ludo           │ ●  ●  │ │ │   - headline
+│ │ (Main sekarang ▶)      │ ●  ●  │ │ │   - tombol pill coralDeep
+│ └──────────────────────────────────┘ │   - kotak putih radius md + 4 sphere pemain
+│                                      │
+│ PILIH PERMAINAN                      │  SectionLabel
+│ ┌──────────────┐  ┌──────────────┐   │
+│ │     (●)      │  │     (●)      │   │  Grid 2×2 GameCard (radius md)
+│ │    Ludo      │  │  Barricade   │   │
+│ │ (2-4 pemain) │  │ (2-4 pemain) │   │
+│ └──────────────┘  └──────────────┘   │
+│ ┌──────────────┐  ┌──────────────┐   │
+│ │  Hand Slap   │  │   Impostor   │   │
+│ └──────────────┘  └──────────────┘   │
+│                                      │
+│ Tantangan                            │  SectionTitle
+│ ┌──────────────┐  ┌──────────────┐   │  Row 2 ChallengeCard
+│ │  Spin Wheel  │  │ Truth or Dare│   │
+│ └──────────────┘  └──────────────┘   │
+└──────────────────────────────────────┘
+```
+
+| Section | `EntranceAnimation.index` | File |
+| --- | --- | --- |
+| Header | 0 | `home_header.dart` |
+| Featured card | 1 | `featured_game_card.dart` |
+| Pilih permainan | 2 | `game_card.dart` (`GameGrid`) |
+| Tantangan | 3 | `challenge_card.dart` (`ChallengeRow`) |
+
+---
+
+## 12. Pola Kartu
+
+### 12.1 Game / Challenge Card (kartu fitur standar)
+
+```
+┌───────────────────────┐  ClaySurface
+│         (●)           │   radius: md
+│       Sphere          │   gradient: <keluarga surface>
+│                       │   shadowColor: <warna Deep aksen>
+│        Judul          │   padding: h12 / v14
+│     ( subtitle )      │   Column spaceBetween, rata tengah
+└───────────────────────┘
+```
+
+| Bagian | Spesifikasi |
+| --- | --- |
+| Sphere | Game Ø48/ikon 24 · Challenge Ø44/ikon 22 · ikon putih · warna aksen |
+| Judul | `cardTitle` (game) / `cardTitleSm` (challenge), `c.ink`, 1 baris, ellipsis, rata tengah |
+| Jarak judul → chip | 6 |
+| Chip subtitle | Pill, latar `white` @ 65%, padding h10/v3, teks `caption` `c.ink`, 1 baris |
+| Interaksi | Seluruh kartu dibungkus `ClayPressable` dengan `semanticLabel` |
+
+Data kartu didefinisikan sebagai `const` list (`gameCardList`, `challengeCardList`) dengan data
+class (`GameCardData`, `ChallengeCardData`). **Tambah game baru = tambah satu entry data**, bukan
+membuat widget baru.
+
+### 12.2 Featured / Hero Card
+
+| Bagian | Spesifikasi |
+| --- | --- |
+| Container | `ClaySurface` radius `lg`, padding 20, `heroGradient`, `shadowColor: lavenderDeep` |
+| Kiri (Expanded) | `ClayBadge` → 12 → `headline` → 12 → tombol pill |
+| Jarak kiri ↔ kanan | 16 |
+| Kanan | Kotak putih radius `md`, padding 12, berisi ilustrasi/sphere |
+| Tombol pill | `coralDeep`, radius pill, padding h16/v10, teks `button` + lingkaran putih 20 berisi ikon play |
+| Interaksi | Seluruh kartu satu target `ClayPressable`; tombol di dalamnya ikut state `pressed` induk |
+
+---
+
+## 13. Konten & Copywriting
+
+- **Semua teks** di `AppStrings` (`lib/core/strings/app_strings.dart`). Dilarang string literal di widget.
+- Bahasa: **Bahasa Indonesia**; nama game boleh tetap bahasa Inggris (Ludo, Hand Slap, Truth or Dare).
+- Kapitalisasi: **sentence case** ("Main sekarang", "Game unggulan"). UPPERCASE hanya lewat `SectionLabel` (`toUpperCase()` di kode, string tetap sentence case).
+- **Tanpa emoji** (diverifikasi oleh unit test lewat `AppStrings.all`). Setiap string baru wajib ditambahkan ke `AppStrings.all`.
+- Subtitle jumlah pemain: format `"2-4 pemain"` / `"2 atau 4 pemain"`.
+- Label semantik: tulis angka rentang dengan kata ("2 sampai 4 pemain"), simpan dengan suffix `...SemanticLabel`.
+- Brand: selalu tulis **PLAYiT** (huruf `i` kecil).
+
+---
+
+## 14. Aksesibilitas
+
+Standar minimum yang wajib dipenuhi setiap layar:
+
+| Area | Aturan |
+| --- | --- |
+| Target sentuh | ≥ 48×48dp (otomatis via `ClayPressable.minTouchSize`) |
+| Kontras teks | ≥ 4.5:1 teks normal, ≥ 3:1 teks besar (≥ 18.66dp bold / 24dp) |
+| Kontras ikon bermakna | ≥ 3:1 terhadap latar |
+| Text scaling | Jangan kunci `textScaler`; tinggi kontainer teks harus ikut `textScale` (lihat rumus grid) |
+| Reduce motion | Hormati `MediaQuery.disableAnimationsOf` |
+| Semantik | Elemen interaktif punya label; ikon dekoratif tidak dibacakan |
+| Warna | Jangan menyampaikan informasi hanya dengan warna (mis. warna pemain + nama/nomor) |
+
+### Referensi kontras palet
+
+| Kombinasi | Rasio | Status |
+| --- | --- | --- |
+| `ink` di atas `background` / pastel `Light` | > 12:1 | ✅ |
+| `secondaryText` di atas `background` | ≈ 8:1 | ✅ |
+| `navy` di atas `primary` / `white` | > 9:1 | ✅ |
+| `white` di atas `royal` | ≈ 9:1 | ✅ |
+| `white` di atas `lavenderDeep` | ≈ 5:1 | ✅ |
+| `white` di atas `coralDeep` (tombol "Main sekarang") | ≈ 3.0:1 | ⚠️ Gagal untuk teks 14dp |
+| `white` di atas `amberDeep` | ≈ 2.6:1 | ⚠️ Hanya untuk ikon dekoratif |
+| `white` di atas `mintDeep` | ≈ 2.9:1 | ⚠️ Hanya untuk ikon dekoratif |
+
+> [!IMPORTANT]
+> Untuk tombol berteks putih, gunakan warna dengan kontras ≥ 4.5:1 terhadap putih.
+> Rekomendasi: tambahkan token `coralInk = Color(0xFFC2453F)` (≈ 5:1) untuk latar tombol,
+> atau pakai teks `navy` di atas `primary`.
+
+### Pengujian otomatis (disarankan untuk setiap layar baru)
+
+```dart
+final handle = tester.ensureSemantics();
+await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+await expectLater(tester, meetsGuideline(textContrastGuideline));
+handle.dispose();
+```
+
+Juga uji layout di lebar **320dp dengan text scale 1.3×** tanpa overflow (pola sudah ada di
+`test/home_screen_test.dart`).
+
+---
+
+## 15. Do & Don't
+
+| ✅ Do | ❌ Don't |
+| --- | --- |
+| `ClayText.title.copyWith(color: c.ink)` | `TextStyle(fontSize: 18, fontWeight: FontWeight.bold)` |
+| `const SizedBox(height: ClaySpace.s20)` | `const SizedBox(height: 22)` |
+| `BorderRadius.circular(ClayRadius.md)` | `BorderRadius.circular(20)` |
+| `ClaySurface(shadowColor: ClayColors.mintDeep, ...)` | `Card(elevation: 4)` / `BoxShadow` manual |
+| `ClayPressable(semanticLabel: ..., builder: ...)` | `GestureDetector(onTap: ...)` polos |
+| `Icons.casino_rounded` | `Icons.casino` / `Icons.casino_outlined` |
+| `Text(AppStrings.playNow)` | `Text('Main sekarang')` |
+| Gradien 3 stop `topLeft → bottomRight` | Gradien dengan highlight putih / glare |
+| Teks `c.ink` di atas pastel | Teks putih di atas pastel `Light`/`Mid` |
+| Kartu dalam grid ukurannya identik | Tinggi kartu berbeda-beda dalam satu baris |
+| Cek `disableAnimationsOf` di setiap animasi | Animasi yang tidak bisa dimatikan |
+
+---
+
+## 16. Checklist Sebelum Merge
+
+- [ ] Tidak ada warna hex, ukuran font, spacing, radius, atau durasi yang di-hardcode di widget.
+- [ ] Semua teks berasal dari `AppStrings` dan sudah ditambahkan ke `AppStrings.all`.
+- [ ] Layar memakai shell standar (§8) dengan `maxContentWidth` 480 dan padding 20.
+- [ ] Kartu/tombol memakai `ClaySurface` + `ClayPressable`.
+- [ ] Warna fitur baru sudah didaftarkan di tabel pemetaan (§3.5) dan konsisten di semua layar.
+- [ ] Section dibungkus `EntranceAnimation` dengan `index` berurutan.
+- [ ] Kontras teks ≥ 4.5:1; target sentuh ≥ 48dp; label semantik ada.
+- [ ] Tidak overflow di 320dp × text scale 1.3.
+- [ ] Animasi mati saat reduce motion aktif.
+- [ ] `flutter analyze` bersih dan `flutter test` lulus.
+
+---
+
+## 17. Catatan Inkonsistensi / Design Debt
+
+Temuan dari kode Home saat ini yang sebaiknya dirapikan agar sistem desain makin konsisten:
+
+| # | Temuan | Lokasi | Rekomendasi |
+| --- | --- | --- | --- |
+| 1 | Nama gradien tidak cocok dengan pemakai (Ludo memakai `handSlapGradient`, Barricade memakai `impostorGradient`, dst.) | `clay_colors.dart`, `game_card.dart`, `app_routes.dart` | Ganti nama berbasis warna: `peachGradient`, `coralGradient`, `mintGradient`, `skyGradient`, `lavenderGradient`, `butterGradient`. |
+| 2 | Keluarga `violet*` sebenarnya berwarna kuning butter/gold | `clay_colors.dart` | Ganti nama menjadi `butterLight/Mid/Deep`. |
+| 3 | `heroGradient` dan `spinWheelGradient` identik | `clay_colors.dart` | Satukan jadi `lavenderGradient`. |
+| 4 | Angka magic di luar token: `6`, `10`, `3` (chip & tombol), `48`, `28`, `20`, `14` (ukuran ikon/sphere) | `game_card.dart`, `challenge_card.dart`, `featured_game_card.dart`, `home_header.dart` | Tambahkan token `ClaySpace.s6`, `ClaySpace.s2`/`s3`, dan `ClaySize.sphereMd/sphereSm/iconMd`. |
+| 5 | Durasi transisi route hardcode 280/210ms, berbeda dari `ClayDurations.route` (240ms) | `app_routes.dart` | Pakai token; tambahkan `routeReverse` bila perlu. |
+| 6 | `GameCard` & `ChallengeCard` hampir identik (duplikasi) | `features/home/` | Buat satu `ClayFeatureCard` dengan parameter ukuran sphere & gaya judul. |
+| 7 | `ClayPressable` selalu memanggil `builder(context, false)`, jadi state `pressed` (bayangan pressed) tidak pernah tampil — hanya transform yang beranimasi | `clay_pressable.dart` | Tentukan perilaku resmi: hapus parameter `pressed` dari builder, atau teruskan state tekan yang sebenarnya. |
+| 8 | Teks putih di tombol `coralDeep` kontras ≈ 3:1 | `featured_game_card.dart` | Pakai token gelap baru (`coralInk`) atau teks `navy`. |
+| 9 | Label semantik mengandung kata "tombol" padahal `Semantics(button: true)` sudah mengumumkan peran; teks anak juga ikut dibacakan (dobel) | `app_strings.dart`, `clay_pressable.dart` | Hapus ", tombol" dari label dan tambahkan `excludeSemantics: true` pada `Semantics` di `ClayPressable`. |
+| 10 | `ClayPressable` berbasis `GestureDetector` sehingga tidak bisa difokus/diaktifkan via keyboard atau switch access | `clay_pressable.dart` | Bungkus dengan `FocusableActionDetector` (ActivateIntent) + indikator fokus. |
+| 11 | Hanya ada light mode | `clay_colors.dart`, `app_theme.dart` | Jika dark mode direncanakan, tambahkan `ClayColors.dark` dan cek ulang semua kontras. |
+| 12 | `SectionLabel`/`SectionTitle` berada di folder fitur Home | `features/home/section_heading.dart` | Pindahkan ke `widgets/clay/` saat dipakai layar lain. |
+| 13 | Font `PlusJakartaSans` & `JetBrainsMono` terdaftar tapi tidak dipakai | `pubspec.yaml` | Hapus atau definisikan perannya di `ClayText` (mis. angka skor → JetBrainsMono). |
+

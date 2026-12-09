@@ -1,0 +1,1042 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../theme/clay_colors.dart';
+import '../../../theme/clay_tokens.dart';
+import '../../../widgets/clay/clay_surface.dart';
+import '../logic/ludo_logic.dart';
+import '../models/ludo_board_data.dart';
+import '../models/ludo_models.dart';
+import 'ludo_color_theme.dart';
+import 'ludo_token_piece.dart';
+
+/// Komponen tampilan papan Ludo 15x15 responsif bergaya matte bone-white:
+/// - 4 markas sudut 6x6 bermotif jam pasir diagonal (segitiga atas & bawah berwarna).
+/// - 4 jalur lengan 3x6 dengan lajur akhir 5 petak menyatu ke segitiga rumah tengah 3x3.
+/// - 4 petak awal berwarna dengan panah arah putih dan 4 petak bintang aman berwarna.
+/// - Garis aksen tepi papan, dipadukan dengan interaksi bidak & animasi `LudoBoardData`.
+class LudoBoard extends StatelessWidget {
+  const LudoBoard({
+    super.key,
+    required this.state,
+    required this.validTokenIds,
+    required this.onTokenTap,
+    this.moveStepDuration = const Duration(milliseconds: 170),
+    this.captureReturnStepDuration = const Duration(milliseconds: 45),
+    this.captureReturnYardDuration = const Duration(milliseconds: 180),
+  });
+
+  final LudoGameState state;
+  final Set<String> validTokenIds;
+  final ValueChanged<String> onTokenTap;
+  final Duration moveStepDuration;
+  final Duration captureReturnStepDuration;
+  final Duration captureReturnYardDuration;
+
+  /// Rasio margin bingkai luar terhadap lebar papan dalam.
+  static const double _outerMarginRatio = 0.022;
+
+  /// Palet permukaan papan bergaya matte bone-white.
+  static const Color _boardSurface = Color(0xFFF9F6EE);
+  static const Color _boardOuterRim = Color(0xFFEAE4D7);
+  static const Color _boardLine = Color(0xFF473E3A);
+  static const Color _arrowColor = Color(0xFFFFFCF7);
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    // Kelompokkan bidak berdasarkan petak agar tumpukan / blokade tergambar rapi.
+    // Bidak yang sedang melangkah/mundur dipisahkan agar bidak diam yang dilewati
+    // tidak ikut berubah ukuran atau bergeser selama animasi berlangsung.
+    final isAnimatingMove =
+        state.phase == LudoPhase.animating && state.movingTokenId != null;
+    final groupedTokens = <String, List<LudoToken>>{};
+    for (final token in state.tokens) {
+      final String key;
+      if (isAnimatingMove && token.id == state.movingTokenId) {
+        key = 'MOVING_${token.id}';
+      } else if (token.isInYard) {
+        key = 'YARD_${token.id}';
+      } else if (token.isOnTrack) {
+        key = 'TRACK_${token.absolutePosition}';
+      } else if (token.isInHomeColumn) {
+        key = 'HOME_${token.color.name}_${token.position}';
+      } else {
+        key = 'FINISH_${token.color.name}';
+      }
+      groupedTokens.putIfAbsent(key, () => <LudoToken>[]).add(token);
+    }
+
+    return AspectRatio(
+      aspectRatio: 1.0,
+      child: ClaySurface(
+        color: _boardOuterRim,
+        shadowColor: ClayColors.navy,
+        radius: ClayRadius.lg,
+        padding: const EdgeInsets.all(ClaySpace.s4),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final boardSide = constraints.maxWidth;
+            final margin = boardSide * _outerMarginRatio;
+            final gridSide = boardSide - (margin * 2);
+            final cellSize = gridSide / LudoBoardData.gridSize;
+
+            return Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                // 1. Lapisan papan statis matte bone-white ter-cache oleh RepaintBoundary
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(ClayRadius.md),
+                  child: const RepaintBoundary(
+                    child: CustomPaint(
+                      isComplex: true,
+                      willChange: false,
+                      painter: _LudoBoardPainter(
+                        outerMarginRatio: _outerMarginRatio,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 2. Bidak pemain interaktif (GPU-composited, tanpa relayout Stack per frame)
+                ..._buildAllTokenWidgets(
+                  groupedTokens: groupedTokens,
+                  margin: margin,
+                  cellSize: cellSize,
+                  reduceMotion: reduceMotion,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildAllTokenWidgets({
+    required Map<String, List<LudoToken>> groupedTokens,
+    required double margin,
+    required double cellSize,
+    required bool reduceMotion,
+  }) {
+    final entries = <_TokenRenderEntry>[];
+
+    for (final group in groupedTokens.values) {
+      final count = group.length;
+      final isMultiToken = count >= 2;
+
+      final colorCounts = <LudoColor, int>{};
+      for (final t in group) {
+        if (t.isOnTrack) {
+          colorCounts[t.color] = (colorCounts[t.color] ?? 0) + 1;
+        }
+      }
+      final hasBlockade = colorCounts.values.any((c) => c >= 2);
+
+      // Urutkan konsisten di dalam grup agar offset tidak melompat-lompat
+      final sortedGroup = List<LudoToken>.from(group)
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+      for (var i = 0; i < sortedGroup.length; i++) {
+        final token = sortedGroup[i];
+        final isValid = validTokenIds.contains(token.id);
+        final isMoving = state.movingTokenId == token.id;
+        final (centerRow, centerCol) = LudoBoardData.tokenBoardPosition(token);
+
+        double dx = 0;
+        double dy = 0;
+        if (count > 1) {
+          const offsets = [
+            (-0.21, -0.21),
+            (0.21, -0.21),
+            (-0.21, 0.21),
+            (0.21, 0.21),
+          ];
+          final (ox, oy) = offsets[i % offsets.length];
+          dx = ox * cellSize;
+          dy = oy * cellSize;
+        }
+
+        final tokenDiameter = token.isInYard
+            ? cellSize * 1.24
+            : (count > 1 ? cellSize * 0.92 : cellSize * 1.10);
+
+        // Perbesar area sentuh untuk bidak yang valid tanpa mengubah ukuran visual
+        final hitBoxSize = isValid
+            ? math.max(tokenDiameter, cellSize * 1.45)
+            : tokenDiameter;
+
+        final left = margin + (centerCol * cellSize) + dx - (hitBoxSize / 2);
+        final top = margin + (centerRow * cellSize) + dy - (hitBoxSize / 2);
+
+        final zPriority = isMoving ? 2 : (isValid ? 1 : 0);
+
+        entries.add(
+          _TokenRenderEntry(
+            token: token,
+            targetOffset: Offset(left, top),
+            hitBoxSize: hitBoxSize,
+            tokenDiameter: tokenDiameter,
+            isValid: isValid,
+            isMoving: isMoving,
+            isMultiToken: isMultiToken,
+            isBlockade: hasBlockade && (colorCounts[token.color] ?? 0) >= 2,
+            zPriority: zPriority,
+          ),
+        );
+      }
+    }
+
+    // Bidak bergerak selalu di lapisan paling atas, diikuti bidak valid
+    entries.sort((a, b) {
+      final cmp = a.zPriority.compareTo(b.zPriority);
+      if (cmp != 0) return cmp;
+      return a.token.id.compareTo(b.token.id);
+    });
+
+    return [
+      for (final entry in entries)
+        Positioned.fill(
+          key: ValueKey('token_layer_${entry.token.id}'),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: _AnimatedBoardToken(
+              token: entry.token,
+              targetOffset: entry.targetOffset,
+              hitBoxSize: entry.hitBoxSize,
+              tokenDiameter: entry.tokenDiameter,
+              cellSize: cellSize,
+              isValid: entry.isValid,
+              isMoving: entry.isMoving,
+              isMultiToken: entry.isMultiToken,
+              isBlockade: entry.isBlockade,
+              reduceMotion: reduceMotion,
+              moveStepDuration: moveStepDuration,
+              captureReturnStepDuration: captureReturnStepDuration,
+              captureReturnYardDuration: captureReturnYardDuration,
+              onTap: entry.isValid ? () => onTokenTap(entry.token.id) : null,
+            ),
+          ),
+        ),
+    ];
+  }
+}
+
+class _TokenRenderEntry {
+  const _TokenRenderEntry({
+    required this.token,
+    required this.targetOffset,
+    required this.hitBoxSize,
+    required this.tokenDiameter,
+    required this.isValid,
+    required this.isMoving,
+    required this.isMultiToken,
+    required this.isBlockade,
+    required this.zPriority,
+  });
+
+  final LudoToken token;
+  final Offset targetOffset;
+  final double hitBoxSize;
+  final double tokenDiameter;
+  final bool isValid;
+  final bool isMoving;
+  final bool isMultiToken;
+  final bool isBlockade;
+  final int zPriority;
+}
+
+class _LudoBoardPainter extends CustomPainter {
+  const _LudoBoardPainter({required this.outerMarginRatio});
+
+  final double outerMarginRatio;
+
+  /// Pemetaan warna bintang aman di tiap lengan (mengikuti `LudoBoardData.starSafeSquares`).
+  static const Map<int, LudoColor> _starColors = {
+    8: LudoColor.green,
+    21: LudoColor.yellow,
+    34: LudoColor.blue,
+    47: LudoColor.red,
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final side = size.shortestSide;
+    final margin = side * outerMarginRatio;
+    final gridRect = Rect.fromLTWH(
+      margin,
+      margin,
+      side - (margin * 2),
+      side - (margin * 2),
+    );
+    final cellSize = gridRect.width / LudoBoardData.gridSize;
+    final strokeW = (cellSize * 0.042).clamp(0.75, 1.35);
+
+    // 1. Latar dasar papan matte bone-white
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = LudoBoard._boardSurface,
+    );
+
+    // 2. Aksen garis warna tipis di tepi bingkai luar papan
+    _paintOuterEdgeAccents(canvas, size, margin);
+
+    final linePaint = Paint()
+      ..color = LudoBoard._boardLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeW;
+
+    // 3. Warnai petak start (panah) & 5 petak lajur akhir (home column) keempat warna
+    for (final entry in LudoBoardData.startSquareOwners.entries) {
+      final (r, c) = LudoBoardData.sharedTrackCoordinates[entry.key];
+      canvas.drawRect(
+        _cellRect(gridRect, cellSize, r, c),
+        Paint()..color = entry.value.primaryColor,
+      );
+    }
+    for (final entry in LudoBoardData.homeColumns.entries) {
+      final fillPaint = Paint()..color = entry.key.primaryColor;
+      for (final (r, c) in entry.value) {
+        canvas.drawRect(_cellRect(gridRect, cellSize, r, c), fillPaint);
+      }
+    }
+
+    // 4. Garis grid untuk keempat lengan jalur (3x6 masing-masing)
+    _paintArmGrid(
+      canvas,
+      gridRect,
+      cellSize,
+      linePaint,
+      startRow: 0,
+      rows: 6,
+      startCol: 6,
+      cols: 3,
+    );
+    _paintArmGrid(
+      canvas,
+      gridRect,
+      cellSize,
+      linePaint,
+      startRow: 9,
+      rows: 6,
+      startCol: 6,
+      cols: 3,
+    );
+    _paintArmGrid(
+      canvas,
+      gridRect,
+      cellSize,
+      linePaint,
+      startRow: 6,
+      rows: 3,
+      startCol: 0,
+      cols: 6,
+    );
+    _paintArmGrid(
+      canvas,
+      gridRect,
+      cellSize,
+      linePaint,
+      startRow: 6,
+      rows: 3,
+      startCol: 9,
+      cols: 6,
+    );
+
+    // 5. Empat markas sudut 6x6 dengan motif jam pasir diagonal
+    for (final entry in LudoBoardData.yardOrigins.entries) {
+      final (startRow, startCol) = entry.value;
+      _paintCornerBase(
+        canvas,
+        gridRect,
+        cellSize,
+        startRow,
+        startCol,
+        entry.key,
+        linePaint,
+      );
+    }
+
+    // 6. Kotak rumah tengah 3x3 dibagi 4 segitiga warna menyatu ke masing-masing home column
+    _paintCenterFinish(canvas, gridRect, cellSize, linePaint);
+
+    // 7. Ikon panah putih di 4 petak start & ikon bintang 5 sudut berwarna di 4 petak aman
+    for (final entry in LudoBoardData.startSquareArrows.entries) {
+      final (r, c) = LudoBoardData.sharedTrackCoordinates[entry.key];
+      _paintStartArrow(
+        canvas,
+        _cellRect(gridRect, cellSize, r, c),
+        entry.value,
+      );
+    }
+    for (final starAbs in LudoBoardData.starSafeSquares) {
+      final (r, c) = LudoBoardData.sharedTrackCoordinates[starAbs];
+      final starColor =
+          _starColors[starAbs]?.primaryColor ?? LudoBoard._boardLine;
+      _paintStar(canvas, _cellRect(gridRect, cellSize, r, c), starColor);
+    }
+
+    // 8. Garis tepi terluar grid 15x15 agar tegas dan presisi
+    final outerBorderPaint = Paint()
+      ..color = LudoBoard._boardLine
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeW * 1.15;
+    canvas.drawRect(gridRect, outerBorderPaint);
+  }
+
+  Rect _cellRect(Rect gridRect, double cellSize, int row, int col) {
+    return Rect.fromLTWH(
+      gridRect.left + (col * cellSize),
+      gridRect.top + (row * cellSize),
+      cellSize,
+      cellSize,
+    );
+  }
+
+  void _paintArmGrid(
+    Canvas canvas,
+    Rect gridRect,
+    double cellSize,
+    Paint linePaint, {
+    required int startRow,
+    required int rows,
+    required int startCol,
+    required int cols,
+  }) {
+    final left = gridRect.left + (startCol * cellSize);
+    final top = gridRect.top + (startRow * cellSize);
+    final width = cols * cellSize;
+    final height = rows * cellSize;
+
+    for (var c = 0; c <= cols; c++) {
+      final x = left + (c * cellSize);
+      canvas.drawLine(Offset(x, top), Offset(x, top + height), linePaint);
+    }
+    for (var r = 0; r <= rows; r++) {
+      final y = top + (r * cellSize);
+      canvas.drawLine(Offset(left, y), Offset(left + width, y), linePaint);
+    }
+  }
+
+  void _paintCornerBase(
+    Canvas canvas,
+    Rect gridRect,
+    double cellSize,
+    int startRow,
+    int startCol,
+    LudoColor color,
+    Paint linePaint,
+  ) {
+    final baseRect = Rect.fromLTWH(
+      gridRect.left + (startCol * cellSize),
+      gridRect.top + (startRow * cellSize),
+      LudoBoardData.yardSpan * cellSize,
+      LudoBoardData.yardSpan * cellSize,
+    );
+
+    // Latar bone-white penuh untuk kotak 6x6 agar ada jarak bingkai bersih dari jalur
+    canvas.drawRect(baseRect, Paint()..color = LudoBoard._boardSurface);
+
+    // Bingkai dalam motif jam pasir diagonal
+    final inset = cellSize * 0.28;
+    final inner = baseRect.deflate(inset);
+    final center = inner.center;
+    final colorPaint = Paint()..color = color.primaryColor;
+
+    // Segitiga atas (berwarna)
+    final topTriangle = Path()
+      ..moveTo(inner.left, inner.top)
+      ..lineTo(inner.right, inner.top)
+      ..lineTo(center.dx, center.dy)
+      ..close();
+    canvas.drawPath(topTriangle, colorPaint);
+
+    // Segitiga bawah (berwarna)
+    final bottomTriangle = Path()
+      ..moveTo(inner.left, inner.bottom)
+      ..lineTo(inner.right, inner.bottom)
+      ..lineTo(center.dx, center.dy)
+      ..close();
+    canvas.drawPath(bottomTriangle, colorPaint);
+
+    // Garis tepi kotak motif jam pasir
+    canvas.drawRect(inner, linePaint);
+
+    // Lingkaran penanda slot tipis untuk keempat posisi pion di markas
+    final slots = LudoBoardData.yardSlotCenters(color);
+    final slotRadius = cellSize * 0.50;
+    for (var i = 0; i < slots.length; i++) {
+      final (slotRow, slotCol) = slots[i];
+      final slotCenter = Offset(
+        gridRect.left + (slotCol * cellSize),
+        gridRect.top + (slotRow * cellSize),
+      );
+      // Slot indeks 0 & 2 berada di segitiga berwarna -> ring bone-white lembut
+      // Slot indeks 1 & 3 berada di segitiga bone-white -> ring warna pemain lembut
+      final isOnColoredTriangle = i == 0 || i == 2;
+      final ringPaint = Paint()
+        ..color = isOnColoredTriangle
+            ? LudoBoard._boardSurface.withValues(alpha: 0.48)
+            : color.primaryColor.withValues(alpha: 0.26)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (cellSize * 0.055).clamp(0.9, 1.8);
+      canvas.drawCircle(slotCenter, slotRadius, ringPaint);
+    }
+  }
+
+  void _paintCenterFinish(
+    Canvas canvas,
+    Rect gridRect,
+    double cellSize,
+    Paint linePaint,
+  ) {
+    final centerRect = Rect.fromLTWH(
+      gridRect.left + (6 * cellSize),
+      gridRect.top + (6 * cellSize),
+      3 * cellSize,
+      3 * cellSize,
+    );
+    final center = centerRect.center;
+
+    // Segitiga Kiri (Biru) — menyatu dengan home column lengan kiri
+    final leftTri = Path()
+      ..moveTo(centerRect.left, centerRect.top)
+      ..lineTo(center.dx, center.dy)
+      ..lineTo(centerRect.left, centerRect.bottom)
+      ..close();
+    canvas.drawPath(leftTri, Paint()..color = LudoColor.blue.primaryColor);
+
+    // Segitiga Atas (Merah) — menyatu dengan home column lengan atas
+    final topTri = Path()
+      ..moveTo(centerRect.left, centerRect.top)
+      ..lineTo(centerRect.right, centerRect.top)
+      ..lineTo(center.dx, center.dy)
+      ..close();
+    canvas.drawPath(topTri, Paint()..color = LudoColor.red.primaryColor);
+
+    // Segitiga Kanan (Hijau) — menyatu dengan home column lengan kanan
+    final rightTri = Path()
+      ..moveTo(centerRect.right, centerRect.top)
+      ..lineTo(centerRect.right, centerRect.bottom)
+      ..lineTo(center.dx, center.dy)
+      ..close();
+    canvas.drawPath(rightTri, Paint()..color = LudoColor.green.primaryColor);
+
+    // Segitiga Bawah (Kuning) — menyatu dengan home column lengan bawah
+    final bottomTri = Path()
+      ..moveTo(centerRect.left, centerRect.bottom)
+      ..lineTo(center.dx, center.dy)
+      ..lineTo(centerRect.right, centerRect.bottom)
+      ..close();
+    canvas.drawPath(bottomTri, Paint()..color = LudoColor.yellow.primaryColor);
+
+    // Garis diagonal & tepi kotak tengah
+    canvas.drawLine(centerRect.topLeft, centerRect.bottomRight, linePaint);
+    canvas.drawLine(centerRect.topRight, centerRect.bottomLeft, linePaint);
+    canvas.drawRect(centerRect, linePaint);
+  }
+
+  void _paintStartArrow(
+    Canvas canvas,
+    Rect cellRect,
+    LudoArrowDirection direction,
+  ) {
+    final angle = switch (direction) {
+      LudoArrowDirection.right => 0.0,
+      LudoArrowDirection.down => math.pi / 2,
+      LudoArrowDirection.left => math.pi,
+      LudoArrowDirection.up => -math.pi / 2,
+    };
+
+    final arrowPaint = Paint()
+      ..color = LudoBoard._arrowColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (cellRect.width * 0.11).clamp(1.4, 2.8)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final r = cellRect.width * 0.27;
+    canvas.save();
+    canvas.translate(cellRect.center.dx, cellRect.center.dy);
+    canvas.rotate(angle);
+
+    canvas.drawLine(Offset(-r, 0), Offset(r, 0), arrowPaint);
+    final head = Path()
+      ..moveTo(r * 0.25, -r * 0.68)
+      ..lineTo(r, 0)
+      ..lineTo(r * 0.25, r * 0.68);
+    canvas.drawPath(head, arrowPaint);
+
+    canvas.restore();
+  }
+
+  void _paintStar(Canvas canvas, Rect cellRect, Color starColor) {
+    final center = cellRect.center;
+    final outerRadius = cellRect.width * 0.34;
+    final innerRadius = cellRect.width * 0.155;
+    const points = 5;
+
+    final path = Path();
+    for (var i = 0; i < points * 2; i++) {
+      final radius = i.isEven ? outerRadius : innerRadius;
+      final angle = -math.pi / 2 + (i * math.pi / points);
+      final x = center.dx + (math.cos(angle) * radius);
+      final y = center.dy + (math.sin(angle) * radius);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    path.close();
+
+    canvas.drawPath(path, Paint()..color = starColor);
+  }
+
+  /// Menggambar aksen strip warna dekoratif tipis di sisi terluar bingkai papan.
+  void _paintOuterEdgeAccents(Canvas canvas, Size size, double margin) {
+    final side = size.shortestSide;
+    final thickness = (margin * 0.30).clamp(2.0, 4.5);
+    final segLen = side * 0.085;
+    final positions = [0.11, 0.455, 0.80];
+
+    // Sisi atas: aksen Biru (kiri-atas) & Merah (kanan-atas)
+    for (var i = 0; i < positions.length; i++) {
+      final color = i == 0
+          ? LudoColor.blue.primaryColor
+          : LudoColor.red.primaryColor;
+      canvas.drawRect(
+        Rect.fromLTWH(side * positions[i], 0, segLen, thickness),
+        Paint()..color = color.withValues(alpha: 0.85),
+      );
+    }
+    // Sisi kanan: aksen Merah (kanan-atas) & Hijau (kanan-bawah)
+    for (var i = 0; i < positions.length; i++) {
+      final color = i == 0
+          ? LudoColor.red.primaryColor
+          : LudoColor.green.primaryColor;
+      canvas.drawRect(
+        Rect.fromLTWH(side - thickness, side * positions[i], thickness, segLen),
+        Paint()..color = color.withValues(alpha: 0.85),
+      );
+    }
+    // Sisi bawah: aksen Kuning (kiri-bawah) & Hijau (kanan-bawah)
+    for (var i = 0; i < positions.length; i++) {
+      final color = i == 2
+          ? LudoColor.green.primaryColor
+          : LudoColor.yellow.primaryColor;
+      canvas.drawRect(
+        Rect.fromLTWH(side * positions[i], side - thickness, segLen, thickness),
+        Paint()..color = color.withValues(alpha: 0.85),
+      );
+    }
+    // Sisi kiri: aksen Biru (kiri-atas) & Kuning (kiri-bawah)
+    for (var i = 0; i < positions.length; i++) {
+      final color = i == 2
+          ? LudoColor.yellow.primaryColor
+          : LudoColor.blue.primaryColor;
+      canvas.drawRect(
+        Rect.fromLTWH(0, side * positions[i], thickness, segLen),
+        Paint()..color = color.withValues(alpha: 0.85),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LudoBoardPainter oldDelegate) =>
+      oldDelegate.outerMarginRatio != outerMarginRatio;
+}
+
+/// Komponen animasi bidak teroptimasi menggunakan satu [AnimationController]
+/// yang dapat digunakan ulang (tanpa re-alokasi per langkah) dan [Transform.translate]
+/// agar pergerakan bidak diproses langsung oleh GPU tanpa memicu relayout [Stack].
+class _AnimatedBoardToken extends StatefulWidget {
+  const _AnimatedBoardToken({
+    required this.token,
+    required this.targetOffset,
+    required this.hitBoxSize,
+    required this.tokenDiameter,
+    required this.cellSize,
+    required this.isValid,
+    required this.isMoving,
+    required this.isMultiToken,
+    required this.isBlockade,
+    required this.reduceMotion,
+    required this.moveStepDuration,
+    required this.captureReturnStepDuration,
+    required this.captureReturnYardDuration,
+    required this.onTap,
+  });
+
+  final LudoToken token;
+  final Offset targetOffset;
+  final double hitBoxSize;
+  final double tokenDiameter;
+  final double cellSize;
+  final bool isValid;
+  final bool isMoving;
+  final bool isMultiToken;
+  final bool isBlockade;
+  final bool reduceMotion;
+  final Duration moveStepDuration;
+  final Duration captureReturnStepDuration;
+  final Duration captureReturnYardDuration;
+  final VoidCallback? onTap;
+
+  @override
+  State<_AnimatedBoardToken> createState() => _AnimatedBoardTokenState();
+}
+
+class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
+    with TickerProviderStateMixin {
+  late final AnimationController _moveController;
+  late final AnimationController _starBurstController;
+  late final Listenable _combinedAnimation;
+
+  late Offset _fromOffset;
+  late Offset _toOffset;
+  Curve _moveCurve = Curves.linear;
+  double _hopHeight = 0.0;
+  bool _isHopping = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromOffset = widget.targetOffset;
+    _toOffset = widget.targetOffset;
+    _moveController = AnimationController(
+      vsync: this,
+      duration: widget.moveStepDuration > Duration.zero
+          ? widget.moveStepDuration
+          : const Duration(milliseconds: 1),
+      value: 1.0,
+    );
+    _starBurstController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+      value: 1.0,
+    );
+    _combinedAnimation = Listenable.merge([
+      _moveController,
+      _starBurstController,
+    ]);
+  }
+
+  Offset _currentInterpolatedOffset() {
+    final t = _moveCurve.transform(_moveController.value);
+    return Offset.lerp(_fromOffset, _toOffset, t)!;
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedBoardToken oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final sizeChanged = (widget.cellSize - oldWidget.cellSize).abs() > 0.01;
+    final positionChanged = widget.token.position != oldWidget.token.position;
+    final offsetChanged = (widget.targetOffset - _toOffset).distanceSquared > 0.01;
+
+    // Pendaratan pada petak aman (bintang/start) memicu efek kilau cincin emas singkat (finite)
+    if (!widget.reduceMotion &&
+        oldWidget.isMoving &&
+        !widget.isMoving &&
+        widget.token.absolutePosition != null &&
+        LudoLogic.isSafeSquare(widget.token.absolutePosition!)) {
+      _starBurstController.forward(from: 0.0);
+    }
+
+    if (widget.reduceMotion ||
+        widget.moveStepDuration <= Duration.zero ||
+        sizeChanged) {
+      _fromOffset = widget.targetOffset;
+      _toOffset = widget.targetOffset;
+      _hopHeight = 0.0;
+      _isHopping = false;
+      _moveController.value = 1.0;
+      return;
+    }
+
+    if (positionChanged || offsetChanged) {
+      _fromOffset = _currentInterpolatedOffset();
+      _toOffset = widget.targetOffset;
+
+      final isRetreatStep = oldWidget.token.isOnTrack &&
+          widget.token.isOnTrack &&
+          widget.token.position < oldWidget.token.position;
+      final isCapturedReturn =
+          oldWidget.token.isOnTrack && widget.token.isInYard;
+      final isYardExit =
+          oldWidget.token.isInYard && widget.token.isOnTrack;
+
+      if (isRetreatStep) {
+        _moveController.duration = widget.captureReturnStepDuration > Duration.zero
+            ? widget.captureReturnStepDuration
+            : const Duration(milliseconds: 1);
+        _moveCurve = Curves.linear;
+        _hopHeight = widget.cellSize * 0.14;
+        _isHopping = true;
+      } else if (isCapturedReturn) {
+        _moveController.duration = widget.captureReturnYardDuration > Duration.zero
+            ? widget.captureReturnYardDuration
+            : const Duration(milliseconds: 180);
+        _moveCurve = Curves.easeOutCubic;
+        _hopHeight = widget.cellSize * 0.42;
+        _isHopping = true;
+      } else if (isYardExit) {
+        final exitMs = (widget.moveStepDuration.inMilliseconds * 1.25)
+            .round()
+            .clamp(160, 260);
+        _moveController.duration = Duration(milliseconds: exitMs);
+        _moveCurve = Curves.easeOutCubic;
+        _hopHeight = widget.cellSize * 0.50;
+        _isHopping = true;
+      } else if (widget.isMoving && positionChanged) {
+        _moveController.duration = widget.moveStepDuration;
+        // Kecepatan horizontal konstan (linear) dipadukan dengan busur lompatan
+        // vertikal sinus agar perpindahan antar kotak mengalir mulus tanpa jeda.
+        _moveCurve = Curves.linear;
+        _hopHeight = widget.cellSize * 0.34;
+        _isHopping = true;
+      } else {
+        // Pergeseran mikro saat berbagi petak dengan bidak lain (tanpa lompatan)
+        _moveController.duration = const Duration(milliseconds: 200);
+        _moveCurve = Curves.easeOutCubic;
+        _hopHeight = 0.0;
+        _isHopping = false;
+      }
+
+      _moveController.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _moveController.dispose();
+    _starBurstController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildTokenVisual() {
+    final token = widget.token;
+    final tokenDiameter = widget.tokenDiameter;
+    final auraDiameter = tokenDiameter * 1.28;
+    final auraPad = (auraDiameter - tokenDiameter) / 2;
+
+    final Widget tokenPiece = LudoTokenPiece(
+      color: token.color,
+      size: tokenDiameter,
+      isSelectable: widget.isValid,
+      isBlockade: widget.isBlockade,
+      isHighlighted: widget.isMultiToken,
+    );
+
+    final Widget tokenWithAura = widget.isMultiToken
+        ? SizedBox(
+            width: tokenDiameter,
+            height: tokenDiameter,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: -auraPad,
+                  top: -auraPad,
+                  width: auraDiameter,
+                  height: auraDiameter,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: token.color.primaryColor.withValues(alpha: 0.22),
+                        border: Border.all(
+                          color: widget.isValid
+                              ? ClayColors.navy
+                              : ClayColors.white,
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: token.color.primaryColor
+                                .withValues(alpha: 0.28),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                tokenPiece,
+              ],
+            ),
+          )
+        : tokenPiece;
+
+    return AnimatedScale(
+      scale: widget.isValid ? 1.18 : (widget.isMoving ? 1.06 : 1.0),
+      duration: widget.reduceMotion ? Duration.zero : ClayDurations.pressUp,
+      curve: Curves.easeOutBack,
+      child: tokenWithAura,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokenVisual = _buildTokenVisual();
+    final showStepHopKey = widget.isMoving &&
+        !widget.reduceMotion &&
+        widget.moveStepDuration > Duration.zero;
+
+    return AnimatedBuilder(
+      animation: _combinedAnimation,
+      child: tokenVisual,
+      builder: (context, builtVisual) {
+        final t = _moveController.value;
+        final offset = _currentInterpolatedOffset();
+        final isActiveHop = _isHopping && t < 1.0 && _hopHeight > 0.0;
+        final hop = isActiveHop ? math.sin(t * math.pi) : 0.0;
+
+        // Squash & stretch clay ringan saat lepas landas dan mendarat
+        final stretch = hop * 0.14;
+        final squashWave = isActiveHop
+            ? math.sin(t * math.pi * 2.0) * (1.0 - hop) * 0.045
+            : 0.0;
+        final scaleX = 1.0 + stretch - squashWave;
+        final scaleY = 1.0 + stretch + squashWave;
+
+        final starT = _starBurstController.value;
+        final showStarBurst = starT < 1.0 && !widget.reduceMotion;
+
+        Widget tokenBody = builtVisual!;
+        if (isActiveHop || showStepHopKey) {
+          final hopStack = Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: Center(
+                    child: CustomPaint(
+                      size: Size(
+                        widget.tokenDiameter * 0.74,
+                        widget.tokenDiameter * 0.22,
+                      ),
+                      painter: _HopShadowPainter(hop: hop),
+                    ),
+                  ),
+                ),
+              ),
+              Transform.translate(
+                offset: Offset(0, -hop * _hopHeight),
+                child: Transform(
+                  alignment: Alignment.bottomCenter,
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1.0),
+                  child: builtVisual,
+                ),
+              ),
+            ],
+          );
+
+          tokenBody = showStepHopKey
+              ? KeyedSubtree(
+                  key: ValueKey('hop_${widget.token.id}_${widget.token.position}'),
+                  child: hopStack,
+                )
+              : hopStack;
+        }
+
+        if (showStarBurst) {
+          final burstCurve = Curves.easeOutCubic.transform(starT);
+          tokenBody = Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              IgnorePointer(
+                child: CustomPaint(
+                  size: Size.square(widget.tokenDiameter * 1.8),
+                  painter: _StarBurstRingPainter(progress: burstCurve),
+                ),
+              ),
+              tokenBody,
+            ],
+          );
+        }
+
+        return Transform.translate(
+          offset: offset,
+          child: RepaintBoundary(
+            child: SizedBox(
+              key: ValueKey('board_token_${widget.token.id}'),
+              width: widget.hitBoxSize,
+              height: widget.hitBoxSize,
+              child: Semantics(
+                button: widget.isValid,
+                label: 'Bidak ${widget.token.color.label.toLowerCase()}',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTap,
+                  child: Center(child: tokenBody),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Painter bayangan pijakan bidak saat melompat tanpa memicu relayout per frame.
+class _HopShadowPainter extends CustomPainter {
+  const _HopShadowPainter({required this.hop});
+
+  final double hop;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = (1.0 - (hop * 0.35)).clamp(0.55, 1.0);
+    final alpha = (0.24 - (hop * 0.12)).clamp(0.06, 0.24);
+    final rect = Rect.fromCenter(
+      center: Offset(size.width * 0.5, size.height * 0.5),
+      width: size.width * scale,
+      height: size.height * scale,
+    );
+    canvas.drawOval(
+      rect,
+      Paint()..color = ClayColors.navy.withValues(alpha: alpha),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _HopShadowPainter oldDelegate) =>
+      oldDelegate.hop != hop;
+}
+
+/// Painter cincin kilau emas saat bidak mendarat di petak aman tanpa relayout per frame.
+class _StarBurstRingPainter extends CustomPainter {
+  const _StarBurstRingPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final alpha = (1.0 - progress).clamp(0.0, 1.0);
+    if (alpha <= 0.001) return;
+    final maxRadius = size.shortestSide * 0.5;
+    final radius = maxRadius * (0.47 + progress * 0.53);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5 * (1.0 - progress * 0.5)
+      ..color = const Color(0xFFFFC107).withValues(alpha: alpha * 0.85);
+    canvas.drawCircle(size.center(Offset.zero), radius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarBurstRingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}

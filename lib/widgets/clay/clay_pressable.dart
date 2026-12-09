@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/services/app_audio_service.dart';
+import '../../features/settings/providers/settings_controller.dart';
 import '../../theme/clay_tokens.dart';
 
 class ClayPressable extends StatefulWidget {
@@ -10,12 +13,14 @@ class ClayPressable extends StatefulWidget {
     required this.builder,
     this.semanticLabel,
     this.minTouchSize = ClaySize.minTouch,
+    this.tapSfx = SfxType.tap,
   });
 
   final VoidCallback onTap;
   final Widget Function(BuildContext context, bool pressed) builder;
   final String? semanticLabel;
   final double minTouchSize;
+  final SfxType? tapSfx;
 
   @override
   State<ClayPressable> createState() => _ClayPressableState();
@@ -47,8 +52,19 @@ class _ClayPressableState extends State<ClayPressable>
     super.dispose();
   }
 
+  bool _isHapticsEnabled() {
+    try {
+      return Provider.of<SettingsController>(context, listen: false)
+          .hapticsEnabled;
+    } on ProviderNotFoundException {
+      return true;
+    }
+  }
+
   void _handleTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
+    if (_isHapticsEnabled()) {
+      HapticFeedback.lightImpact();
+    }
     _controller.forward();
   }
 
@@ -58,6 +74,14 @@ class _ClayPressableState extends State<ClayPressable>
 
   void _handleTapCancel() {
     _controller.reverse();
+  }
+
+  void _handleTap() {
+    final sfx = widget.tapSfx;
+    if (sfx != null) {
+      AppAudioService.instance.playSfx(sfx);
+    }
+    widget.onTap();
   }
 
   @override
@@ -94,7 +118,7 @@ class _ClayPressableState extends State<ClayPressable>
       onTapDown: _handleTapDown,
       onTapUp: _handleTapUp,
       onTapCancel: _handleTapCancel,
-      onTap: widget.onTap,
+      onTap: _handleTap,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: widget.minTouchSize,
