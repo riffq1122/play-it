@@ -56,8 +56,6 @@ class TodCardFront extends StatelessWidget {
                       palette.frontAsset,
                       fit: BoxFit.cover,
                     ),
-                    // Rive sparkle overlay (if available)
-                    const TodSparkleOverlay(),
                     Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: contentPad,
@@ -148,6 +146,13 @@ class _TodFlipCardState extends State<TodFlipCard>
 
   @override
   Widget build(BuildContext context) {
+    final cachedFront = RepaintBoundary(
+      child: TodCardFront(prompt: widget.prompt),
+    );
+    final cachedBack = RepaintBoundary(
+      child: TodCardCover(type: widget.prompt.type, pressed: _pressed),
+    );
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) {
@@ -181,9 +186,7 @@ class _TodFlipCardState extends State<TodFlipCard>
               transform: Matrix4.identity()
                 ..setEntry(3, 2, 0.0012)
                 ..rotateY(rotateY),
-              child: showFront
-                  ? TodCardFront(prompt: widget.prompt)
-                  : TodCardCover(type: widget.prompt.type, pressed: _pressed),
+              child: showFront ? cachedFront : cachedBack,
             ),
           );
         },

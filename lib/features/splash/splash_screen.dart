@@ -117,8 +117,10 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SizedBox(
                       width: wheelSize * 0.26,
                       height: wheelSize * 0.26,
-                      child: const CustomPaint(
-                        painter: SplashDicePainter(),
+                      child: const RepaintBoundary(
+                        child: CustomPaint(
+                          painter: SplashDicePainter(),
+                        ),
                       ),
                     ),
                   ),
@@ -138,9 +140,11 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SizedBox(
                       width: wheelSize * 0.36,
                       height: wheelSize * 0.44,
-                      child: const CustomPaint(
-                        painter: SplashPawnPainter(
-                          color: Color(0xFFF8B84E),
+                      child: const RepaintBoundary(
+                        child: CustomPaint(
+                          painter: SplashPawnPainter(
+                            color: Color(0xFFF8B84E),
+                          ),
                         ),
                       ),
                     ),
@@ -161,10 +165,12 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SizedBox(
                       width: wheelSize * 0.34,
                       height: wheelSize * 0.43,
-                      child: const CustomPaint(
-                        painter: SplashPawnPainter(
-                          color: Color(0xFF2E9F68),
-                          withShadow: true,
+                      child: const RepaintBoundary(
+                        child: CustomPaint(
+                          painter: SplashPawnPainter(
+                            color: Color(0xFF2E9F68),
+                            withShadow: true,
+                          ),
                         ),
                       ),
                     ),
@@ -185,8 +191,10 @@ class _SplashScreenState extends State<SplashScreen>
                     child: SizedBox(
                       width: wheelSize * 0.45,
                       height: wheelSize * 0.62,
-                      child: const CustomPaint(
-                        painter: SplashCardPainter(),
+                      child: const RepaintBoundary(
+                        child: CustomPaint(
+                          painter: SplashCardPainter(),
+                        ),
                       ),
                     ),
                   ),
@@ -235,8 +243,12 @@ class _SplashScreenState extends State<SplashScreen>
                       child: SizedBox(
                         width: wheelSize,
                         height: wheelSize,
-                        child: const CustomPaint(
-                          painter: SplashSunburstWheelPainter(),
+                        child: const RepaintBoundary(
+                          child: CustomPaint(
+                            isComplex: true,
+                            willChange: false,
+                            painter: SplashSunburstWheelPainter(),
+                          ),
                         ),
                       ),
                     ),

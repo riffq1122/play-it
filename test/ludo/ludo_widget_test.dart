@@ -358,7 +358,7 @@ void main() {
 
         // Di pertengahan langkah (85ms dari 170ms), animasi hop mengangkat dan sedikit memperbesar bidak
         await tester.pump(const Duration(milliseconds: 85));
-        final hopFinder = find.byKey(const ValueKey('hop_M1_2'));
+        final hopFinder = find.byKey(const ValueKey('hop_M1'));
         expect(hopFinder, findsOneWidget);
         final transforms = tester
             .widgetList<Transform>(
@@ -371,12 +371,21 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Selesaikan langkah 2 dan 3 hingga mendarat penuh tanpa timer menggantung
+        // Key hop_M1 tetap stabil agar subtree & cache GPU tidak dibangun ulang tiap petak
         await tester.pump(const Duration(milliseconds: 170));
-        expect(find.byKey(const ValueKey('hop_M1_3')), findsOneWidget);
+        expect(find.byKey(const ValueKey('hop_M1')), findsOneWidget);
+        expect(
+          controller.state.tokens.firstWhere((t) => t.id == 'M1').position,
+          3,
+        );
         expect(tester.takeException(), isNull);
 
         await tester.pump(const Duration(milliseconds: 170));
-        expect(find.byKey(const ValueKey('hop_M1_4')), findsOneWidget);
+        expect(find.byKey(const ValueKey('hop_M1')), findsOneWidget);
+        expect(
+          controller.state.tokens.firstWhere((t) => t.id == 'M1').position,
+          4,
+        );
         expect(tester.takeException(), isNull);
 
         await tester.pump(const Duration(milliseconds: 170));
@@ -387,7 +396,7 @@ void main() {
           controller.state.tokens.firstWhere((t) => t.id == 'M1').position,
           4,
         );
-        expect(find.byKey(const ValueKey('hop_M1_4')), findsNothing);
+        expect(find.byKey(const ValueKey('hop_M1')), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -1089,6 +1098,96 @@ void main() {
           backend.playedAssets.where((a) => a == SfxType.move.assetPath).length,
           moveCountBeforeRetreat,
         );
+      },
+    );
+
+    testWidgets(
+      'semua 16 bidak keluar: memilih 1 bidak tidak menggeser hitbox bidak diam lain dan animasi selesai mulus',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final controller = LudoController(
+          diceRollDuration: Duration.zero,
+          diceResultHoldDuration: Duration.zero,
+          tokenStepDuration: const Duration(milliseconds: 170),
+        );
+        addTearDown(controller.dispose);
+        controller.setPlayerCount(4);
+        controller.startGame();
+
+        // Keluarkan seluruh 16 bidak ke lintasan (termasuk beberapa petak bertumpuk)
+        final allOutPositions = <String, int>{
+          'M1': 1,
+          'M2': 5,
+          'M3': 9,
+          'M4': 14,
+          'H1': 1,
+          'H2': 5,
+          'H3': 10,
+          'H4': 15,
+          'K1': 1,
+          'K2': 5,
+          'K3': 12,
+          'K4': 18,
+          'B1': 1,
+          'B2': 5,
+          'B3': 11,
+          'B4': 20,
+        };
+        controller.setGameState(
+          controller.state.copyWith(
+            phase: LudoPhase.selectToken,
+            currentPlayerIndex: 0,
+            diceValue: 3,
+            lastDiceValue: 3,
+            tokens: controller.state.tokens
+                .map((t) => t.copyWith(position: allOutPositions[t.id] ?? 1))
+                .toList(growable: false),
+          ),
+        );
+
+        await tester.pumpWidget(
+          PlayItApp(
+            initialRoute: AppRoutes.ludoPlay,
+            ludoController: controller,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Rekam posisi hitbox bidak M2 yang diam sebelum M1 dipilih
+        final m2RectBefore = tester.getRect(
+          find.byKey(const ValueKey('board_token_M2')),
+        );
+
+        // Pilih M1 (bergerak dari posisi 1 -> 4)
+        await tester.tap(find.byKey(const ValueKey('board_token_M1')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 85));
+
+        // Pastikan hitbox M2 (yang sebelumnya valid) tidak bergeser saat M1 mulai bergerak
+        final m2RectDuring = tester.getRect(
+          find.byKey(const ValueKey('board_token_M2')),
+        );
+        expect(m2RectDuring, m2RectBefore);
+        expect(find.byKey(const ValueKey('hop_M1')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Selesaikan seluruh 3 langkah animasi
+        await tester.pump(const Duration(milliseconds: 170));
+        await tester.pump(const Duration(milliseconds: 170));
+        await tester.pump(const Duration(milliseconds: 170));
+        await tester.pumpAndSettle();
+
+        expect(controller.isTokenAnimating, isFalse);
+        expect(
+          controller.state.tokens.firstWhere((t) => t.id == 'M1').position,
+          4,
+        );
+        expect(find.byKey(const ValueKey('hop_M1')), findsNothing);
+        expect(tester.takeException(), isNull);
       },
     );
   });

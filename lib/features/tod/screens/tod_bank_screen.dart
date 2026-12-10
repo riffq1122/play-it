@@ -537,70 +537,72 @@ class _TodPromptTile extends StatelessWidget {
     final palette = TodCardPalette.of(prompt.type);
     final typeLabel = isTruth ? TodStrings.truthLabel : TodStrings.dareLabel;
 
-    return ClaySurface(
-      color: c.surface,
-      radius: ClayRadius.md,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ClaySpace.s14,
-        vertical: ClaySpace.s12,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          ClayBadge(
-            text: typeLabel,
-            backgroundColor: palette.coverOuter.withValues(alpha: 0.20),
-            textColor: palette.darkAccent,
-          ),
-          const SizedBox(width: ClaySpace.s10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  prompt.text,
-                  style: ClayText.caption.copyWith(color: c.ink),
-                ),
-                const SizedBox(height: ClaySpace.s4),
-                Text(
-                  prompt.difficulty.label,
-                  style: ClayText.caption.copyWith(
-                    color: c.secondaryText,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+    return RepaintBoundary(
+      child: ClaySurface(
+        color: c.surface,
+        radius: ClayRadius.md,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ClaySpace.s14,
+          vertical: ClaySpace.s12,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ClayBadge(
+              text: typeLabel,
+              backgroundColor: palette.coverOuter.withValues(alpha: 0.20),
+              textColor: palette.darkAccent,
             ),
-          ),
-          if (onDelete != null) ...[
-            const SizedBox(width: ClaySpace.s8),
-            ClayPressable(
-              onTap: onDelete!,
-              semanticLabel: TodStrings.deleteCardSemanticLabel(
-                typeLabel,
-                prompt.text,
+            const SizedBox(width: ClaySpace.s10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    prompt.text,
+                    style: ClayText.caption.copyWith(color: c.ink),
+                  ),
+                  const SizedBox(height: ClaySpace.s4),
+                  Text(
+                    prompt.difficulty.label,
+                    style: ClayText.caption.copyWith(
+                      color: c.secondaryText,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
               ),
-              builder: (context, pressed) => ClaySurface(
-                color: ClayColors.coralLight,
-                shadowColor: ClayColors.coralDeep,
-                radius: ClayRadius.sm,
-                pressed: pressed,
-                width: ClaySize.minTouch,
-                height: ClaySize.minTouch,
-                child: Center(
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 20,
-                      color: c.ink,
+            ),
+            if (onDelete != null) ...[
+              const SizedBox(width: ClaySpace.s8),
+              ClayPressable(
+                onTap: onDelete!,
+                semanticLabel: TodStrings.deleteCardSemanticLabel(
+                  typeLabel,
+                  prompt.text,
+                ),
+                builder: (context, pressed) => ClaySurface(
+                  color: ClayColors.coralLight,
+                  shadowColor: ClayColors.coralDeep,
+                  radius: ClayRadius.sm,
+                  pressed: pressed,
+                  width: ClaySize.minTouch,
+                  height: ClaySize.minTouch,
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: c.ink,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

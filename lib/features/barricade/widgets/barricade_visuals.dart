@@ -202,13 +202,14 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
     final playerColor = player.color;
     final hasWalls = player.wallsRemaining > 0;
 
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: isCurrentTurn ? 1.0 : 0.48,
-      child: AnimatedScale(
+    return RepaintBoundary(
+      child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
-        scale: isCurrentTurn ? 1.02 : 0.96,
-        child: Column(
+        opacity: isCurrentTurn ? 1.0 : 0.48,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 200),
+          scale: isCurrentTurn ? 1.02 : 0.96,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Kontrol mini saat pemain aktif mengetuk batang barikade untuk pasang garis
@@ -458,6 +459,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

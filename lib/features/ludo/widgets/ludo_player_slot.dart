@@ -95,39 +95,37 @@ class LudoPlayerSlot extends StatelessWidget {
     );
 
     return RepaintBoundary(
-      child: IntrinsicWidth(
-        child: Container(
-          key: ValueKey('player_slot_${color.name}'),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(ClayRadius.md),
-            border: Border.all(
-              color: isActiveTurn ? ClayColors.navy : Colors.transparent,
-              width: ClaySize.border,
-            ),
+      child: Container(
+        key: ValueKey('player_slot_${color.name}'),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(ClayRadius.md),
+          border: Border.all(
+            color: isActiveTurn ? ClayColors.navy : Colors.transparent,
+            width: ClaySize.border,
           ),
-          child: ClaySurface(
-            color: isActiveTurn ? color.surfaceLight : c.surface,
-            gradient: isActiveTurn ? color.gradient : null,
-            shadowColor: isActiveTurn ? color.deepAccent : null,
-            radius: ClayRadius.md,
-            padding: const EdgeInsets.symmetric(
-              horizontal: ClaySpace.s10,
-              vertical: ClaySpace.s8,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: alignRight
-                  ? [
-                      diceBox,
-                      const SizedBox(width: ClaySpace.s8),
-                      logoBadge,
-                    ]
-                  : [
-                      logoBadge,
-                      const SizedBox(width: ClaySpace.s8),
-                      diceBox,
-                    ],
-            ),
+        ),
+        child: ClaySurface(
+          color: isActiveTurn ? color.surfaceLight : c.surface,
+          gradient: isActiveTurn ? color.gradient : null,
+          shadowColor: isActiveTurn ? color.deepAccent : null,
+          radius: ClayRadius.md,
+          padding: const EdgeInsets.symmetric(
+            horizontal: ClaySpace.s10,
+            vertical: ClaySpace.s8,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: alignRight
+                ? [
+                    diceBox,
+                    const SizedBox(width: ClaySpace.s8),
+                    logoBadge,
+                  ]
+                : [
+                    logoBadge,
+                    const SizedBox(width: ClaySpace.s8),
+                    diceBox,
+                  ],
           ),
         ),
       ),

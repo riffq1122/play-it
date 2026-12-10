@@ -136,40 +136,38 @@ abstract final class AppRoutes {
           return child;
         }
 
-        final enterCurve = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutBack,
-          reverseCurve: Curves.easeInCubic,
-        );
-
-        final bgAlpha = CurvedAnimation(
-          parent: animation,
-          curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
-          reverseCurve: const Interval(0.65, 1.0, curve: Curves.easeIn),
-        );
-
         final bgColor = context.clay.background;
+        const forwardBgInterval = Interval(0.0, 0.35, curve: Curves.easeOut);
+        const reverseBgInterval = Interval(0.65, 1.0, curve: Curves.easeIn);
 
         return AnimatedBuilder(
-          animation: bgAlpha,
-          builder: (context, movedChild) {
-            final a = bgAlpha.value;
+          animation: animation,
+          child: child,
+          builder: (context, routeChild) {
+            final v = animation.value;
+            final isReverse = animation.status == AnimationStatus.reverse;
+            final a = isReverse
+                ? reverseBgInterval.flipped.transform(v)
+                : forwardBgInterval.transform(v);
             if (a <= 0.01) return const SizedBox.shrink();
+
+            final enterT = isReverse
+                ? Curves.easeInCubic.flipped.transform(v)
+                : Curves.easeOutBack.transform(v);
+            final dy = 0.12 * (1.0 - enterT);
+            final scale = 0.88 + (0.12 * enterT);
+
             return ColoredBox(
               color: bgColor.withValues(alpha: a),
-              child: movedChild,
+              child: FractionalTranslation(
+                translation: Offset(0, dy),
+                child: Transform.scale(
+                  scale: scale,
+                  child: routeChild,
+                ),
+              ),
             );
           },
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.12),
-              end: Offset.zero,
-            ).animate(enterCurve),
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.88, end: 1.0).animate(enterCurve),
-              child: child,
-            ),
-          ),
         );
       },
     );

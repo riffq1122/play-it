@@ -101,12 +101,22 @@ class LudoBoard extends StatelessWidget {
                   ),
                 ),
 
-                // 2. Bidak pemain interaktif (GPU-composited, tanpa relayout Stack per frame)
-                ..._buildAllTokenWidgets(
-                  groupedTokens: groupedTokens,
-                  margin: margin,
-                  cellSize: cellSize,
-                  reduceMotion: reduceMotion,
+                // 2. Lapisan bidak interaktif dipisahkan oleh RepaintBoundary tersendiri
+                // agar animasi lompat 60fps tidak memicu repaint ClaySurface (2 BoxShadow blur)
+                // di bingkai luar papan.
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      clipBehavior: Clip.none,
+                      children: _buildAllTokenWidgets(
+                        groupedTokens: groupedTokens,
+                        margin: margin,
+                        cellSize: cellSize,
+                        reduceMotion: reduceMotion,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             );
@@ -164,10 +174,9 @@ class LudoBoard extends StatelessWidget {
             ? cellSize * 1.24
             : (count > 1 ? cellSize * 0.92 : cellSize * 1.10);
 
-        // Perbesar area sentuh untuk bidak yang valid tanpa mengubah ukuran visual
-        final hitBoxSize = isValid
-            ? math.max(tokenDiameter, cellSize * 1.45)
-            : tokenDiameter;
+        // Gunakan ukuran area sentuh tetap agar perubahan isValid (true -> false)
+        // tidak mengubah targetOffset atau memicu animasi palsu pada bidak yang diam.
+        final hitBoxSize = math.max(tokenDiameter, cellSize * 1.45);
 
         final left = margin + (centerCol * cellSize) + dx - (hitBoxSize / 2);
         final top = margin + (centerRow * cellSize) + dy - (hitBoxSize / 2);
@@ -701,12 +710,14 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
   Curve _moveCurve = Curves.linear;
   double _hopHeight = 0.0;
   bool _isHopping = false;
+  Widget? _cachedTokenVisual;
 
   @override
   void initState() {
     super.initState();
     _fromOffset = widget.targetOffset;
     _toOffset = widget.targetOffset;
+    _cachedTokenVisual = _buildTokenVisual();
     _moveController = AnimationController(
       vsync: this,
       duration: widget.moveStepDuration > Duration.zero
@@ -735,6 +746,17 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
     super.didUpdateWidget(oldWidget);
 
     final sizeChanged = (widget.cellSize - oldWidget.cellSize).abs() > 0.01;
+    final visualChanged =
+        widget.token.color != oldWidget.token.color ||
+        (widget.tokenDiameter - oldWidget.tokenDiameter).abs() > 0.01 ||
+        widget.isValid != oldWidget.isValid ||
+        widget.isMoving != oldWidget.isMoving ||
+        widget.isMultiToken != oldWidget.isMultiToken ||
+        widget.isBlockade != oldWidget.isBlockade ||
+        widget.reduceMotion != oldWidget.reduceMotion;
+    if (visualChanged) {
+      _cachedTokenVisual = _buildTokenVisual();
+    }
     final positionChanged = widget.token.position != oldWidget.token.position;
     final offsetChanged = (widget.targetOffset - _toOffset).distanceSquared > 0.01;
 
@@ -849,20 +871,13 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: token.color.primaryColor.withValues(alpha: 0.22),
+                        color: token.color.primaryColor.withValues(alpha: 0.26),
                         border: Border.all(
                           color: widget.isValid
                               ? ClayColors.navy
                               : ClayColors.white,
-                          width: 1.5,
+                          width: 1.8,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: token.color.primaryColor
-                                .withValues(alpha: 0.28),
-                            blurRadius: 4,
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -883,7 +898,7 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
 
   @override
   Widget build(BuildContext context) {
-    final tokenVisual = _buildTokenVisual();
+    final tokenVisual = _cachedTokenVisual ??= _buildTokenVisual();
     final showStepHopKey = widget.isMoving &&
         !widget.reduceMotion &&
         widget.moveStepDuration > Duration.zero;
@@ -943,7 +958,7 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
 
           tokenBody = showStepHopKey
               ? KeyedSubtree(
-                  key: ValueKey('hop_${widget.token.id}_${widget.token.position}'),
+                  key: ValueKey('hop_${widget.token.id}'),
                   child: hopStack,
                 )
               : hopStack;
@@ -968,20 +983,20 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
 
         return Transform.translate(
           offset: offset,
-          child: RepaintBoundary(
-            child: SizedBox(
-              key: ValueKey('board_token_${widget.token.id}'),
-              width: widget.hitBoxSize,
-              height: widget.hitBoxSize,
-              child: Semantics(
-                button: widget.isValid,
-                label: 'Bidak ${widget.token.color.label.toLowerCase()}',
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onTap,
-                  child: Center(child: tokenBody),
-                ),
+          child: SizedBox(
+            key: ValueKey('board_token_${widget.token.id}'),
+            width: widget.hitBoxSize,
+            height: widget.hitBoxSize,
+            child: Semantics(
+              button: widget.isValid,
+              label: 'Bidak ${widget.token.color.label.toLowerCase()}',
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: widget.isValid
+                    ? HitTestBehavior.opaque
+                    : HitTestBehavior.translucent,
+                onTap: widget.onTap,
+                child: Center(child: tokenBody),
               ),
             ),
           ),
