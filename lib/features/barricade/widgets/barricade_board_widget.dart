@@ -86,19 +86,20 @@ class BarricadeBoardWidget extends StatelessWidget {
               final step = cellSize + gap;
               final isWallMode = actionMode == BarricadeActionMode.placeWall;
 
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: isWallMode
-                    ? (details) {
-                        final local = details.localPosition;
-                        final approxCol =
-                            ((local.dx - cellSize) / step).round().clamp(0, 7);
-                        final approxRow =
-                            ((local.dy - cellSize) / step).round().clamp(0, 7);
-                        onGrooveTap(approxRow, approxCol);
-                      }
-                    : null,
-                child: Stack(
+              return RepaintBoundary(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: isWallMode
+                      ? (details) {
+                          final local = details.localPosition;
+                          final approxCol =
+                              ((local.dx - cellSize) / step).round().clamp(0, 7);
+                          final approxRow =
+                              ((local.dy - cellSize) / step).round().clamp(0, 7);
+                          onGrooveTap(approxRow, approxCol);
+                        }
+                      : null,
+                  child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     // 1. 9x9 Petak Papan dengan spacing seragam
@@ -192,8 +193,9 @@ class BarricadeBoardWidget extends StatelessWidget {
                     ),
                 ],
               ),
-            );
-          },
+                ),
+              );
+            },
         ),
       ),
       ),
@@ -324,7 +326,7 @@ class _BoardCell extends StatelessWidget {
             BoxShadow(
               color: c.innerShade,
               offset: const Offset(0, 1.5),
-              blurRadius: 1.5,
+              blurRadius: 0,
             ),
           ],
         ),

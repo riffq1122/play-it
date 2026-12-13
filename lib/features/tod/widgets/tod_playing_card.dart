@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:rive/rive.dart';
 
-import '../../../core/services/app_asset_preloader.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_tokens.dart';
@@ -95,73 +92,6 @@ class TodCardCover extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-}
-
-/// Rive sparkle overlay shown when card front is revealed.
-class TodSparkleOverlay extends StatefulWidget {
-  const TodSparkleOverlay({super.key});
-
-  @override
-  State<TodSparkleOverlay> createState() => _TodSparkleOverlayState();
-}
-
-class _TodSparkleOverlayState extends State<TodSparkleOverlay> {
-  Artboard? _artboard;
-  SMITrigger? _trigger;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadRive();
-  }
-
-  Future<void> _loadRive() async {
-    try {
-      final cachedFile = AppAssetPreloader.instance.getCachedRive(
-        TodStrings.rivSparkle,
-      );
-      final RiveFile file;
-      if (cachedFile != null) {
-        file = cachedFile;
-      } else {
-        final bytes = await rootBundle.load(TodStrings.rivSparkle);
-        file = RiveFile.import(bytes);
-      }
-      final artboard = file.mainArtboard.instance();
-      final controller = StateMachineController.fromArtboard(
-        artboard,
-        'Sparkle',
-      );
-      if (controller != null) {
-        artboard.addController(controller);
-        for (final input in controller.inputs) {
-          if (input is SMITrigger && input.name == 'trigger') {
-            _trigger = input;
-            break;
-          }
-        }
-        if (!mounted) return;
-        setState(() => _artboard = artboard);
-        _trigger?.fire();
-      }
-    } catch (_) {
-      // Rive file not found or malformed - silently skip sparkle
-    }
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_artboard == null) return const SizedBox.shrink();
-    return Rive(
-      artboard: _artboard!,
-      fit: BoxFit.cover,
     );
   }
 }

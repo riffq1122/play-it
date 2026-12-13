@@ -195,6 +195,7 @@ class HandSlapController extends ChangeNotifier {
       _pawStates[i] = PawState.idle;
     }
     _isPunishmentActive = false;
+    _punishmentType = PunishmentType.tod;
     _isWaiting = true;
     _isGrabTime = false;
     _isRoundEnding = false;

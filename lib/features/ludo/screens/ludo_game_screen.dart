@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -153,83 +155,146 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         onKeyEvent: _handleKeyEvent,
         child: Scaffold(
           backgroundColor: c.background,
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ClaySpace.s8,
-                    vertical: ClaySpace.s8,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          ClayPressable(
-                            onTap: () => _showPauseDialog(context),
-                            semanticLabel:
-                                ImpostorStrings.backButtonSemanticLabel,
-                            builder: (context, pressed) => ClaySurface(
-                              color: ClayColors.white,
-                              shadowColor: ClayColors.skyDeep,
-                              radius: ClayRadius.sm,
-                              pressed: pressed,
-                              width: ClaySize.minTouch,
-                              height: ClaySize.minTouch,
-                              child: Center(
-                                child: ExcludeSemantics(
-                                  child: Icon(
-                                    Icons.arrow_back_rounded,
-                                    size: 22,
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final mediaPadding = MediaQuery.paddingOf(context);
+              final fullH = constraints.maxHeight;
+              final safeW = (constraints.maxWidth -
+                      mediaPadding.left -
+                      mediaPadding.right)
+                  .clamp(0.0, double.infinity);
+              final constrainedW = math.min(safeW, 620.0);
+              final innerW = (constrainedW - (ClaySpace.s8 * 2))
+                  .clamp(0.0, double.infinity);
+
+              final headerTop = mediaPadding.top + ClaySpace.s8;
+              final minTop = headerTop + ClaySize.minTouch + ClaySpace.s8;
+              final minBottom = mediaPadding.bottom + ClaySpace.s8;
+              final usableH = (fullH - minTop - minBottom).clamp(0.0, fullH);
+
+              // Tinggi 2 baris slot pemain (2 * 80) + 2 jarak (2 * 8).
+              const reservedSlotsHeight = 176.0;
+              final maxBoardByHeight = (usableH - reservedSlotsHeight)
+                  .clamp(0.0, innerW);
+              final boardSide = math.min(innerW, maxBoardByHeight);
+              final contentWidth = math
+                  .max(boardSide, 276.0)
+                  .clamp(0.0, innerW);
+
+              // Posisikan papan tepat di titik tengah layar HP,
+              // dan jaga agar tidak menabrak header atas atau safe area bawah.
+              final estimatedGroupH = boardSide + reservedSlotsHeight;
+              final maxAllowedTop = math.max(
+                minTop,
+                fullH - minBottom - estimatedGroupH,
+              );
+              final idealTop = (fullH - estimatedGroupH) / 2.0;
+              final groupTop = idealTop.clamp(minTop, maxAllowedTop);
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  left: mediaPadding.left,
+                  right: mediaPadding.right,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: constrainedW,
+                    height: fullH,
+                    child: Stack(
+                      children: [
+                        // Header mengambang di area atas agar papan bisa tepat di tengah layar HP
+                        Positioned(
+                          top: headerTop,
+                          left: ClaySpace.s8,
+                          right: ClaySpace.s8,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              ClayPressable(
+                                onTap: () => _showPauseDialog(context),
+                                semanticLabel:
+                                    ImpostorStrings.backButtonSemanticLabel,
+                                builder: (context, pressed) => ClaySurface(
+                                  color: ClayColors.white,
+                                  shadowColor: ClayColors.skyDeep,
+                                  radius: ClayRadius.sm,
+                                  pressed: pressed,
+                                  width: ClaySize.minTouch,
+                                  height: ClaySize.minTouch,
+                                  child: Center(
+                                    child: ExcludeSemantics(
+                                      child: Icon(
+                                        Icons.arrow_back_rounded,
+                                        size: 22,
+                                        color: c.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: ClaySpace.s10),
+                              Expanded(
+                                child: Text(
+                                  LudoStrings.title,
+                                  style: ClayText.headline.copyWith(
                                     color: c.ink,
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+
+                        // Grup Slot Atas + Papan Ludo + Slot Bawah terpusat di tengah layar HP
+                        Positioned(
+                          top: groupTop,
+                          bottom: minBottom,
+                          left: ClaySpace.s8,
+                          right: ClaySpace.s8,
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              width: contentWidth,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // 1. Slot Pemain Atas: Biru (kiri-atas) & Merah (kanan-atas)
+                                  const EntranceAnimation(
+                                    index: 0,
+                                    child: _TopPlayerSlotsRow(),
+                                  ),
+                                  const SizedBox(height: ClaySpace.s8),
+
+                                  // 2. Papan Ludo Persegi di Tengah (tetap di layar tanpa scroll)
+                                  const Flexible(
+                                    child: EntranceAnimation(
+                                      index: 1,
+                                      child: Center(
+                                        heightFactor: 1.0,
+                                        child: _BoardSection(),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: ClaySpace.s8),
+
+                                  // 3. Slot Pemain Bawah: Kuning (kiri-bawah) & Hijau (kanan-bawah)
+                                  const EntranceAnimation(
+                                    index: 2,
+                                    child: _BottomPlayerSlotsRow(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          const SizedBox(width: ClaySpace.s10),
-                          Expanded(
-                            child: Text(
-                              LudoStrings.title,
-                              style: ClayText.headline.copyWith(color: c.ink),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: ClaySpace.s8),
-
-                      // 1. Slot Pemain Atas: Biru (kiri-atas) & Merah (kanan-atas)
-                      const EntranceAnimation(
-                        index: 0,
-                        child: _TopPlayerSlotsRow(),
-                      ),
-                      const SizedBox(height: ClaySpace.s8),
-
-                      // 2. Papan Ludo Persegi di Tengah
-                      const EntranceAnimation(
-                        index: 1,
-                        child: _BoardSection(),
-                      ),
-                      const SizedBox(height: ClaySpace.s8),
-
-                      // 3. Slot Pemain Bawah: Kuning (kiri-bawah) & Hijau (kanan-bawah)
-                      const EntranceAnimation(
-                        index: 2,
-                        child: _BottomPlayerSlotsRow(),
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

@@ -121,6 +121,16 @@ class _LudoDice3DState extends State<LudoDice3D>
   double _endRx = 0.0;
   double _endRy = 0.0;
   double _endRz = 0.0;
+  late List<Widget> _cachedPipsLayers;
+  late double _cachedPipsSize;
+
+  List<Widget> _buildPipsCache(double size) {
+    return List<Widget>.generate(
+      6,
+      (i) => _DicePipsLayer(faceValue: i + 1, size: size),
+      growable: false,
+    );
+  }
 
   @override
   void initState() {
@@ -130,12 +140,13 @@ class _LudoDice3DState extends State<LudoDice3D>
     _currentRx = bx;
     _currentRy = by;
     _currentRz = 0.0;
+    _cachedPipsSize = widget.size;
+    _cachedPipsLayers = _buildPipsCache(widget.size);
 
     _controller = AnimationController(
       vsync: this,
       duration: widget.spinDuration,
-    )..addListener(_onTick)
-     ..addStatusListener(_onStatus);
+    )..addStatusListener(_onStatus);
 
     if (widget.isAnimating && widget.value != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -154,6 +165,10 @@ class _LudoDice3DState extends State<LudoDice3D>
     super.didUpdateWidget(oldWidget);
     if (widget.spinDuration != oldWidget.spinDuration) {
       _controller.duration = widget.spinDuration;
+    }
+    if ((widget.size - _cachedPipsSize).abs() > 0.01) {
+      _cachedPipsSize = widget.size;
+      _cachedPipsLayers = _buildPipsCache(widget.size);
     }
 
     if (widget.rollId != oldWidget.rollId && widget.value != null) {
@@ -206,16 +221,8 @@ class _LudoDice3DState extends State<LudoDice3D>
     _endRy = _nextSpinAngle(_currentRy, by, 2);
     _endRz = _nextSpinAngle(_currentRz, 0.0, 1);
 
-    _controller.forward(from: 0.0);
-  }
-
-  void _onTick() {
-    // Easing melambat halus hingga berhenti tepat di angka hasil
-    final t = Curves.easeOutQuart.transform(_controller.value);
     setState(() {
-      _currentRx = lerpDouble(_startRx, _endRx, t)!;
-      _currentRy = lerpDouble(_startRy, _endRy, t)!;
-      _currentRz = lerpDouble(_startRz, _endRz, t)!;
+      _controller.forward(from: 0.0);
     });
   }
 
@@ -233,7 +240,6 @@ class _LudoDice3DState extends State<LudoDice3D>
   @override
   void dispose() {
     _controller
-      ..removeListener(_onTick)
       ..removeStatusListener(_onStatus)
       ..dispose();
     super.dispose();
@@ -242,12 +248,21 @@ class _LudoDice3DState extends State<LudoDice3D>
   @override
   Widget build(BuildContext context) {
     final cubeSize = widget.size;
-    final bool spinning3D = _controller.isAnimating;
 
     return RepaintBoundary(
-      child: spinning3D
-          ? _buildSpinning3DCube(cubeSize)
-          : _buildFlat2DFace(cubeSize),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          if (!_controller.isAnimating) {
+            return _buildFlat2DFace(cubeSize);
+          }
+          final t = Curves.easeOutQuart.transform(_controller.value);
+          _currentRx = lerpDouble(_startRx, _endRx, t)!;
+          _currentRy = lerpDouble(_startRy, _endRy, t)!;
+          _currentRz = lerpDouble(_startRz, _endRz, t)!;
+          return _buildSpinning3DCube(cubeSize);
+        },
+      ),
     );
   }
 
@@ -327,9 +342,9 @@ class _LudoDice3DState extends State<LudoDice3D>
               alignment: Alignment.center,
               transform: entry.transform,
               child: _CubeFaceWidget(
-                faceValue: entry.faceValue,
                 size: cubeSize,
                 shadeAlpha: entry.shadeAlpha,
+                pipsChild: _cachedPipsLayers[entry.faceValue - 1],
               ),
             ),
         ],
@@ -421,14 +436,14 @@ class _FlatDice2DFace extends StatelessWidget {
 
 class _CubeFaceWidget extends StatelessWidget {
   const _CubeFaceWidget({
-    required this.faceValue,
     required this.size,
     required this.shadeAlpha,
+    required this.pipsChild,
   });
 
-  final int faceValue;
   final double size;
   final double shadeAlpha;
+  final Widget pipsChild;
 
   @override
   Widget build(BuildContext context) {
@@ -449,10 +464,7 @@ class _CubeFaceWidget extends StatelessWidget {
           width: 1.2,
         ),
       ),
-      child: _DicePipsLayer(
-        faceValue: faceValue,
-        size: size,
-      ),
+      child: pipsChild,
     );
   }
 }

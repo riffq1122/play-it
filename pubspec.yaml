@@ -4,7 +4,7 @@ description: "PLAYiT - Clay Party Edition"
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.5
@@ -13,11 +13,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
   provider: ^6.1.2
   flutter_svg: ^2.0.17
   google_fonts: ^6.2.1
-  rive: ^0.13.20
   audioplayers: ^6.8.1
 
 
@@ -46,7 +44,6 @@ flutter:
 
   assets:
     - assets/svg/
-    - assets/icon/
     - assets/audio/
 
   fonts:
@@ -56,18 +53,4 @@ flutter:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito.ttf
-    - family: PlusJakartaSans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
-          weight: 800
-    - family: JetBrainsMono
-      fonts:
-        - asset: assets/fonts/JetBrainsMono-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/JetBrainsMono-ExtraBold.ttf
-          weight: 800
 

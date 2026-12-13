@@ -34,7 +34,7 @@ const List<SpinWheelPreset> defaultSpinWheelPresets = [
       ),
       SpinWheelItem(
         id: 'party_6',
-        text: 'Gabole ngomong & laugh selama 1 putaran game',
+        text: 'Gabole ngomong & ketawa selama 1 putaran game',
         weight: 16,
       ),
       SpinWheelItem(

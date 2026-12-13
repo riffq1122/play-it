@@ -27,7 +27,7 @@ class PlayScreen extends StatefulWidget {
 
 class _PlayScreenState extends State<PlayScreen> {
   Timer? _timer;
-  late int _remainingSeconds;
+  final ValueNotifier<int> _remainingSeconds = ValueNotifier<int>(0);
   bool _initialized = false;
   bool _hasNavigated = false;
 
@@ -40,7 +40,7 @@ class _PlayScreenState extends State<PlayScreen> {
       final playerCount = state.alivePlayers.isNotEmpty
           ? state.alivePlayers.length
           : state.players.length;
-      _remainingSeconds = playerCount * SECONDS_PER_PLAYER;
+      _remainingSeconds.value = playerCount * SECONDS_PER_PLAYER;
       _startTimer();
     }
   }
@@ -52,12 +52,12 @@ class _PlayScreenState extends State<PlayScreen> {
         timer.cancel();
         return;
       }
-      if (_remainingSeconds <= 1) {
+      if (_remainingSeconds.value <= 1) {
         timer.cancel();
-        setState(() => _remainingSeconds = 0);
+        _remainingSeconds.value = 0;
         _goToDiscussion();
       } else {
-        setState(() => _remainingSeconds--);
+        _remainingSeconds.value -= 1;
       }
     });
   }
@@ -74,6 +74,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void dispose() {
     _timer?.cancel();
     _timer = null;
+    _remainingSeconds.dispose();
     super.dispose();
   }
 
@@ -117,9 +118,14 @@ class _PlayScreenState extends State<PlayScreen> {
                   ),
                 ),
                 const SizedBox(width: ClaySpace.s10),
-                Text(
-                  _formatTime(_remainingSeconds),
-                  style: ClayText.headline.copyWith(color: c.ink),
+                ValueListenableBuilder<int>(
+                  valueListenable: _remainingSeconds,
+                  builder: (context, seconds, _) {
+                    return Text(
+                      _formatTime(seconds),
+                      style: ClayText.headline.copyWith(color: c.ink),
+                    );
+                  },
                 ),
               ],
             ),

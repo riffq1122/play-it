@@ -52,6 +52,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
   double _targetAngle = 0.0;
   bool _isSpinning = false;
   int _lastTickIndex = 0;
+  int _lastHapticMs = 0;
   SpinWheelItem? _lastResult;
   List<SpinWheelItem> _spinningItems = const [];
   bool _spinHapticsEnabled = true;
@@ -103,11 +104,15 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
       _lastTickIndex = currentIdx;
       _currentSliceIndexNotifier.value = currentIdx;
       AppAudioService.instance.playSfx(SfxType.tick);
-      if (_spinHapticsEnabled) {
-        HapticFeedback.selectionClick();
-      }
-      if (!_spinReduceMotion) {
-        _wobbleController.forward(from: 0.0);
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      if (nowMs - _lastHapticMs >= 55) {
+        _lastHapticMs = nowMs;
+        if (_spinHapticsEnabled) {
+          HapticFeedback.selectionClick();
+        }
+        if (!_spinReduceMotion) {
+          _wobbleController.forward(from: 0.0);
+        }
       }
     }
 

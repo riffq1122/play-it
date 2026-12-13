@@ -247,20 +247,19 @@ class _TodScreenState extends State<TodScreen>
           return AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
-              final t = CurvedAnimation(
-                parent: _controller,
-                curve: Curves.easeInOut,
-              ).value;
+              final t = Curves.easeInOut.transform(_controller.value);
 
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   // 1. Diagonal split background
-                  CustomPaint(
-                    size: size,
-                    painter: _SplitBackgroundPainter(
-                      progress: t,
-                      selectedType: _selectedType,
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      size: size,
+                      painter: _SplitBackgroundPainter(
+                        progress: t,
+                        selectedType: _selectedType,
+                      ),
                     ),
                   ),
 
@@ -276,18 +275,15 @@ class _TodScreenState extends State<TodScreen>
                     child: _buildLabels(size, t),
                   ),
 
-                  // 4. Center random spin button with pointer (tanpa setState seluruh layar)
+                  // 4. Center random spin button with pointer (tanpa rebuild ClaySurface per frame)
                   if (t < 0.95)
                     Center(
                       child: Opacity(
                         opacity: (1.0 - t * 2.0).clamp(0.0, 1.0),
-                        child: ValueListenableBuilder<double>(
-                          valueListenable: _pointerAngleNotifier,
-                          builder: (context, angle, _) => _CenterSpinWheel(
-                            angle: angle,
-                            isSpinning: _isSpinning,
-                            onTap: _onSpinRandom,
-                          ),
+                        child: _CenterSpinWheel(
+                          angleListenable: _pointerAngleNotifier,
+                          isSpinning: _isSpinning,
+                          onTap: _onSpinRandom,
                         ),
                       ),
                     ),
@@ -428,9 +424,11 @@ class _TodScreenState extends State<TodScreen>
             height: currentTruthH,
             child: Opacity(
               opacity: truthOpacity,
-              child: SvgPicture.asset(
-                TodStrings.svgLabelTruth,
-                fit: BoxFit.contain,
+              child: RepaintBoundary(
+                child: SvgPicture.asset(
+                  TodStrings.svgLabelTruth,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),
@@ -444,9 +442,11 @@ class _TodScreenState extends State<TodScreen>
             height: currentDareH,
             child: Opacity(
               opacity: dareOpacity,
-              child: SvgPicture.asset(
-                TodStrings.svgLabelDare,
-                fit: BoxFit.contain,
+              child: RepaintBoundary(
+                child: SvgPicture.asset(
+                  TodStrings.svgLabelDare,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),
@@ -823,30 +823,42 @@ class _DifficultyOptionTile extends StatelessWidget {
 /// Center spin button with a rotating pointer needle pointing to Truth or Dare.
 class _CenterSpinWheel extends StatelessWidget {
   const _CenterSpinWheel({
-    required this.angle,
+    required this.angleListenable,
     required this.isSpinning,
     required this.onTap,
   });
 
-  final double angle;
+  final ValueNotifier<double> angleListenable;
   final bool isSpinning;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    const cachedPointer = RepaintBoundary(
+      child: CustomPaint(
+        size: Size(140, 140),
+        isComplex: true,
+        willChange: false,
+        painter: _SpinPointerPainter(),
+      ),
+    );
+
     return SizedBox(
       width: 140,
       height: 140,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Rotating needle pointer
-          Transform.rotate(
-            angle: angle,
-            child: CustomPaint(
-              size: const Size(140, 140),
-              painter: _SpinPointerPainter(),
-            ),
+          // Rotating needle pointer (hanya Transform.rotate yang update 60fps; ClaySurface diam)
+          ValueListenableBuilder<double>(
+            valueListenable: angleListenable,
+            child: cachedPointer,
+            builder: (context, angle, child) {
+              return Transform.rotate(
+                angle: angle,
+                child: child,
+              );
+            },
           ),
           // Center interactive clay button
           ClayPressable(
@@ -899,6 +911,8 @@ class _CenterSpinWheel extends StatelessWidget {
 }
 
 class _SpinPointerPainter extends CustomPainter {
+  const _SpinPointerPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;

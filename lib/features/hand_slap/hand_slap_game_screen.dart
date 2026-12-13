@@ -19,6 +19,7 @@ class HandSlapGameScreen extends StatefulWidget {
     super.key,
     this.playerMode = 2,
     this.targetScore = 5,
+    this.isPunishmentActive,
     this.punishmentType = PunishmentType.tod,
   })  : assert(playerMode == 2 || playerMode == 3 || playerMode == 4),
         assert(targetScore == 5 || targetScore == 7 || targetScore == 10);
@@ -29,6 +30,9 @@ class HandSlapGameScreen extends StatefulWidget {
 
   /// Target skor kemenangan (5, 7, atau 10, default 5).
   final int targetScore;
+
+  /// Status aktif/tidaknya tantangan hukuman yang dipilih di halaman Setup.
+  final bool? isPunishmentActive;
 
   /// Jenis hukuman yang dipilih di halaman Setup.
   final PunishmentType punishmentType;
@@ -68,6 +72,7 @@ int _slotOfPlayer(int mode, int player) {
 
 class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
   bool _hasNavigatedToResult = false;
+  HandSlapController? _controller;
 
   @override
   void initState() {
@@ -75,23 +80,43 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final controller = context.read<HandSlapController>();
+      _controller = controller;
       controller.setPlayerMode(widget.playerMode);
       controller.setTargetScore(widget.targetScore);
+      if (widget.isPunishmentActive != null) {
+        controller.setPunishmentActive(widget.isPunishmentActive!);
+      }
       controller.setPunishmentType(widget.punishmentType);
       controller.resetGame();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller = Provider.of<HandSlapController>(context, listen: false);
+  }
+
+  @override
+  void dispose() {
+    _controller?.stopTimers();
+    super.dispose();
   }
 
   void _navigateToResultIfNeeded(HandSlapController controller) {
     if (_hasNavigatedToResult) return;
     if (!controller.isGameOver || controller.winnerIndex == null) return;
     _hasNavigatedToResult = true;
+    final effectivePunishmentActive =
+        widget.isPunishmentActive ?? controller.isPunishmentActive;
+    final effectivePunishmentType = controller.punishmentType;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => HandSlapResultScreen(
-            punishmentType: controller.punishmentType,
+            isPunishmentActive: effectivePunishmentActive,
+            punishmentType: effectivePunishmentType,
           ),
         ),
       );
@@ -190,9 +215,11 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
                           opacity: controller.isWaiting ? 1.0 : 0.0,
                           duration: const Duration(milliseconds: 150),
                           curve: Curves.easeOut,
-                          child: SvgPicture.asset(
-                            'assets/svg/hs_spiderweb.svg',
-                            fit: BoxFit.contain,
+                          child: RepaintBoundary(
+                            child: SvgPicture.asset(
+                              'assets/svg/hs_spiderweb.svg',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
                       ),
@@ -327,29 +354,36 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       posCurve = Curves.easeOut;
     }
 
-    return AnimatedPositioned(
+    return Positioned.fill(
       key: const ValueKey('hs_fish_positioned'),
-      duration: posDuration,
-      curve: posCurve,
-      left: targetLeft,
-      top: targetTop,
-      width: fishW,
-      height: fishH,
-      child: IgnorePointer(
-        child: AnimatedOpacity(
-          opacity: opacity,
-          duration:
-              (phase == FishPhase.spawningFromBottom ||
-                  phase == FishPhase.hiddenDuringPause)
-              ? const Duration(milliseconds: 120)
-              : const Duration(milliseconds: 180),
-          child: AnimatedScale(
-            scale: phase == FishPhase.grabbedAtCenter ? 1.12 : 1.0,
-            duration: const Duration(milliseconds: 140),
-            curve: Curves.easeOutBack,
-            child: SvgPicture.asset(
-              'assets/svg/hs_fish.svg',
-              fit: BoxFit.contain,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: _GpuPositioned(
+          duration: posDuration,
+          curve: posCurve,
+          left: targetLeft,
+          top: targetTop,
+          width: fishW,
+          height: fishH,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: opacity,
+              duration:
+                  (phase == FishPhase.spawningFromBottom ||
+                      phase == FishPhase.hiddenDuringPause)
+                  ? const Duration(milliseconds: 120)
+                  : const Duration(milliseconds: 180),
+              child: AnimatedScale(
+                scale: phase == FishPhase.grabbedAtCenter ? 1.12 : 1.0,
+                duration: const Duration(milliseconds: 140),
+                curve: Curves.easeOutBack,
+                child: RepaintBoundary(
+                  child: SvgPicture.asset(
+                    'assets/svg/hs_fish.svg',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -420,19 +454,24 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
         curve = Curves.easeInOutCubic;
     }
 
-    return AnimatedPositioned(
+    return Positioned.fill(
       key: key,
-      duration: duration,
-      curve: curve,
-      left: left,
-      top: top,
-      width: pawW,
-      height: pawH,
-      child: IgnorePointer(
-        child: _PawShakeEffect(
-          isShaking: state == PawState.shakingAtWeb,
-          scale: scale,
-          child: pawArt,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: _GpuPositioned(
+          duration: duration,
+          curve: curve,
+          left: left,
+          top: top,
+          width: pawW,
+          height: pawH,
+          child: IgnorePointer(
+            child: _PawShakeEffect(
+              isShaking: state == PawState.shakingAtWeb,
+              scale: scale,
+              child: RepaintBoundary(child: pawArt),
+            ),
+          ),
         ),
       ),
     );
@@ -1041,10 +1080,41 @@ class _BurstingStarsEffectState extends State<_BurstingStarsEffect>
   ];
 
   late final AnimationController _controller;
+  late List<Widget> _cachedStarSlices;
+  late double _cachedScale;
+
+  static const double _clipSize = 26.0;
+
+  List<Widget> _buildStarSlices(double scale) {
+    return List<Widget>.generate(_stars.length, (i) {
+      final spec = _stars[i];
+      return RepaintBoundary(
+        child: ClipRect(
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                left: -(spec.center.dx - _clipSize / 2) * scale,
+                top: -(spec.center.dy - _clipSize / 2) * scale,
+                width: 180 * scale,
+                height: 180 * scale,
+                child: SvgPicture.asset(
+                  'assets/svg/hs_stars.svg',
+                  fit: BoxFit.fill,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }, growable: false);
+  }
 
   @override
   void initState() {
     super.initState();
+    _cachedScale = widget.scale;
+    _cachedStarSlices = _buildStarSlices(widget.scale);
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 950),
@@ -1054,6 +1124,10 @@ class _BurstingStarsEffectState extends State<_BurstingStarsEffect>
   @override
   void didUpdateWidget(covariant _BurstingStarsEffect oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if ((widget.scale - _cachedScale).abs() > 0.001) {
+      _cachedScale = widget.scale;
+      _cachedStarSlices = _buildStarSlices(widget.scale);
+    }
     if (widget.burstId != oldWidget.burstId && widget.burstId > 0) {
       _controller.forward(from: 0.0);
     }
@@ -1067,80 +1141,152 @@ class _BurstingStarsEffectState extends State<_BurstingStarsEffect>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        if (!_controller.isAnimating && _controller.value == 0.0) {
-          return const SizedBox.shrink();
-        }
-        final t = _controller.value;
-        final moveProgress = Curves.easeOutCubic.transform(t);
-        final opacity = (1.0 - Curves.easeInQuad.transform(t)).clamp(0.0, 1.0);
-        if (opacity <= 0.0) {
-          return const SizedBox.shrink();
-        }
-        final starScale = 1.05 - (0.55 * t);
-        final scale = widget.scale;
-        const boxCenter = Offset(90.0, 90.0);
-        const clipSize = 26.0;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          if (!_controller.isAnimating && _controller.value == 0.0) {
+            return const SizedBox.shrink();
+          }
+          final t = _controller.value;
+          final moveProgress = Curves.easeOutCubic.transform(t);
+          final opacity = (1.0 - Curves.easeInQuad.transform(t)).clamp(0.0, 1.0);
+          if (opacity <= 0.0) {
+            return const SizedBox.shrink();
+          }
+          final starScale = 1.05 - (0.55 * t);
+          final scale = widget.scale;
+          const boxCenter = Offset(90.0, 90.0);
+          final baseLeft = (boxCenter.dx - _clipSize / 2) * scale;
+          final baseTop = (boxCenter.dy - _clipSize / 2) * scale;
+          final boxSize = _clipSize * scale;
 
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            for (var i = 0; i < _stars.length; i++)
-              Builder(
-                builder: (context) {
-                  final spec = _stars[i];
-                  final radial = spec.center - boxCenter;
-                  // Mulai dari dekat lingkaran ikan lalu menyebar keluar menjauhi pusat.
-                  final startOffset = radial * 0.45 * scale;
-                  final endOffset = radial * 1.45 * scale;
-                  final currentOffset =
-                      Offset.lerp(startOffset, endOffset, moveProgress)!;
-                  final angle = t * spec.turns * 2 * math.pi;
-
-                  return Positioned(
-                    left: (boxCenter.dx - clipSize / 2) * scale,
-                    top: (boxCenter.dy - clipSize / 2) * scale,
-                    width: clipSize * scale,
-                    height: clipSize * scale,
-                    child: Opacity(
-                      opacity: opacity,
-                      child: Transform.translate(
-                        offset: currentOffset,
-                        child: Transform.rotate(
-                          angle: angle,
-                          child: Transform.scale(
-                            scale: starScale,
-                            child: ClipRect(
-                              child: Stack(
-                                clipBehavior: Clip.hardEdge,
-                                children: [
-                                  Positioned(
-                                    left:
-                                        -(spec.center.dx - clipSize / 2) *
-                                        scale,
-                                    top:
-                                        -(spec.center.dy - clipSize / 2) *
-                                        scale,
-                                    width: 180 * scale,
-                                    height: 180 * scale,
-                                    child: SvgPicture.asset(
-                                      'assets/svg/hs_stars.svg',
-                                      fit: BoxFit.fill,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+          // Satu Opacity di luar Stack (1 saveLayer, bukan 8 saveLayer per frame)
+          return Opacity(
+            opacity: opacity,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (var i = 0; i < _stars.length; i++)
+                  Positioned(
+                    left: baseLeft,
+                    top: baseTop,
+                    width: boxSize,
+                    height: boxSize,
+                    child: Transform.translate(
+                      offset: Offset.lerp(
+                        (_stars[i].center - boxCenter) * 0.45 * scale,
+                        (_stars[i].center - boxCenter) * 1.45 * scale,
+                        moveProgress,
+                      )!,
+                      child: Transform.rotate(
+                        angle: t * _stars[i].turns * 2 * math.pi,
+                        child: Transform.scale(
+                          scale: starScale,
+                          child: _cachedStarSlices[i],
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-          ],
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Pengganti `AnimatedPositioned` berbasis GPU `Transform.translate`
+/// agar pergerakan cakar & ikan tidak memicu relayout `Stack` setiap frame.
+class _GpuPositioned extends StatefulWidget {
+  const _GpuPositioned({
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+    required this.duration,
+    required this.curve,
+    required this.child,
+  });
+
+  final double left;
+  final double top;
+  final double width;
+  final double height;
+  final Duration duration;
+  final Curve curve;
+  final Widget child;
+
+  @override
+  State<_GpuPositioned> createState() => _GpuPositionedState();
+}
+
+class _GpuPositionedState extends State<_GpuPositioned>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late Offset _from;
+  late Offset _to;
+  Curve _curve = Curves.linear;
+
+  @override
+  void initState() {
+    super.initState();
+    _from = Offset(widget.left, widget.top);
+    _to = _from;
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration > Duration.zero
+          ? widget.duration
+          : const Duration(milliseconds: 1),
+      value: 1.0,
+    );
+  }
+
+  Offset _currentOffset() {
+    final t = _curve.transform(_controller.value);
+    return Offset.lerp(_from, _to, t)!;
+  }
+
+  @override
+  void didUpdateWidget(covariant _GpuPositioned oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextTarget = Offset(widget.left, widget.top);
+    if ((nextTarget - _to).distanceSquared > 0.01) {
+      if (widget.duration <= Duration.zero) {
+        _from = nextTarget;
+        _to = nextTarget;
+        _curve = Curves.linear;
+        _controller.value = 1.0;
+      } else {
+        _from = _currentOffset();
+        _to = nextTarget;
+        _curve = widget.curve;
+        _controller.duration = widget.duration;
+        _controller.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: widget.child,
+      ),
+      builder: (context, child) {
+        return Transform.translate(
+          offset: _currentOffset(),
+          child: child,
         );
       },
     );

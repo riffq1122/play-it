@@ -31,43 +31,38 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
 
   int _playerMode = 2;
   int _targetScore = 5;
-  bool _isPunishmentActive = false;
-  PunishmentType _punishmentType = PunishmentType.tod;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<HandSlapController>().setPunishmentActive(false);
+      final controller = context.read<HandSlapController>();
+      controller.setPunishmentActive(false);
+      controller.setPunishmentType(PunishmentType.tod);
     });
   }
 
-  Future<void> _startGame() async {
+  void _startGame() {
     final controller = context.read<HandSlapController>();
-    controller.setPunishmentActive(_isPunishmentActive);
-    controller.setPunishmentType(_punishmentType);
-    await Navigator.of(context).push(
+    final isPunishmentActive = controller.isPunishmentActive;
+    final punishmentType = controller.punishmentType;
+    Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => HandSlapGameScreen(
           playerMode: _playerMode,
           targetScore: _targetScore,
-          punishmentType: _punishmentType,
+          isPunishmentActive: isPunishmentActive,
+          punishmentType: punishmentType,
         ),
       ),
     );
-    if (!mounted) return;
-    setState(() {
-      _isPunishmentActive = false;
-      _punishmentType = PunishmentType.tod;
-    });
-    controller.setPunishmentActive(false);
-    controller.setPunishmentType(PunishmentType.tod);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
+    final controller = context.watch<HandSlapController>();
 
     return ImpostorScaffold(
       title: AppStrings.handSlap,
@@ -133,19 +128,18 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
               const SectionTitle(ImpostorStrings.challengeSectionTitle),
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
-                enabled: _isPunishmentActive,
-                onEnabledChanged: (value) {
-                  setState(() => _isPunishmentActive = value);
-                },
-                selectedType: _punishmentType == PunishmentType.spinWheel
+                enabled: controller.isPunishmentActive,
+                onEnabledChanged: controller.setPunishmentActive,
+                selectedType:
+                    controller.punishmentType == PunishmentType.spinWheel
                     ? ChallengeType.spinWheel
                     : ChallengeType.tod,
                 onTypeChanged: (type) {
-                  setState(() {
-                    _punishmentType = type == ChallengeType.spinWheel
+                  controller.setPunishmentType(
+                    type == ChallengeType.spinWheel
                         ? PunishmentType.spinWheel
-                        : PunishmentType.tod;
-                  });
+                        : PunishmentType.tod,
+                  );
                 },
               ),
             ],
