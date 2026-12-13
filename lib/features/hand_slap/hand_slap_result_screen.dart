@@ -20,9 +20,11 @@ import 'hand_slap_screen.dart';
 class HandSlapResultScreen extends StatefulWidget {
   const HandSlapResultScreen({
     super.key,
+    this.isPunishmentActive,
     this.punishmentType,
   });
 
+  final bool? isPunishmentActive;
   final PunishmentType? punishmentType;
 
   @override
@@ -71,6 +73,8 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
     final playerCount = controller.playerMode;
     final winnerIndex = controller.winnerIndex ?? 0;
     final winnerNumber = winnerIndex + 1;
+    final isPunishmentActive =
+        widget.isPunishmentActive ?? controller.isPunishmentActive;
     final effectivePunishmentType =
         widget.punishmentType ?? controller.punishmentType;
 
@@ -144,7 +148,7 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
         const SizedBox(height: ClaySpace.s20),
 
         // 3. Penerima Hukuman (Skor Terendah)
-        if (controller.isPunishmentActive) ...[
+        if (isPunishmentActive) ...[
           EntranceAnimation(
             index: 2,
             child: Column(
@@ -199,7 +203,7 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (controller.isPunishmentActive && !_punishmentCompleted) ...[
+              if (isPunishmentActive && !_punishmentCompleted) ...[
                 ClayButton(
                   label: ImpostorStrings.proceedToChallenge,
                   icon: Icons.emoji_events_rounded,
@@ -214,7 +218,7 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
               ClayButton(
                 label: HandSlapStrings.playAgain,
                 icon: Icons.replay_rounded,
-                variant: (!controller.isPunishmentActive || _punishmentCompleted)
+                variant: (!isPunishmentActive || _punishmentCompleted)
                     ? ClayButtonVariant.primary
                     : ClayButtonVariant.secondary,
                 onTap: () => _playAgain(context),

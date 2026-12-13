@@ -19,7 +19,6 @@ abstract final class TodStrings {
   static const svgFrontDare = 'assets/svg/Group 18.svg';
   static const svgLabelTruth = 'assets/svg/Group 19.svg';
   static const svgLabelDare = 'assets/svg/Group 20.svg';
-  static const rivSparkle = 'assets/riv/sparkle.riv';
 
   // Cover Card Artwork Copy
   static const cardCoverTruth = 'TRUTH';

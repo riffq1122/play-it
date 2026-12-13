@@ -19,6 +19,7 @@ class HandSlapGameScreen extends StatefulWidget {
     super.key,
     this.playerMode = 2,
     this.targetScore = 5,
+    this.isPunishmentActive,
     this.punishmentType = PunishmentType.tod,
   })  : assert(playerMode == 2 || playerMode == 3 || playerMode == 4),
         assert(targetScore == 5 || targetScore == 7 || targetScore == 10);
@@ -29,6 +30,9 @@ class HandSlapGameScreen extends StatefulWidget {
 
   /// Target skor kemenangan (5, 7, atau 10, default 5).
   final int targetScore;
+
+  /// Status aktif/tidaknya tantangan hukuman yang dipilih di halaman Setup.
+  final bool? isPunishmentActive;
 
   /// Jenis hukuman yang dipilih di halaman Setup.
   final PunishmentType punishmentType;
@@ -79,6 +83,9 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
       _controller = controller;
       controller.setPlayerMode(widget.playerMode);
       controller.setTargetScore(widget.targetScore);
+      if (widget.isPunishmentActive != null) {
+        controller.setPunishmentActive(widget.isPunishmentActive!);
+      }
       controller.setPunishmentType(widget.punishmentType);
       controller.resetGame();
     });
@@ -100,12 +107,16 @@ class _HandSlapGameScreenState extends State<HandSlapGameScreen> {
     if (_hasNavigatedToResult) return;
     if (!controller.isGameOver || controller.winnerIndex == null) return;
     _hasNavigatedToResult = true;
+    final effectivePunishmentActive =
+        widget.isPunishmentActive ?? controller.isPunishmentActive;
+    final effectivePunishmentType = controller.punishmentType;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => HandSlapResultScreen(
-            punishmentType: controller.punishmentType,
+            isPunishmentActive: effectivePunishmentActive,
+            punishmentType: effectivePunishmentType,
           ),
         ),
       );

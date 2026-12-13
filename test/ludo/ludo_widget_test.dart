@@ -1190,5 +1190,110 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'LudoGameScreen is fixed (non-scrollable) and fits without overflow across phone and landscape sizes',
+      (tester) async {
+        final controller = LudoController(
+          diceRollDuration: Duration.zero,
+          diceResultHoldDuration: Duration.zero,
+          tokenStepDuration: Duration.zero,
+          yardExitDuration: Duration.zero,
+        );
+        addTearDown(controller.dispose);
+        controller.setPlayerCount(4);
+        controller.startGame();
+
+        for (final size in const [
+          Size(360, 640),
+          Size(390, 844),
+          Size(800, 600),
+          Size(1280, 900),
+        ]) {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() => tester.view.resetPhysicalSize());
+          addTearDown(() => tester.view.resetDevicePixelRatio());
+
+          await tester.pumpWidget(
+            MediaQuery(
+              data: MediaQueryData(size: size),
+              child: PlayItApp(
+                key: ValueKey('fixed_ludo_${size.width}x${size.height}'),
+                initialRoute: AppRoutes.ludoPlay,
+                ludoController: controller,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(SingleChildScrollView), findsNothing);
+          expect(find.byType(Scrollable), findsNothing);
+
+          final boardBeforeDrag = tester.getRect(find.byType(LudoBoard));
+          await tester.drag(find.byType(LudoBoard), const Offset(0, -160));
+          await tester.pumpAndSettle();
+          final boardAfterDrag = tester.getRect(find.byType(LudoBoard));
+
+          expect(boardAfterDrag, equals(boardBeforeDrag));
+          expect(boardAfterDrag.top, greaterThanOrEqualTo(0.0));
+          expect(boardAfterDrag.bottom, lessThanOrEqualTo(size.height));
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    testWidgets(
+      'LudoBoard is centered vertically and horizontally on each phone screen even with asymmetric safe-area padding',
+      (tester) async {
+        final controller = LudoController(
+          diceRollDuration: Duration.zero,
+          diceResultHoldDuration: Duration.zero,
+          tokenStepDuration: Duration.zero,
+          yardExitDuration: Duration.zero,
+        );
+        addTearDown(controller.dispose);
+        controller.setPlayerCount(4);
+        controller.startGame();
+
+        final phoneProfiles = <(Size, EdgeInsets)>[
+          (const Size(360, 800), const EdgeInsets.only(top: 36, bottom: 16)),
+          (const Size(390, 844), const EdgeInsets.only(top: 47, bottom: 34)),
+          (const Size(412, 915), const EdgeInsets.only(top: 40, bottom: 24)),
+        ];
+
+        for (final (size, padding) in phoneProfiles) {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() => tester.view.resetPhysicalSize());
+          addTearDown(() => tester.view.resetDevicePixelRatio());
+
+          await tester.pumpWidget(
+            MediaQuery(
+              data: MediaQueryData(size: size, padding: padding),
+              child: PlayItApp(
+                key: ValueKey('center_ludo_${size.width}x${size.height}'),
+                initialRoute: AppRoutes.ludoPlay,
+                ludoController: controller,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final boardRect = tester.getRect(find.byType(LudoBoard));
+          final topSlotRect = tester.getRect(
+            find.byKey(const ValueKey('player_slot_blue')),
+          );
+          final backBtnRect = tester.getRect(
+            find.byIcon(Icons.arrow_back_rounded),
+          );
+
+          expect(boardRect.center.dx, closeTo(size.width / 2, 0.5));
+          expect(boardRect.center.dy, closeTo(size.height / 2, 0.5));
+          expect(topSlotRect.top, greaterThan(backBtnRect.bottom));
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 }
