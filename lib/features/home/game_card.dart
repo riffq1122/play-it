@@ -11,15 +11,15 @@ import '../../theme/clay_responsive.dart';
 import '../../theme/clay_text.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
-import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
 import '../settings/providers/settings_controller.dart';
+import 'widgets/game_card_illustration.dart';
 
 class GameCardData {
   const GameCardData({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    required this.illustration,
     required this.gradient,
     required this.accentColor,
     required this.route,
@@ -28,7 +28,7 @@ class GameCardData {
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final GameIllustrationType illustration;
   final LinearGradient gradient;
   final Color accentColor;
   final String route;
@@ -39,36 +39,36 @@ List<GameCardData> get gameCardList => [
   GameCardData(
     title: AppStrings.ludo,
     subtitle: AppStrings.ludoSubtitle,
-    icon: Icons.casino_rounded,
+    illustration: GameIllustrationType.ludo,
     gradient: ClayColors.handSlapGradient,
-    accentColor: ClayColors.skyDeep,
+    accentColor: ClayColors.amberDeep,
     route: AppRoutes.ludo,
     semanticLabel: AppStrings.ludoSemanticLabel,
   ),
   GameCardData(
     title: AppStrings.barricade,
     subtitle: AppStrings.barricadeSubtitle,
-    icon: Icons.shield_rounded,
+    illustration: GameIllustrationType.barricade,
     gradient: ClayColors.impostorGradient,
-    accentColor: ClayColors.mintDeep,
+    accentColor: ClayColors.coralDeep,
     route: AppRoutes.barricade,
     semanticLabel: AppStrings.barricadeSemanticLabel,
   ),
   GameCardData(
     title: AppStrings.handSlap,
     subtitle: AppStrings.handSlapSubtitle,
-    icon: Icons.back_hand_rounded,
+    illustration: GameIllustrationType.catPaws,
     gradient: ClayColors.barricadeGradient,
-    accentColor: ClayColors.amberDeep,
+    accentColor: ClayColors.mintDeep,
     route: AppRoutes.handslap,
     semanticLabel: AppStrings.handSlapSemanticLabel,
   ),
   GameCardData(
     title: AppStrings.impostor,
     subtitle: AppStrings.impostorSubtitle,
-    icon: Icons.person_search_rounded,
+    illustration: GameIllustrationType.impostor,
     gradient: ClayColors.ludoGradient,
-    accentColor: ClayColors.coralDeep,
+    accentColor: ClayColors.skyDeep,
     route: AppRoutes.impostor,
     semanticLabel: AppStrings.impostorSemanticLabel,
   ),
@@ -96,52 +96,58 @@ class GameCard extends StatelessWidget {
           pressed: pressed,
           width: double.infinity,
           height: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: r.isCompactWidth ? ClaySpace.s12 : ClaySpace.s14,
-            vertical: ClaySpace.s14,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ClaySphere(
-                diameter: r.gameSphereSize,
-                color: data.accentColor,
-                icon: data.icon,
-                iconColor: ClayColors.white,
-                iconSize: r.gameIconSize,
-                pressed: pressed,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    data.title,
-                    style: ClayText.cardTitle.copyWith(color: c.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(ClayRadius.md),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeSemantics(
+                  child: GameCardIllustration(type: data.illustration),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.isCompactWidth
+                        ? ClaySpace.s12
+                        : ClaySpace.s14,
+                    vertical: ClaySpace.s14,
                   ),
-                  const SizedBox(height: ClaySpace.s6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ClaySpace.s10,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: ClayColors.white.withValues(alpha: 0.68),
-                      borderRadius: BorderRadius.circular(ClayRadius.pill),
-                    ),
-                    child: Text(
-                      data.subtitle,
-                      style: ClayText.caption.copyWith(color: c.ink),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          data.title,
+                          style: ClayText.cardTitle.copyWith(color: c.ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: ClaySpace.s6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ClaySpace.s10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ClayColors.white.withValues(alpha: 0.78),
+                            borderRadius: BorderRadius.circular(
+                              ClayRadius.pill,
+                            ),
+                          ),
+                          child: Text(
+                            data.subtitle,
+                            style: ClayText.caption.copyWith(color: c.ink),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -166,7 +172,7 @@ class GameGrid extends StatelessWidget {
         final cardWidth = (availableWidth - gap) / 2;
 
         final targetHeight = math.max(
-          cardWidth * 0.94,
+          cardWidth * 0.98,
           (r.isCompactWidth ? 140.0 : 150.0) * textScale,
         );
 

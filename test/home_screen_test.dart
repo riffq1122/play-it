@@ -8,6 +8,7 @@ import 'package:play_it_app/features/home/game_card.dart';
 import 'package:play_it_app/features/home/home_header.dart';
 import 'package:play_it_app/features/home/pages/word_bank_hub_page.dart';
 import 'package:play_it_app/features/home/widgets/clay_bottom_dock.dart';
+import 'package:play_it_app/features/home/widgets/game_card_illustration.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
 import 'package:play_it_app/features/impostor/models/word_pair.dart';
 import 'package:play_it_app/features/impostor/providers/word_bank_controller.dart';
@@ -20,6 +21,7 @@ import 'package:play_it_app/features/tod/data/tod_bank_repository.dart';
 import 'package:play_it_app/features/tod/models/tod_card.dart';
 import 'package:play_it_app/features/tod/providers/tod_bank_controller.dart';
 import 'package:play_it_app/features/tod/screens/tod_bank_screen.dart';
+import 'package:play_it_app/widgets/clay/clay_sphere.dart';
 import 'package:play_it_app/widgets/clay/clay_switch.dart';
 
 void main() {
@@ -61,6 +63,14 @@ void main() {
         expect(find.text(AppStrings.barricade), findsOneWidget);
         expect(find.text(AppStrings.handSlap), findsOneWidget);
         expect(find.text(AppStrings.impostor), findsOneWidget);
+        expect(find.byType(GameCardIllustration), findsNWidgets(4));
+        expect(
+          find.descendant(
+            of: find.byType(GameGrid),
+            matching: find.byType(ClaySphere),
+          ),
+          findsNothing,
+        );
         expect(find.text(AppStrings.challenges), findsOneWidget);
         expect(find.text(AppStrings.spinWheel), findsOneWidget);
         expect(find.text(AppStrings.truthOrDare), findsOneWidget);
