@@ -17,6 +17,7 @@ class LudoTokenPiece extends StatelessWidget {
     this.isSelectable = false,
     this.isBlockade = false,
     this.isHighlighted = false,
+    this.isOnSafeSquare = false,
   });
 
   final LudoColor color;
@@ -24,6 +25,7 @@ class LudoTokenPiece extends StatelessWidget {
   final bool isSelectable;
   final bool isBlockade;
   final bool isHighlighted;
+  final bool isOnSafeSquare;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,7 @@ class LudoTokenPiece extends StatelessWidget {
             isSelectable: isSelectable,
             isBlockade: isBlockade,
             isHighlighted: isHighlighted,
+            isOnSafeSquare: isOnSafeSquare,
           ),
         ),
       ),
@@ -53,12 +56,14 @@ class _LudoPinPainter extends CustomPainter {
     required this.isSelectable,
     required this.isBlockade,
     required this.isHighlighted,
+    required this.isOnSafeSquare,
   });
 
   final LudoColor color;
   final bool isSelectable;
   final bool isBlockade;
   final bool isHighlighted;
+  final bool isOnSafeSquare;
 
   static const Color _boneWhite = Color(0xFFF9F6EE);
 
@@ -69,7 +74,8 @@ class _LudoPinPainter extends CustomPainter {
     if (w <= 0 || h <= 0) return;
 
     final base = color.primaryColor;
-    final isActive = isSelectable || isHighlighted || isBlockade;
+    final isActive =
+        isSelectable || (!isOnSafeSquare && (isHighlighted || isBlockade));
 
     // 1. Soft elliptical ground shadow near bottom tip (GPU-friendly gradient, no blur pass)
     final shadowRect = Rect.fromCenter(
@@ -210,7 +216,8 @@ class _LudoPinPainter extends CustomPainter {
     return oldDelegate.color != color ||
         oldDelegate.isSelectable != isSelectable ||
         oldDelegate.isBlockade != isBlockade ||
-        oldDelegate.isHighlighted != isHighlighted;
+        oldDelegate.isHighlighted != isHighlighted ||
+        oldDelegate.isOnSafeSquare != isOnSafeSquare;
   }
 }
 

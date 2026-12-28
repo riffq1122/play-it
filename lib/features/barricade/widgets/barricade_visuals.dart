@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/app_audio_service.dart';
+import '../../../core/strings/barricade_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -225,7 +226,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                     ClayPressable(
                       onTap: onRotateWall,
                       minTouchSize: 28,
-                      semanticLabel: 'Putar orientasi garis',
+                      semanticLabel: BarricadeStrings.rotateWallSemantic,
                       builder: (context, pressed) => ClaySurface(
                         color: ClayColors.skyLight,
                         shadowColor: ClayColors.skyDeep,
@@ -245,7 +246,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                             ),
                             const SizedBox(width: 2),
                             Text(
-                              'Putar',
+                              BarricadeStrings.rotateWallButton,
                               style: ClayText.badge.copyWith(
                                 color: ClayColors.navy,
                                 fontSize: 10,
@@ -260,7 +261,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                         onTap: onConfirmWall,
                         minTouchSize: 28,
                         tapSfx: null,
-                        semanticLabel: 'Pasang garis sekarang',
+                        semanticLabel: BarricadeStrings.placeWallSemantic,
                         builder: (context, pressed) => ClaySurface(
                           color: ClayColors.mintDeep,
                           shadowColor: ClayColors.mintDeep,
@@ -280,7 +281,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                               ),
                               const SizedBox(width: 2),
                               Text(
-                                'Pasang',
+                                BarricadeStrings.placeWallButton,
                                 style: ClayText.badge.copyWith(
                                   color: ClayColors.white,
                                   fontSize: 10,
@@ -293,7 +294,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                     ClayPressable(
                       onTap: onToggleWallMode,
                       minTouchSize: 28,
-                      semanticLabel: 'Batal pasang garis',
+                      semanticLabel: BarricadeStrings.cancelWallSemantic,
                       builder: (context, pressed) => ClaySurface(
                         color: ClayColors.coralLight,
                         shadowColor: ClayColors.coralDeep,
@@ -304,7 +305,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                           vertical: 3,
                         ),
                         child: Text(
-                          'Batal',
+                          BarricadeStrings.cancelWallButton,
                           style: ClayText.badge.copyWith(
                             color: ClayColors.navy,
                             fontSize: 10,
@@ -420,7 +421,7 @@ class BarricadeSidePlayerPanel extends StatelessWidget {
                       const SizedBox(width: 2),
                       if (!isSidePanel) ...[
                         Text(
-                          'Garis Sisa',
+                          BarricadeStrings.wallsLeftLabel,
                           style: ClayText.caption.copyWith(
                             color: c.ink,
                             fontSize: 11,

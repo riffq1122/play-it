@@ -19,7 +19,7 @@ class _DockItemData {
   final String semanticLabel;
 }
 
-const _dockItems = [
+List<_DockItemData> get _dockItems => [
   _DockItemData(
     icon: Icons.menu_book_rounded,
     semanticLabel: AppStrings.navWordBankSemanticLabel,
@@ -56,8 +56,14 @@ class ClayBottomDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    try {
+      context.watch<SettingsController>();
+    } on ProviderNotFoundException {
+      // Fallback safely when tested outside PlayItApp
+    }
     final c = context.clay;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final items = _dockItems;
 
     return ClaySurface(
       color: ClayColors.white,
@@ -70,11 +76,11 @@ class ClayBottomDock extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < _dockItems.length; i++) ...[
+          for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(width: ClaySpace.s4),
             _DockItemButton(
-              icon: _dockItems[i].icon,
-              semanticLabel: _dockItems[i].semanticLabel,
+              icon: items[i].icon,
+              semanticLabel: items[i].semanticLabel,
               isActive: currentIndex == i,
               inactiveColor: c.secondaryText,
               disableAnimations: disableAnimations,

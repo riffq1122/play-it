@@ -139,7 +139,7 @@ class _PlayScreenState extends State<PlayScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionLabel(ImpostorStrings.clueOrderHeader),
+              SectionLabel(ImpostorStrings.clueOrderHeader),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < clueOrder.length; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),

@@ -430,7 +430,7 @@ class _SpinWheelEditorScreenState extends State<SpinWheelEditorScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel(SpinWheelStrings.presetSectionLabel),
+          SectionLabel(SpinWheelStrings.presetSectionLabel),
           const SizedBox(height: ClaySpace.s10),
           for (var i = 0; i < controller.presets.length; i++) ...[
             if (i > 0) const SizedBox(height: ClaySpace.s14),
@@ -539,7 +539,7 @@ class _SpinWheelEditorScreenState extends State<SpinWheelEditorScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionTitle(SpinWheelStrings.copyFromPresetHeader),
+              SectionTitle(SpinWheelStrings.copyFromPresetHeader),
               const SizedBox(height: ClaySpace.s10),
               Wrap(
                 spacing: ClaySpace.s8,
@@ -600,7 +600,7 @@ class _SpinWheelEditorScreenState extends State<SpinWheelEditorScreen> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: SectionTitle(SpinWheelStrings.customListHeader),
                   ),
                   const SizedBox(width: ClaySpace.s8),

@@ -397,6 +397,37 @@ void main() {
       expect(LudoLogic.getValidMoves(state, 5), isEmpty);
     });
 
+    test('Petak aman (start/bintang) tidak membentuk blokade sehingga lawan tetap bisa lewat', () {
+      var state = LudoLogic.createInitialState(
+        playerNames: const ['Merah', 'Hijau', 'Kuning', 'Biru'],
+        playerColors: const [
+          LudoColor.red,
+          LudoColor.green,
+          LudoColor.yellow,
+          LudoColor.blue,
+        ],
+      );
+
+      // Giliran Biru (index 3), dua bidak Kuning menumpuk di Start Kuning (pos 1 -> abs 26)
+      // Bidak Biru B1 berada di pos 38 (abs 24, 2 langkah sebelum Start Kuning)
+      state = state.copyWith(
+        currentPlayerIndex: 3,
+        tokens: state.tokens.map((t) {
+          if (t.id == 'B1') return t.copyWith(position: 38); // abs 24
+          if (t.id == 'K1' || t.id == 'K2') return t.copyWith(position: 1); // abs 26
+          return t;
+        }).toList(),
+      );
+
+      // Dadu 3 -> B1 melewati Start Kuning (abs 26) menuju abs 27 (pos 41) -> VALID
+      final validMoves = LudoLogic.getValidMoves(state, 3);
+      expect(validMoves.map((t) => t.id), contains('B1'));
+
+      state = LudoLogic.applyDiceRoll(state, 3);
+      state = LudoLogic.applyMove(state, 'B1', 3);
+      expect(state.tokens.firstWhere((t) => t.id == 'B1').position, 41);
+    });
+
     test('Finish dengan angka tepat (posisi 57) dan bonus lemparan saat masuk finish', () {
       var state = LudoLogic.createInitialState(
         playerNames: const ['Ani', 'Budi'],

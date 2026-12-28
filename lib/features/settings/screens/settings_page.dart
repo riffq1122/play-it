@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/strings/app_locale.dart';
 import '../../../core/strings/app_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_responsive.dart';
@@ -99,7 +100,7 @@ class SettingsPage extends StatelessWidget {
                             }
                             if (context.mounted) {
                               messenger.showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
                                     AppStrings.resetSuccessSnackbar,
                                   ),
@@ -182,8 +183,13 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionLabel(AppStrings.playPreferencesLabel),
+                    SectionLabel(AppStrings.playPreferencesLabel),
                     const SizedBox(height: ClaySpace.s10),
+                    _SettingLanguageCard(
+                      currentLanguage: settings.language,
+                      onChanged: settings.setLanguage,
+                    ),
+                    const SizedBox(height: ClaySpace.s12),
                     _SettingSwitchCard(
                       sphereColor: ClayColors.skyDeep,
                       icon: Icons.vibration_rounded,
@@ -222,7 +228,7 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionLabel(AppStrings.aboutAppLabel),
+                    SectionLabel(AppStrings.aboutAppLabel),
                     const SizedBox(height: ClaySpace.s10),
                     ClayPressable(
                       onTap: () => _showResetDialog(context),
@@ -342,6 +348,148 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SettingLanguageCard extends StatelessWidget {
+  const _SettingLanguageCard({
+    required this.currentLanguage,
+    required this.onChanged,
+  });
+
+  final AppLanguage currentLanguage;
+  final ValueChanged<AppLanguage> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+    final r = ClayResponsive.of(context);
+
+    return ClaySurface(
+      color: c.surface,
+      radius: ClayRadius.md,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ClaySpace.s16,
+        vertical: ClaySpace.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: ClaySphere(
+                  diameter: r.bannerSphereSize,
+                  color: ClayColors.amberDeep,
+                  icon: Icons.language_rounded,
+                  iconColor: ClayColors.white,
+                  iconSize: r.bannerIconSize,
+                ),
+              ),
+              const SizedBox(width: ClaySpace.s14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.languageTitle,
+                      style: ClayText.cardTitle.copyWith(color: c.ink),
+                    ),
+                    const SizedBox(height: ClaySpace.s4),
+                    Text(
+                      AppStrings.languageSubtitle,
+                      style: ClayText.caption.copyWith(color: c.secondaryText),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ClaySpace.s12),
+          Container(
+            padding: const EdgeInsets.all(ClaySpace.s4),
+            decoration: BoxDecoration(
+              color: c.well,
+              borderRadius: BorderRadius.circular(ClayRadius.md),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SettingsLanguageOption(
+                    key: const ValueKey('settings_lang_id'),
+                    language: AppLanguage.id,
+                    label: AppStrings.languageIndLabel,
+                    selected: currentLanguage == AppLanguage.id,
+                    onTap: () => onChanged(AppLanguage.id),
+                  ),
+                ),
+                const SizedBox(width: ClaySpace.s8),
+                Expanded(
+                  child: _SettingsLanguageOption(
+                    key: const ValueKey('settings_lang_en'),
+                    language: AppLanguage.en,
+                    label: AppStrings.languageEngLabel,
+                    selected: currentLanguage == AppLanguage.en,
+                    onTap: () => onChanged(AppLanguage.en),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsLanguageOption extends StatelessWidget {
+  const _SettingsLanguageOption({
+    super.key,
+    required this.language,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppLanguage language;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.clay;
+
+    return Semantics(
+      selected: selected,
+      child: ClayPressable(
+        onTap: onTap,
+        semanticLabel: AppStrings.selectLanguageSemanticLabel(language),
+        builder: (context, pressed) {
+          return ClaySurface(
+            color: selected ? ClayColors.primary : c.surface,
+            shadowColor: selected ? ClayColors.amberDeep : null,
+            radius: ClayRadius.sm,
+            pressed: pressed,
+            padding: const EdgeInsets.symmetric(
+              horizontal: ClaySpace.s10,
+              vertical: ClaySpace.s10,
+            ),
+            child: Center(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ClayText.button.copyWith(
+                  color: selected ? ClayColors.navy : c.secondaryText,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

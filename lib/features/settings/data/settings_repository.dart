@@ -7,9 +7,11 @@ class AppSettingsData {
     this.hapticsEnabled = true,
     this.soundEnabled = true,
     this.reduceMotion = false,
+    this.languageCode,
   });
 
   factory AppSettingsData.fromJson(Map<String, dynamic> json) {
+    final rawLang = json['languageCode'];
     return AppSettingsData(
       hapticsEnabled: json['hapticsEnabled'] is bool
           ? json['hapticsEnabled'] as bool
@@ -20,6 +22,9 @@ class AppSettingsData {
       reduceMotion: json['reduceMotion'] is bool
           ? json['reduceMotion'] as bool
           : false,
+      languageCode: rawLang is String && rawLang.trim().isNotEmpty
+          ? rawLang.trim()
+          : null,
     );
   }
 
@@ -27,15 +32,24 @@ class AppSettingsData {
   final bool soundEnabled;
   final bool reduceMotion;
 
+  /// Kode bahasa pilihan pengguna (`'id'` atau `'en'`).
+  /// Bernilai `null` jika mengikuti bahasa sistem perangkat secara otomatis.
+  final String? languageCode;
+
   AppSettingsData copyWith({
     bool? hapticsEnabled,
     bool? soundEnabled,
     bool? reduceMotion,
+    String? languageCode,
+    bool clearLanguageCode = false,
   }) {
     return AppSettingsData(
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       reduceMotion: reduceMotion ?? this.reduceMotion,
+      languageCode: clearLanguageCode
+          ? null
+          : (languageCode ?? this.languageCode),
     );
   }
 
@@ -43,6 +57,7 @@ class AppSettingsData {
     'hapticsEnabled': hapticsEnabled,
     'soundEnabled': soundEnabled,
     'reduceMotion': reduceMotion,
+    if (languageCode != null) 'languageCode': languageCode,
   };
 
   @override
@@ -51,11 +66,17 @@ class AppSettingsData {
     return other is AppSettingsData &&
         other.hapticsEnabled == hapticsEnabled &&
         other.soundEnabled == soundEnabled &&
-        other.reduceMotion == reduceMotion;
+        other.reduceMotion == reduceMotion &&
+        other.languageCode == languageCode;
   }
 
   @override
-  int get hashCode => Object.hash(hapticsEnabled, soundEnabled, reduceMotion);
+  int get hashCode => Object.hash(
+    hapticsEnabled,
+    soundEnabled,
+    reduceMotion,
+    languageCode,
+  );
 }
 
 /// Repositori lokal untuk memuat dan menyimpan pengaturan aplikasi.

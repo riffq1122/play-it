@@ -888,15 +888,19 @@ class _CenterSpinWheel extends StatelessWidget {
                           : ClayColors.navy,
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      TodStrings.spinRandomButtonText,
-                      style: ClayText.caption.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        color: isSpinning
-                            ? ClayColors.primary
-                            : ClayColors.navy,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        TodStrings.spinRandomButtonText,
+                        maxLines: 1,
+                        style: ClayText.caption.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          color: isSpinning
+                              ? ClayColors.primary
+                              : ClayColors.navy,
+                        ),
                       ),
                     ),
                   ],

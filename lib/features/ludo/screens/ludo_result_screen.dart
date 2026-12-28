@@ -153,7 +153,7 @@ class _LudoResultScreenState extends State<LudoResultScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(LudoStrings.standingsSectionLabel),
+              SectionLabel(LudoStrings.standingsSectionLabel),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < rankedPlayers.length; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -177,7 +177,7 @@ class _LudoResultScreenState extends State<LudoResultScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionTitle(LudoStrings.punishmentSectionTitle),
+                SectionTitle(LudoStrings.punishmentSectionTitle),
                 const SizedBox(height: ClaySpace.s10),
                 ClaySurface(
                   color: ClayColors.lavenderLight,

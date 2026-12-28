@@ -1,6 +1,7 @@
+import '../../../core/strings/app_locale.dart';
 import '../models/word_pair.dart';
 
-const List<WordPair> defaultWordPairs = [
+const List<WordPair> defaultWordPairsId = [
   WordPair(first: 'Kopi', second: 'Teh'),
   WordPair(first: 'Kucing', second: 'Anjing'),
   WordPair(first: 'Motor', second: 'Sepeda'),
@@ -37,3 +38,44 @@ const List<WordPair> defaultWordPairs = [
   WordPair(first: 'Pensil warna', second: 'Krayon'),
   WordPair(first: 'Kipas', second: 'AC'),
 ];
+
+const List<WordPair> defaultWordPairsEn = [
+  WordPair(first: 'Coffee', second: 'Tea'),
+  WordPair(first: 'Cat', second: 'Dog'),
+  WordPair(first: 'Motorcycle', second: 'Bicycle'),
+  WordPair(first: 'Burger', second: 'Hotdog'),
+  WordPair(first: 'Beach', second: 'Lake'),
+  WordPair(first: 'Teacher', second: 'Professor'),
+  WordPair(first: 'Pancake', second: 'Waffle'),
+  WordPair(first: 'Guitar', second: 'Ukulele'),
+  WordPair(first: 'Rain', second: 'Snow'),
+  WordPair(first: 'Spoon', second: 'Fork'),
+  WordPair(first: 'Airplane', second: 'Helicopter'),
+  WordPair(first: 'Shoes', second: 'Sandals'),
+  WordPair(first: 'Doctor', second: 'Nurse'),
+  WordPair(first: 'Apple', second: 'Pear'),
+  WordPair(first: 'Cinema', second: 'Theater'),
+  WordPair(first: 'Train', second: 'Bus'),
+  WordPair(first: 'Laptop', second: 'Tablet'),
+  WordPair(first: 'Lion', second: 'Tiger'),
+  WordPair(first: 'Mountain', second: 'Hill'),
+  WordPair(first: 'Umbrella', second: 'Raincoat'),
+  WordPair(first: 'Bread', second: 'Cake'),
+  WordPair(first: 'Soap', second: 'Shampoo'),
+  WordPair(first: 'Watch', second: 'Bracelet'),
+  WordPair(first: 'Pillow', second: 'Blanket'),
+  WordPair(first: 'Steak', second: 'Ribs'),
+  WordPair(first: 'Police', second: 'Detective'),
+  WordPair(first: 'Camera', second: 'Smartphone'),
+  WordPair(first: 'Bed', second: 'Sofa'),
+  WordPair(first: 'Moon', second: 'Sun'),
+  WordPair(first: 'Ice Cream', second: 'Milkshake'),
+  WordPair(first: 'Scarf', second: 'Shawl'),
+  WordPair(first: 'House', second: 'Apartment'),
+  WordPair(first: 'Shirt', second: 'T-Shirt'),
+  WordPair(first: 'Colored Pencil', second: 'Crayon'),
+  WordPair(first: 'Fan', second: 'Air Conditioner'),
+];
+
+List<WordPair> get defaultWordPairs =>
+    AppLocale.isEnglish ? defaultWordPairsEn : defaultWordPairsId;

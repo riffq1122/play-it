@@ -1326,8 +1326,11 @@ class _PlayerTapStation extends StatelessWidget {
       onPointerDown: (_) => onTap(),
       child: Semantics(
         button: true,
-        label:
-            '${HandSlapStrings.playerFullName(playerNum)}, skor $score dari $targetScore',
+        label: HandSlapStrings.playerButtonSemantic(
+          playerNum,
+          score,
+          targetScore,
+        ),
         child: AnimatedOpacity(
           opacity: isPenalized ? 0.65 : 1.0,
           duration: const Duration(milliseconds: 140),

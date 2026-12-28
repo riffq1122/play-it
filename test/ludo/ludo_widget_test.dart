@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/services/app_audio_service.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/core/strings/ludo_strings.dart';
@@ -32,6 +33,15 @@ class _FakeAudioBackend implements AudioBackend {
 }
 
 void main() {
+  setUp(() {
+    AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+    AppLocale.syncWithSystemLocale();
+  });
+
+  tearDown(() {
+    AppLocale.setSystemLocaleOverrideForTest(null);
+  });
+
   group('Ludo Upgrade Verification Widget Tests', () {
     testWidgets(
       'LudoController plays whoosh on roll, tick on land, move per step, and victory on finish without double tap SFX',
@@ -256,8 +266,19 @@ void main() {
         // Tumpukan sewarna >= 2 -> isHighlighted == true & isBlockade == true
         expect(pieceFor('M1').isHighlighted, isTrue);
         expect(pieceFor('M1').isBlockade, isTrue);
+        expect(pieceFor('M1').isOnSafeSquare, isTrue);
         expect(pieceFor('M2').isHighlighted, isTrue);
         expect(pieceFor('M2').isBlockade, isTrue);
+        expect(pieceFor('M2').isOnSafeSquare, isTrue);
+
+        // Di petak aman (abs 0), shield/aura lingkaran tidak ditampilkan
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('board_token_M1')),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNothing,
+        );
 
         // Bidak tunggal di lintasan & kandang -> isHighlighted == false
         expect(pieceFor('M3').isHighlighted, isFalse);
@@ -1293,6 +1314,112 @@ void main() {
           expect(topSlotRect.top, greaterThan(backBtnRect.bottom));
           expect(tester.takeException(), isNull);
         }
+      },
+    );
+
+    testWidgets(
+      'Multi-token overlapping stack and finished tokens render without overlapping centers or shield aura',
+      (tester) async {
+        final controller = LudoController(
+          diceRollDuration: Duration.zero,
+          diceResultHoldDuration: Duration.zero,
+          tokenStepDuration: Duration.zero,
+          yardExitDuration: Duration.zero,
+        );
+        addTearDown(controller.dispose);
+
+        final initialState = LudoLogic.createInitialState(
+          playerNames: const ['Ani', 'Budi'],
+        );
+
+        // Kumpulkan semua bidak di satu petak aman bintang (abs 8)
+        const targetAbs = 8;
+        final gatheredTokens = initialState.tokens.map((t) {
+          final relPos =
+              ((targetAbs - t.color.trackOffset + LudoLogic.trackLength) %
+                      LudoLogic.trackLength) +
+                  1;
+          return t.copyWith(position: relPos);
+        }).toList(growable: false);
+
+        controller.setGameState(
+          initialState.copyWith(
+            tokens: List<LudoToken>.unmodifiable(gatheredTokens),
+          ),
+        );
+
+        await tester.pumpWidget(
+          PlayItApp(
+            initialRoute: AppRoutes.ludoPlay,
+            ludoController: controller,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final gatheredCenters = controller.state.tokens
+            .map(
+              (t) => tester.getCenter(find.byKey(ValueKey('board_token_${t.id}'))),
+            )
+            .toList();
+        for (var i = 0; i < gatheredCenters.length; i++) {
+          for (var j = i + 1; j < gatheredCenters.length; j++) {
+            expect(
+              (gatheredCenters[i] - gatheredCenters[j]).distance,
+              greaterThan(1.0),
+              reason:
+                  'Bidak yang berkumpul di 1 petak tidak boleh menumpuk di titik yang sama',
+            );
+          }
+        }
+
+        // Uji kondisi hampir menang: 3 bidak P1 di finish (57), 1 bidak di (55)
+        final nearFinishTokens = initialState.tokens.map((t) {
+          if (t.playerId != 'P1') return t;
+          return t.copyWith(
+            position: t.index == 4 ? 55 : LudoLogic.finishPosition,
+          );
+        }).toList(growable: false);
+
+        controller.setGameState(
+          initialState.copyWith(
+            tokens: List<LudoToken>.unmodifiable(nearFinishTokens),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final finishedPiece = tester.widget<LudoTokenPiece>(
+          find.descendant(
+            of: find.byKey(const ValueKey('board_token_M1')),
+            matching: find.byType(LudoTokenPiece),
+          ),
+        );
+        final trackPiece = tester.widget<LudoTokenPiece>(
+          find.descendant(
+            of: find.byKey(const ValueKey('board_token_M4')),
+            matching: find.byType(LudoTokenPiece),
+          ),
+        );
+        expect(finishedPiece.size, lessThan(trackPiece.size));
+        expect(finishedPiece.isOnSafeSquare, isTrue);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('board_token_M1')),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNothing,
+        );
+        final finishM1 = tester.getCenter(
+          find.byKey(const ValueKey('board_token_M1')),
+        );
+        final finishM2 = tester.getCenter(
+          find.byKey(const ValueKey('board_token_M2')),
+        );
+        final finishM3 = tester.getCenter(
+          find.byKey(const ValueKey('board_token_M3')),
+        );
+        expect((finishM1 - finishM2).distance, greaterThan(1.0));
+        expect((finishM2 - finishM3).distance, greaterThan(1.0));
+        expect((finishM1 - finishM3).distance, greaterThan(1.0));
       },
     );
   });

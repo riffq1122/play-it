@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../strings/app_strings.dart';
 import '../strings/tod_strings.dart';
 import 'app_audio_service.dart';
 
@@ -62,7 +63,7 @@ class AppAssetPreloader {
   }) async {
     if (_isPreloaded) {
       onProgress?.call(
-        const PreloadProgress(progress: 1.0, label: 'Siap dimainkan!'),
+        PreloadProgress(progress: 1.0, label: AppStrings.splashReadyToPlay),
       );
       return;
     }
@@ -79,7 +80,7 @@ class AppAssetPreloader {
       onProgress?.call(PreloadProgress(progress: value, label: label));
     }
 
-    emit('Menyiapkan aset...');
+    emit(AppStrings.splashPreparingAssets);
 
     // Pre-decode all SVG vectors into flutter_svg's in-memory picture cache
     for (var i = 0; i < svgAssets.length; i++) {
@@ -95,8 +96,8 @@ class AppAssetPreloader {
       }
       completed++;
       final label = i < 8
-          ? 'Memuat kartu & grafis...'
-          : 'Memuat arena & karakter...';
+          ? AppStrings.splashLoadingCards
+          : AppStrings.splashLoadingArena;
       emit(label);
       // Yield to UI thread so splash animations stay smooth.
       await Future<void>.delayed(Duration.zero);
@@ -110,7 +111,7 @@ class AppAssetPreloader {
 
     _isPreloaded = true;
     onProgress?.call(
-      const PreloadProgress(progress: 1.0, label: 'Siap dimainkan!'),
+      PreloadProgress(progress: 1.0, label: AppStrings.splashReadyToPlay),
     );
   }
 }

@@ -79,7 +79,7 @@ class _LudoPunishmentScreenState extends State<LudoPunishmentScreen> {
                         style: ClayText.cardTitle.copyWith(color: c.ink),
                       ),
                       const SizedBox(height: ClaySpace.s4),
-                      const ClayBadge(
+                      ClayBadge(
                         text: LudoStrings.punishmentLastPlaceBadge,
                         backgroundColor: ClayColors.white,
                         textColor: ClayColors.navy,

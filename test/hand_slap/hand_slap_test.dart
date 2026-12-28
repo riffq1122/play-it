@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
 import 'package:play_it_app/core/strings/hand_slap_strings.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
@@ -43,6 +44,15 @@ Future<void> _playUntilWinner(
 }
 
 void main() {
+  setUp(() {
+    AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+    AppLocale.syncWithSystemLocale();
+  });
+
+  tearDown(() {
+    AppLocale.setSystemLocaleOverrideForTest(null);
+  });
+
   group('HandSlapController & HandSlapScreen Tests', () {
     test(
       'Waiting phase transitions to Grab phase after 2-5s and handles false start & grab',

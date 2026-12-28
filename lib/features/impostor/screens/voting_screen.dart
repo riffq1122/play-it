@@ -236,7 +236,7 @@ class _VotingScreenState extends State<VotingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.selectPlayerPrompt),
+              SectionLabel(ImpostorStrings.selectPlayerPrompt),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < alivePlayers.length; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),

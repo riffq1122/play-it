@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/strings/app_locale.dart';
 import '../../../core/strings/tod_strings.dart';
 import '../data/default_tod_prompts.dart';
 import '../data/tod_bank_repository.dart';
@@ -22,6 +23,7 @@ class TodBankController extends ChangeNotifier {
 
   final Map<String, List<TodPrompt>> _bags = <String, List<TodPrompt>>{};
   TodDifficulty? _selectedDifficulty;
+  AppLanguage? _bagLanguage;
 
   static const int maxPromptLength = 140;
 
@@ -112,6 +114,10 @@ class TodBankController extends ChangeNotifier {
   /// Mengambil satu kartu acak sesuai [type] dan [difficulty] menggunakan deck shuffle
   /// agar kartu tidak berulang sebelum semua kartu dalam dek keluar.
   TodPrompt drawPrompt(TodType type, [TodDifficulty? difficulty]) {
+    if (_bagLanguage != AppLocale.current) {
+      _resetBags();
+      _bagLanguage = AppLocale.current;
+    }
     final diff = difficulty ?? _selectedDifficulty;
     final bagKey = '${type.name}_${diff?.name ?? 'all'}';
     var bag = _bags[bagKey];

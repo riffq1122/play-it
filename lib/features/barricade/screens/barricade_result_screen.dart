@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/strings/app_strings.dart';
+import '../../../core/strings/barricade_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -121,13 +122,13 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                       ),
                       const SizedBox(height: ClaySpace.s16),
                       Text(
-                        '${winner.name} Menang!',
+                        BarricadeStrings.playerWinsTitle(winner.name),
                         style: ClayText.headline.copyWith(color: c.ink),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: ClaySpace.s8),
                       Text(
-                        'Juara 1 — Pion pertama yang berhasil mencapai petak FINISH (4, 4).',
+                        BarricadeStrings.winnerHeroSubtitle,
                         style: ClayText.caption.copyWith(color: c.ink),
                         textAlign: TextAlign.center,
                       ),
@@ -143,7 +144,7 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionLabel('Hasil semua pemain'),
+                    SectionLabel(BarricadeStrings.allPlayersResultLabel),
                     const SizedBox(height: ClaySpace.s10),
                     for (var i = 0; i < controller.players.length; i++) ...[
                       if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -164,7 +165,7 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SectionTitle(ImpostorStrings.challengeLosersHeader),
+                      SectionTitle(ImpostorStrings.challengeLosersHeader),
                       const SizedBox(height: ClaySpace.s10),
                       ClaySurface(
                         color: ClayColors.lavenderLight,
@@ -176,7 +177,9 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Penerima hukuman: $punishmentNames',
+                              BarricadeStrings.punishmentRecipientsLabel(
+                                punishmentNames,
+                              ),
                               style:
                                   ClayText.cardTitleSm.copyWith(color: c.ink),
                             ),
@@ -229,7 +232,7 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                         losers.isNotEmpty &&
                         !_punishmentCompleted) ...[
                       ClayButton(
-                        label: 'Mulai Hukuman',
+                        label: BarricadeStrings.startPunishmentButton,
                         icon: Icons.emoji_events_rounded,
                         onTap: () => _startPunishment(
                           context,
@@ -240,7 +243,7 @@ class _BarricadeResultScreenState extends State<BarricadeResultScreen> {
                       const SizedBox(height: ClaySpace.s12),
                     ],
                     ClayButton(
-                      label: 'Main Lagi',
+                      label: BarricadeStrings.playAgainButton,
                       icon: Icons.replay_rounded,
                       variant: (!isPunishmentEnabled || _punishmentCompleted)
                           ? ClayButtonVariant.primary
@@ -306,8 +309,11 @@ class _PlayerResultTile extends StatelessWidget {
                 const SizedBox(height: ClaySpace.s4),
                 Text(
                   isWinner
-                      ? 'Juara 1 — Mencapai petak FINISH'
-                      : 'Kalah — Garis Sisa ${player.wallsRemaining}/${BarricadePlayer.maxWalls}',
+                      ? BarricadeStrings.winnerTileSubtitle
+                      : BarricadeStrings.loserTileSubtitle(
+                          player.wallsRemaining,
+                          BarricadePlayer.maxWalls,
+                        ),
                   style: ClayText.caption.copyWith(
                     color: isWinner ? c.ink : c.secondaryText,
                   ),
@@ -326,7 +332,9 @@ class _PlayerResultTile extends StatelessWidget {
               vertical: ClaySpace.s8,
             ),
             child: Text(
-              isWinner ? 'Juara 1' : 'Hukuman',
+              isWinner
+                  ? BarricadeStrings.rankFirstBadge
+                  : BarricadeStrings.punishmentBadge,
               style: ClayText.badge.copyWith(color: ClayColors.navy),
             ),
           ),

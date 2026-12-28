@@ -1,39 +1,49 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/strings/ludo_strings.dart';
 import '../../impostor/widgets/challenge_selector.dart';
 
 /// Empat warna standar Ludo searah jarum jam: Merah, Hijau, Kuning, Biru.
 enum LudoColor {
   red(
-    label: 'Merah',
     symbolPrefix: 'M',
     trackOffset: 0,
   ),
   green(
-    label: 'Hijau',
     symbolPrefix: 'H',
     trackOffset: 13,
   ),
   yellow(
-    label: 'Kuning',
     symbolPrefix: 'K',
     trackOffset: 26,
   ),
   blue(
-    label: 'Biru',
     symbolPrefix: 'B',
     trackOffset: 39,
   );
 
   const LudoColor({
-    required this.label,
     required this.symbolPrefix,
     required this.trackOffset,
   });
 
-  final String label;
   final String symbolPrefix;
   final int trackOffset;
+
+  String get label {
+    switch (this) {
+      case LudoColor.red:
+        return LudoStrings.colorRed;
+      case LudoColor.green:
+        return LudoStrings.colorGreen;
+      case LudoColor.yellow:
+        return LudoStrings.colorYellow;
+      case LudoColor.blue:
+        return LudoStrings.colorBlue;
+    }
+  }
+
+  String get displayInitial => label.substring(0, 1).toUpperCase();
 }
 
 /// Pilihan pasangan warna berseberangan untuk mode 2 pemain.

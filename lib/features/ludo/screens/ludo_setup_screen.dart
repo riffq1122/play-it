@@ -76,7 +76,7 @@ class LudoSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(LudoStrings.playerCountLabel),
+              SectionLabel(LudoStrings.playerCountLabel),
               const SizedBox(height: ClaySpace.s10),
               _SegmentedRow<int>(
                 options: _playerCountOptions,
@@ -87,7 +87,7 @@ class LudoSetupScreen extends StatelessWidget {
               ),
               if (playerCount == 2) ...[
                 const SizedBox(height: ClaySpace.s20),
-                const SectionLabel(LudoStrings.colorPairLabel),
+                SectionLabel(LudoStrings.colorPairLabel),
                 const SizedBox(height: ClaySpace.s10),
                 _SegmentedRow<TwoPlayerColorPair>(
                   options: TwoPlayerColorPair.values,
@@ -113,7 +113,7 @@ class LudoSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(LudoStrings.playerNamesLabel),
+              SectionLabel(LudoStrings.playerNamesLabel),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < playerCount; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -136,7 +136,7 @@ class LudoSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionTitle(ImpostorStrings.challengeSectionTitle),
+              SectionTitle(ImpostorStrings.challengeSectionTitle),
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
                 enabled: controller.challengesEnabled,
@@ -333,7 +333,7 @@ class _LudoPlayerNameFieldState extends State<_LudoPlayerNameField> {
                     ),
                   ),
                   child: Text(
-                    widget.color.symbolPrefix,
+                    widget.color.displayInitial,
                     style: ClayText.cardTitleSm.copyWith(
                       color: widget.color.onPrimaryTextColor,
                     ),

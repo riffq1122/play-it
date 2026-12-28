@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/strings/hand_slap_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -16,26 +17,18 @@ class HandSlapGuideDrawer extends StatefulWidget {
 }
 
 class _HandSlapGuideDrawerState extends State<HandSlapGuideDrawer> {
-  static const List<String> _howToPlaySteps = [
-    'Perhatikan ikan di area tengah yang sedang tertutup jaring laba-laba.',
-    'Saat jaring terbuka, segeralah berebut menekan tombol cakar masing-masing secepat mungkin.',
-    'Pemain tercepat yang menekan tombol akan berhasil menangkap ikan dan mendapatkan 1 poin.',
-  ];
-
-  static const List<String> _ruleItems = [
-    'Menekan tombol saat jaring masih tertutup akan membuat cakar kepentok dan terkena penalti gerak lambat.',
-    'Permainan berakhir saat ada pemain pertama yang berhasil mencapai target poin (5, 7, atau 10 poin).',
-    'Pemain dengan skor paling rendah di akhir permainan wajib menjalani tantangan hukuman yang sudah dipilih di awal.',
-  ];
-
   int _selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
     final isHowToPlay = _selectedTabIndex == 0;
-    final items = isHowToPlay ? _howToPlaySteps : _ruleItems;
-    final sectionTitle = isHowToPlay ? 'Cara Bermain:' : 'Aturan Permainan:';
+    final items = isHowToPlay
+        ? HandSlapStrings.howToPlaySteps
+        : HandSlapStrings.ruleItems;
+    final sectionTitle = isHowToPlay
+        ? HandSlapStrings.howToPlaySectionTitle
+        : HandSlapStrings.rulesSectionTitle;
 
     return Drawer(
       backgroundColor: c.background,

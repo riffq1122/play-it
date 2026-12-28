@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/strings/app_locale.dart';
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_responsive.dart';
 import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/entrance_animation.dart';
+import '../settings/providers/settings_controller.dart';
 import '../settings/screens/settings_page.dart';
 import 'challenge_card.dart';
 import 'game_card.dart';
@@ -112,6 +115,7 @@ class _BerandaPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.select<SettingsController, AppLanguage>((s) => s.language);
     final r = ClayResponsive.of(context);
 
     return Align(
@@ -129,26 +133,26 @@ class _BerandaPage extends StatelessWidget {
             children: [
               const EntranceAnimation(index: 0, child: HomeHeader()),
               SizedBox(height: r.sectionGap),
-              const EntranceAnimation(
+              EntranceAnimation(
                 index: 1,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SectionLabel(AppStrings.chooseGame),
-                    SizedBox(height: ClaySpace.s10),
-                    GameGrid(),
+                    const SizedBox(height: ClaySpace.s10),
+                    const GameGrid(),
                   ],
                 ),
               ),
               SizedBox(height: r.sectionGap),
-              const EntranceAnimation(
+              EntranceAnimation(
                 index: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SectionTitle(AppStrings.challenges),
-                    SizedBox(height: ClaySpace.s10),
-                    ChallengeRow(),
+                    const SizedBox(height: ClaySpace.s10),
+                    const ChallengeRow(),
                   ],
                 ),
               ),

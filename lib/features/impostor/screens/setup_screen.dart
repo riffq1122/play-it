@@ -204,7 +204,7 @@ class ImpostorSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.playerCountLabel),
+              SectionLabel(ImpostorStrings.playerCountLabel),
               const SizedBox(height: ClaySpace.s10),
               PlayerCountStepper(
                 count: controller.playerCount,
@@ -212,7 +212,7 @@ class ImpostorSetupScreen extends StatelessWidget {
                     _onPlayerCountChanged(context, controller, value),
               ),
               const SizedBox(height: ClaySpace.s20),
-              const SectionLabel(ImpostorStrings.roleDistributionLabel),
+              SectionLabel(ImpostorStrings.roleDistributionLabel),
               const SizedBox(height: ClaySpace.s10),
               RoleModeSelector(
                 mode: controller.roleMode,
@@ -232,7 +232,7 @@ class ImpostorSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.playerNamesLabel),
+              SectionLabel(ImpostorStrings.playerNamesLabel),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < activeNames.length; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -252,7 +252,7 @@ class ImpostorSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.wordBankSourceLabel),
+              SectionLabel(ImpostorStrings.wordBankSourceLabel),
               const SizedBox(height: ClaySpace.s10),
               _WordBankSourceSelector(
                 selectedMode: wordBank.mode,
@@ -268,7 +268,7 @@ class ImpostorSetupScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionTitle(ImpostorStrings.challengeSectionTitle),
+              SectionTitle(ImpostorStrings.challengeSectionTitle),
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
                 enabled: controller.challengesEnabled,

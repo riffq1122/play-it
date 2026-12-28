@@ -484,7 +484,7 @@ class _TypeSelectorChip extends StatelessWidget {
 
     return ClayPressable(
       onTap: onTap,
-      semanticLabel: '$label, ${selected ? 'dipilih' : 'pilih kategori'}',
+      semanticLabel: TodStrings.categoryOptionSemanticLabel(label, selected),
       builder: (context, pressed) => ClaySurface(
         color: selected ? palette.coverOuter : c.well,
         shadowColor: selected ? palette.darkAccent : null,
