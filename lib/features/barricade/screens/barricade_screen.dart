@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/strings/app_strings.dart';
+import '../../../core/strings/barricade_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -77,7 +78,7 @@ class _BarricadeScreenState extends State<BarricadeScreen> {
 
           return ImpostorScaffold(
             title: AppStrings.barricade,
-            subtitle: 'Balapan ke petak FINISH sambil memasang barikade',
+            subtitle: BarricadeStrings.setupSubtitle,
             endDrawer: const BarricadeGuideDrawer(),
             trailingAction: Builder(
               builder: (scaffoldContext) => ClayPressable(
@@ -109,7 +110,7 @@ class _BarricadeScreenState extends State<BarricadeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionLabel(ImpostorStrings.playerCountLabel),
+                    SectionLabel(ImpostorStrings.playerCountLabel),
                     const SizedBox(height: ClaySpace.s10),
                     _PlayerCountSelectorRow(
                       options: _playerCountOptions,
@@ -127,7 +128,7 @@ class _BarricadeScreenState extends State<BarricadeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionLabel(ImpostorStrings.playerNamesLabel),
+                    SectionLabel(ImpostorStrings.playerNamesLabel),
                     const SizedBox(height: ClaySpace.s10),
                     for (var i = 0; i < activeNames.length; i++) ...[
                       if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -150,7 +151,7 @@ class _BarricadeScreenState extends State<BarricadeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionTitle(ImpostorStrings.challengeSectionTitle),
+                    SectionTitle(ImpostorStrings.challengeSectionTitle),
                     const SizedBox(height: ClaySpace.s10),
                     ChallengeSelector(
                       enabled: controller.challengesEnabled,
@@ -243,13 +244,13 @@ class _PlayerCountPillOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
-    final label = '$count Pemain';
+    final label = BarricadeStrings.playerCountOption(count);
 
     return Semantics(
       selected: selected,
       child: ClayPressable(
         onTap: onTap,
-        semanticLabel: 'Pilih $label',
+        semanticLabel: BarricadeStrings.selectPlayerCountSemantic(label),
         builder: (context, pressed) => ClaySurface(
           color: selected ? ClayColors.primary : c.surface,
           shadowColor: selected ? ClayColors.amberDeep : null,

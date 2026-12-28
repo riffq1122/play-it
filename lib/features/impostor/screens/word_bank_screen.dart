@@ -319,7 +319,7 @@ class _WordBankScreenState extends State<WordBankScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const SectionTitle(
+                              SectionTitle(
                                 ImpostorStrings.customWordsHeader,
                               ),
                               ClayBadge(
@@ -386,7 +386,7 @@ class _WordBankScreenState extends State<WordBankScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const SectionLabel(
+                          SectionLabel(
                             ImpostorStrings.defaultWordsHeader,
                           ),
                           ClayBadge(

@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import '../../../core/strings/barricade_strings.dart';
 import '../models/barricade_models.dart';
 
 /// Kumpulan logika murni permainan Barricade (gerakan pion, lompatan lawan,
@@ -148,24 +149,24 @@ abstract final class BarricadeLogic {
     required int currentPlayerWallsRemaining,
   }) {
     if (currentPlayerWallsRemaining <= 0) {
-      return const WallValidationResult(
+      return WallValidationResult(
         isValid: false,
-        errorMessage: 'Stok garis barikade kamu sudah habis!',
+        errorMessage: BarricadeStrings.errorOutOfWalls,
       );
     }
 
     if (!candidate.isInBounds) {
-      return const WallValidationResult(
+      return WallValidationResult(
         isValid: false,
-        errorMessage: 'Posisi garis keluar dari batas papan!',
+        errorMessage: BarricadeStrings.errorOutOfBounds,
       );
     }
 
     for (final existing in existingWalls) {
       if (doWallsConflict(candidate, existing)) {
-        return const WallValidationResult(
+        return WallValidationResult(
           isValid: false,
-          errorMessage: 'Garis tidak boleh menumpuk atau menyilang garis lain!',
+          errorMessage: BarricadeStrings.errorWallConflict,
         );
       }
     }
@@ -173,9 +174,9 @@ abstract final class BarricadeLogic {
     final simulatedWalls = <BarricadeWall>[...existingWalls, candidate];
     for (final player in players) {
       if (!hasPathToCenter(player.position, simulatedWalls)) {
-        return const WallValidationResult(
+        return WallValidationResult(
           isValid: false,
-          errorMessage: 'Jalur ke FINISH tidak boleh tertutup total!',
+          errorMessage: BarricadeStrings.errorPathBlocked,
         );
       }
     }

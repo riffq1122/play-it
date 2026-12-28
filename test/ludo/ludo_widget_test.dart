@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/services/app_audio_service.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/core/strings/ludo_strings.dart';
@@ -32,6 +33,15 @@ class _FakeAudioBackend implements AudioBackend {
 }
 
 void main() {
+  setUp(() {
+    AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+    AppLocale.syncWithSystemLocale();
+  });
+
+  tearDown(() {
+    AppLocale.setSystemLocaleOverrideForTest(null);
+  });
+
   group('Ludo Upgrade Verification Widget Tests', () {
     testWidgets(
       'LudoController plays whoosh on roll, tick on land, move per step, and victory on finish without double tap SFX',
@@ -256,8 +266,19 @@ void main() {
         // Tumpukan sewarna >= 2 -> isHighlighted == true & isBlockade == true
         expect(pieceFor('M1').isHighlighted, isTrue);
         expect(pieceFor('M1').isBlockade, isTrue);
+        expect(pieceFor('M1').isOnSafeSquare, isTrue);
         expect(pieceFor('M2').isHighlighted, isTrue);
         expect(pieceFor('M2').isBlockade, isTrue);
+        expect(pieceFor('M2').isOnSafeSquare, isTrue);
+
+        // Di petak aman (abs 0), shield/aura lingkaran tidak ditampilkan
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('board_token_M1')),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNothing,
+        );
 
         // Bidak tunggal di lintasan & kandang -> isHighlighted == false
         expect(pieceFor('M3').isHighlighted, isFalse);

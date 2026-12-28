@@ -61,7 +61,11 @@ class LudoController extends ChangeNotifier {
 
   // Active game state
   LudoGameState _state = LudoLogic.createInitialState(
-    playerNames: const ['Pemain 1', 'Pemain 2', 'Pemain 3', 'Pemain 4'],
+    playerNames: List<String>.generate(
+      LudoLogic.maxPlayers,
+      (index) => LudoStrings.defaultPlayerName(index + 1),
+      growable: false,
+    ),
   );
 
   Timer? _diceRollTimer;
@@ -78,8 +82,15 @@ class LudoController extends ChangeNotifier {
   bool get isDiceAnimating => _isDiceAnimating;
   bool get isTokenAnimating => _isTokenAnimating;
 
-  List<String> get activeDraftNames =>
-      List<String>.unmodifiable(_draftNames.take(_playerCount));
+  List<String> get activeDraftNames => List<String>.unmodifiable(
+        List<String>.generate(_playerCount, (i) {
+          if (!_touchedNameIndexes.contains(i) &&
+              LudoStrings.isDefaultPlayerName(_draftNames[i], i + 1)) {
+            return LudoStrings.defaultPlayerName(i + 1);
+          }
+          return _draftNames[i];
+        }, growable: false),
+      );
 
   List<LudoColor> get assignedColors => LudoLogic.assignColorsForPlayerCount(
         _playerCount,

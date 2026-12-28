@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
 import 'package:play_it_app/core/strings/tod_strings.dart';
 import 'package:play_it_app/features/home/game_card.dart';
@@ -23,6 +24,8 @@ import 'package:play_it_app/widgets/clay/clay_switch.dart';
 
 void main() {
   setUp(() {
+    AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+    AppLocale.syncWithSystemLocale();
     WordBankRepository.setMockInitialValues({});
     TodBankRepository.setMockInitialValues({});
     SpinWheelRepository.setMockInitialValues({});
@@ -30,6 +33,7 @@ void main() {
   });
 
   tearDown(() {
+    AppLocale.setSystemLocaleOverrideForTest(null);
     WordBankRepository.setMockInitialValues();
     TodBankRepository.setMockInitialValues();
     SpinWheelRepository.setMockInitialValues();

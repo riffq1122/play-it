@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/features/impostor/data/default_word_pairs.dart';
 import 'package:play_it_app/features/impostor/data/word_bank_repository.dart';
@@ -11,7 +12,13 @@ import 'package:play_it_app/features/impostor/providers/word_bank_controller.dar
 void main() {
   group('WordBankController Tests', () {
     setUp(() {
+      AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+      AppLocale.syncWithSystemLocale();
       WordBankRepository.setMockInitialValues({});
+    });
+
+    tearDown(() {
+      AppLocale.setSystemLocaleOverrideForTest(null);
     });
 
     test('Starts with default pairs and supports both regular add and transient overwrite', () async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/strings/app_strings.dart';
+import '../../core/strings/hand_slap_strings.dart';
 import '../../core/strings/impostor_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_text.dart';
@@ -66,7 +67,7 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
 
     return ImpostorScaffold(
       title: AppStrings.handSlap,
-      subtitle: 'Atur pemain, target poin & hukuman',
+      subtitle: HandSlapStrings.setupSubtitle,
       endDrawer: const HandSlapGuideDrawer(),
       trailingAction: Builder(
         builder: (scaffoldContext) => ClayPressable(
@@ -93,25 +94,25 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel('Jumlah pemain'),
+              SectionLabel(HandSlapStrings.playerCountLabel),
               const SizedBox(height: ClaySpace.s10),
               _SegmentedOptionRow<int>(
                 options: _playerOptions,
                 selectedValue: _playerMode,
-                labelBuilder: (count) => '$count Pemain',
-                semanticBuilder: (count) => 'Pilih $count pemain',
+                labelBuilder: HandSlapStrings.playerCountOption,
+                semanticBuilder: HandSlapStrings.selectPlayerCountSemantic,
                 onSelected: (value) {
                   setState(() => _playerMode = value);
                 },
               ),
               const SizedBox(height: ClaySpace.s20),
-              const SectionLabel('Target poin'),
+              SectionLabel(HandSlapStrings.targetPointsLabel),
               const SizedBox(height: ClaySpace.s10),
               _SegmentedOptionRow<int>(
                 options: _targetScoreOptions,
                 selectedValue: _targetScore,
-                labelBuilder: (points) => '$points Poin',
-                semanticBuilder: (points) => 'Target $points poin',
+                labelBuilder: HandSlapStrings.targetPointsOption,
+                semanticBuilder: HandSlapStrings.targetPointsSemantic,
                 onSelected: (value) {
                   setState(() => _targetScore = value);
                 },
@@ -125,7 +126,7 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionTitle(ImpostorStrings.challengeSectionTitle),
+              SectionTitle(ImpostorStrings.challengeSectionTitle),
               const SizedBox(height: ClaySpace.s10),
               ChallengeSelector(
                 enabled: controller.isPunishmentActive,
@@ -149,7 +150,7 @@ class _HandSlapScreenState extends State<HandSlapScreen> {
         EntranceAnimation(
           index: 2,
           child: ClayButton(
-            label: 'Mulai',
+            label: HandSlapStrings.startButton,
             icon: Icons.play_arrow_rounded,
             onTap: _startGame,
           ),

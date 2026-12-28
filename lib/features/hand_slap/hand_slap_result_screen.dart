@@ -130,7 +130,7 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel('Skor semua pemain'),
+              SectionLabel(HandSlapStrings.allPlayersScoreLabel),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < playerCount; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -154,7 +154,7 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionTitle('Hukuman'),
+                SectionTitle(HandSlapStrings.punishmentTitle),
                 const SizedBox(height: ClaySpace.s10),
                 ClaySurface(
                   color: ClayColors.lavenderLight,
@@ -166,7 +166,9 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Penerima hukuman: $punishmentNames',
+                        HandSlapStrings.punishmentRecipientsLabel(
+                          punishmentNames,
+                        ),
                         style: ClayText.cardTitleSm.copyWith(color: c.ink),
                       ),
                       const SizedBox(height: ClaySpace.s10),
@@ -182,7 +184,10 @@ class _HandSlapResultScreenState extends State<HandSlapResultScreen> {
                               vertical: ClaySpace.s8,
                             ),
                             child: Text(
-                              '${HandSlapStrings.playerFullName(index + 1)} (${controller.scoreOf(index)} poin)',
+                              HandSlapStrings.playerScoreChip(
+                                index + 1,
+                                controller.scoreOf(index),
+                              ),
                               style: ClayText.badge.copyWith(color: c.ink),
                             ),
                           );
@@ -262,11 +267,11 @@ class _PlayerScoreTile extends StatelessWidget {
 
     final String statusText;
     if (isWinner) {
-      statusText = 'Pemenang';
+      statusText = HandSlapStrings.statusWinner;
     } else if (isLowest) {
-      statusText = 'Skor terendah';
+      statusText = HandSlapStrings.statusLowestScore;
     } else {
-      statusText = 'Peserta';
+      statusText = HandSlapStrings.statusParticipant;
     }
 
     return ClaySurface(
@@ -326,7 +331,7 @@ class _PlayerScoreTile extends StatelessWidget {
               vertical: ClaySpace.s8,
             ),
             child: Text(
-              '$score / $targetScore Poin',
+              HandSlapStrings.scoreProgressBadge(score, targetScore),
               style: ClayText.badge.copyWith(
                 color: isWinner ? ClayColors.navy : c.ink,
               ),

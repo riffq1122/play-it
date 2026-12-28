@@ -107,7 +107,7 @@ class _HandSlapTodPunishmentScreenState
 
     return ImpostorScaffold(
       title: TodStrings.title,
-      subtitle: 'Hukuman untuk pemain dengan skor terendah',
+      subtitle: HandSlapStrings.punishmentSubtitle,
       onBack: () => Navigator.of(context).pop(false),
       children: [
         EntranceAnimation(

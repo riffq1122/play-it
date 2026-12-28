@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/strings/app_locale.dart';
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_responsive.dart';
@@ -11,6 +13,7 @@ import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
 import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
+import '../settings/providers/settings_controller.dart';
 
 class GameCardData {
   const GameCardData({
@@ -32,7 +35,7 @@ class GameCardData {
   final String semanticLabel;
 }
 
-const gameCardList = [
+List<GameCardData> get gameCardList => [
   GameCardData(
     title: AppStrings.ludo,
     subtitle: AppStrings.ludoSubtitle,
@@ -151,7 +154,9 @@ class GameGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.select<SettingsController?, AppLanguage?>((s) => s?.language);
     final r = ClayResponsive.of(context);
+    final cards = gameCardList;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -173,9 +178,9 @@ class GameGrid extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: GameCard(data: gameCardList[0])),
+                  Expanded(child: GameCard(data: cards[0])),
                   SizedBox(width: gap),
-                  Expanded(child: GameCard(data: gameCardList[1])),
+                  Expanded(child: GameCard(data: cards[1])),
                 ],
               ),
             ),
@@ -185,9 +190,9 @@ class GameGrid extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: GameCard(data: gameCardList[2])),
+                  Expanded(child: GameCard(data: cards[2])),
                   SizedBox(width: gap),
-                  Expanded(child: GameCard(data: gameCardList[3])),
+                  Expanded(child: GameCard(data: cards[3])),
                 ],
               ),
             ),

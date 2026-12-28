@@ -1,11 +1,22 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:play_it_app/core/strings/app_locale.dart';
 import 'package:play_it_app/features/impostor/logic/role_assigner.dart';
 import 'package:play_it_app/features/impostor/models/role.dart';
 import 'package:play_it_app/features/impostor/models/word_pair.dart';
 
 void main() {
+  setUp(() {
+    AppLocale.setSystemLocaleOverrideForTest(() => const Locale('id', 'ID'));
+    AppLocale.syncWithSystemLocale();
+  });
+
+  tearDown(() {
+    AppLocale.setSystemLocaleOverrideForTest(null);
+  });
+
   const samplePair = WordPair(first: 'Kopi', second: 'Teh');
 
   group('RoleDistribution.auto Tests', () {

@@ -211,6 +211,11 @@ abstract final class LudoLogic {
     LudoColor movingColor,
     int absoluteSquare,
   ) {
+    // Petak aman (4 start + 4 bintang) tidak membentuk blokade agar bidak lawan
+    // tetap dapat melewati atau mendarat di petak aman.
+    if (isSafeSquare(absoluteSquare)) {
+      return false;
+    }
     final countsByOpponentColor = <LudoColor, int>{};
     for (final token in tokens) {
       if (token.color == movingColor) continue;

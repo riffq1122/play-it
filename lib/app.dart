@@ -103,15 +103,15 @@ class PlayItApp extends StatelessWidget {
       ],
       child: _AudioSettingsBridge(
         audioService: effectiveAudio,
-        child: MaterialApp(
-          title: AppStrings.appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          themeMode: ThemeMode.light,
-          initialRoute: initialRoute,
-          builder: (context, child) {
-            return Consumer<SettingsController>(
-              builder: (context, settings, _) {
+        child: Consumer<SettingsController>(
+          builder: (context, settings, _) {
+            return MaterialApp(
+              title: AppStrings.appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light(),
+              themeMode: ThemeMode.light,
+              initialRoute: initialRoute,
+              builder: (context, child) {
                 return MediaQuery(
                   data: MediaQuery.of(context).copyWith(
                     disableAnimations:
@@ -121,10 +121,10 @@ class PlayItApp extends StatelessWidget {
                   child: child ?? const SizedBox.shrink(),
                 );
               },
+              onGenerateRoute: (routeSettings) =>
+                  AppRoutes.onGenerateRoute(routeSettings, const HomeScreen()),
             );
           },
-          onGenerateRoute: (settings) =>
-              AppRoutes.onGenerateRoute(settings, const HomeScreen()),
         ),
       ),
     );
@@ -132,7 +132,7 @@ class PlayItApp extends StatelessWidget {
 }
 
 /// Menghubungkan `SettingsController.soundEnabled` ke [AppAudioService]
-/// secara sinkron tanpa overhead route observer maupun streaming BGM.
+/// serta perubahan locale perangkat ke [SettingsController].
 class _AudioSettingsBridge extends StatefulWidget {
   const _AudioSettingsBridge({
     required this.audioService,
@@ -146,8 +146,23 @@ class _AudioSettingsBridge extends StatefulWidget {
   State<_AudioSettingsBridge> createState() => _AudioSettingsBridgeState();
 }
 
-class _AudioSettingsBridgeState extends State<_AudioSettingsBridge> {
+class _AudioSettingsBridgeState extends State<_AudioSettingsBridge>
+    with WidgetsBindingObserver {
   SettingsController? _settings;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    final firstLocale = (locales != null && locales.isNotEmpty)
+        ? locales.first
+        : null;
+    _settings?.handleSystemLocaleChanged(firstLocale);
+  }
 
   @override
   void didChangeDependencies() {
@@ -167,6 +182,7 @@ class _AudioSettingsBridgeState extends State<_AudioSettingsBridge> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _settings?.removeListener(_syncSoundSetting);
     super.dispose();
   }

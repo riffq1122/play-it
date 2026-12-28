@@ -140,7 +140,7 @@ class ResultScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.secretWordsSection),
+              SectionLabel(ImpostorStrings.secretWordsSection),
               const SizedBox(height: ClaySpace.s10),
               Row(
                 children: [
@@ -174,7 +174,7 @@ class ResultScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel(ImpostorStrings.allPlayersRoleSection),
+              SectionLabel(ImpostorStrings.allPlayersRoleSection),
               const SizedBox(height: ClaySpace.s10),
               for (var i = 0; i < state.players.length; i++) ...[
                 if (i > 0) const SizedBox(height: ClaySpace.s10),
@@ -196,7 +196,7 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionTitle(ImpostorStrings.challengeLosersHeader),
+                SectionTitle(ImpostorStrings.challengeLosersHeader),
                 const SizedBox(height: ClaySpace.s10),
                 ClaySurface(
                   color: ClayColors.lavenderLight,

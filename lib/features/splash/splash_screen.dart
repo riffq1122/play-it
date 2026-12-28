@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/services/app_asset_preloader.dart';
 import '../../core/services/app_audio_service.dart';
+import '../../core/strings/app_strings.dart';
 import '../../theme/clay_text.dart';
 import '../../widgets/clay/clay_pressable.dart';
 import 'widgets/splash_decorations.dart';
@@ -33,9 +34,9 @@ class _SplashScreenState extends State<SplashScreen>
   late final AnimationController _wheelController;
   late final AnimationController _floatController;
 
-  PreloadProgress _progress = const PreloadProgress(
+  late PreloadProgress _progress = PreloadProgress(
     progress: 0.0,
-    label: 'Menyiapkan animasi...',
+    label: AppStrings.splashPreparingAnimations,
   );
   bool _isReady = false;
 

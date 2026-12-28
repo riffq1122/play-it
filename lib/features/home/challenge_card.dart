@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/strings/app_locale.dart';
 import '../../core/strings/app_strings.dart';
 import '../../theme/clay_colors.dart';
 import '../../theme/clay_responsive.dart';
@@ -9,6 +11,7 @@ import '../../theme/clay_tokens.dart';
 import '../../widgets/clay/clay_pressable.dart';
 import '../../widgets/clay/clay_sphere.dart';
 import '../../widgets/clay/clay_surface.dart';
+import '../settings/providers/settings_controller.dart';
 
 class ChallengeCardData {
   const ChallengeCardData({
@@ -30,7 +33,7 @@ class ChallengeCardData {
   final String semanticLabel;
 }
 
-const challengeCardList = [
+List<ChallengeCardData> get challengeCardList => [
   ChallengeCardData(
     title: AppStrings.spinWheel,
     subtitle: AppStrings.spinWheelSubtitle,
@@ -143,13 +146,15 @@ class ChallengeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.select<SettingsController?, AppLanguage?>((s) => s?.language);
+    final cards = challengeCardList;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ChallengeCard(data: challengeCardList[0]),
+        ChallengeCard(data: cards[0]),
         const SizedBox(height: ClaySpace.s12),
-        ChallengeCard(data: challengeCardList[1]),
+        ChallengeCard(data: cards[1]),
       ],
     );
   }

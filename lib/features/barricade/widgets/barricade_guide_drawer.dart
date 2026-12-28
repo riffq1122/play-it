@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/strings/barricade_strings.dart';
 import '../../../core/strings/impostor_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_text.dart';
@@ -16,26 +17,18 @@ class BarricadeGuideDrawer extends StatefulWidget {
 }
 
 class _BarricadeGuideDrawerState extends State<BarricadeGuideDrawer> {
-  static const List<String> _howToPlaySteps = [
-    'Setiap pemain memulai dari titik tengah sisinya di papan 9x9 dengan 1 pion berwarna dan stok 7 garis barikade (7/7).',
-    'Pada gilirannya, ketuk petak sorotan di sekitar pion untuk melangkah, atau ketuk batang barikade di panel sisimu untuk memasang garis penghalang sepanjang 2 petak.',
-    'Jika pion berhadapan langsung dengan pion lawan dan petak tepat di belakang lawan tidak terhalang garis, pion boleh melompati pion lawan tersebut.',
-  ];
-
-  static const List<String> _ruleItems = [
-    'Pemain pertama yang pionnya berhasil mendarat tepat di petak FINISH (4, 4) di pusat papan langsung keluar sebagai pemenang.',
-    'Garis barikade tidak boleh keluar batas papan, menumpuk, menyilang garis lain, atau menutup total seluruh jalur pemain mana pun menuju petak FINISH.',
-    'Seluruh pemain selain pemenang wajib menjalani 1 giliran tantangan hukuman di akhir permainan apabila fitur tantangan diaktifkan di awal.',
-  ];
-
   int _selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.clay;
     final isHowToPlay = _selectedTabIndex == 0;
-    final items = isHowToPlay ? _howToPlaySteps : _ruleItems;
-    final sectionTitle = isHowToPlay ? 'Cara Bermain:' : 'Aturan Permainan:';
+    final items = isHowToPlay
+        ? BarricadeStrings.howToPlaySteps
+        : BarricadeStrings.ruleItems;
+    final sectionTitle = isHowToPlay
+        ? BarricadeStrings.howToPlaySectionTitle
+        : BarricadeStrings.rulesSectionTitle;
 
     return Drawer(
       backgroundColor: c.background,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:play_it_app/app.dart';
 import 'package:play_it_app/core/routes/app_routes.dart';
 import 'package:play_it_app/core/strings/app_strings.dart';
+import 'package:play_it_app/core/strings/hand_slap_strings.dart';
 import 'package:play_it_app/core/strings/impostor_strings.dart';
 import 'package:play_it_app/core/strings/ludo_strings.dart';
 import 'package:play_it_app/core/strings/spin_wheel_strings.dart';
@@ -74,8 +75,8 @@ void main() {
                         onPressed: () async {
                           poppedResult = await Navigator.of(context).push<bool>(
                             MaterialPageRoute<bool>(
-                              builder: (_) => const SpinWheelPunishmentScreen(
-                                loserNames: ['Andi', 'Budi'],
+                              builder: (_) => SpinWheelPunishmentScreen(
+                                loserNames: const ['Andi', 'Budi'],
                                 subtitle: SpinWheelStrings.punishmentSubtitle,
                               ),
                             ),
@@ -154,13 +155,13 @@ void main() {
             ],
             child: MaterialApp(
               theme: AppTheme.light(),
-              home: const MediaQuery(
-                data: MediaQueryData(
+              home: MediaQuery(
+                data: const MediaQueryData(
                   textScaler: TextScaler.linear(1.3),
                   size: Size(320, 900),
                 ),
                 child: SpinWheelPunishmentScreen(
-                  loserNames: ['Pemain 1', 'Pemain 2'],
+                  loserNames: const ['Pemain 1', 'Pemain 2'],
                   subtitle: SpinWheelStrings.handSlapPunishmentSubtitle,
                 ),
               ),
@@ -449,7 +450,7 @@ void main() {
         await tester.tap(find.text('HandSlap Spin'));
         await tester.pumpAndSettle();
         expect(
-          find.text(ImpostorStrings.turnOf('Pemain 2')),
+          find.text(ImpostorStrings.turnOf(HandSlapStrings.playerFullName(2))),
           findsOneWidget,
         );
         await tester.tap(find.text(SpinWheelStrings.spinButtonLabel));

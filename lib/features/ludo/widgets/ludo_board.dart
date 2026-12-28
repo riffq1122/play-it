@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/strings/ludo_strings.dart';
 import '../../../theme/clay_colors.dart';
 import '../../../theme/clay_tokens.dart';
 import '../../../widgets/clay/clay_surface.dart';
@@ -171,15 +172,19 @@ class LudoBoard extends StatelessWidget {
         }
 
         final tokenDiameter = token.isInYard
-            ? cellSize * 1.24
-            : (count > 1 ? cellSize * 0.92 : cellSize * 1.10);
+            ? cellSize * 1.36
+            : (count > 1 ? cellSize * 1.06 : cellSize * 1.26);
 
         // Gunakan ukuran area sentuh tetap agar perubahan isValid (true -> false)
         // tidak mengubah targetOffset atau memicu animasi palsu pada bidak yang diam.
         final hitBoxSize = math.max(tokenDiameter, cellSize * 1.45);
 
+        // Geser posisi vertikal ke atas saat di lintasan/home/finish agar ujung bawah
+        // pin (tip di 0.90h) berada tepat di tengah petak dan tidak keluar garis bawah.
+        final tipLift = token.isInYard ? 0.0 : tokenDiameter * 0.36;
         final left = margin + (centerCol * cellSize) + dx - (hitBoxSize / 2);
-        final top = margin + (centerRow * cellSize) + dy - (hitBoxSize / 2);
+        final top =
+            margin + (centerRow * cellSize) + dy - (hitBoxSize / 2) - tipLift;
 
         final zPriority = isMoving ? 2 : (isValid ? 1 : 0);
 
@@ -746,6 +751,10 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
     super.didUpdateWidget(oldWidget);
 
     final sizeChanged = (widget.cellSize - oldWidget.cellSize).abs() > 0.01;
+    final wasOnSafeSquare = oldWidget.token.absolutePosition != null &&
+        LudoLogic.isSafeSquare(oldWidget.token.absolutePosition!);
+    final isNowOnSafeSquare = widget.token.absolutePosition != null &&
+        LudoLogic.isSafeSquare(widget.token.absolutePosition!);
     final visualChanged =
         widget.token.color != oldWidget.token.color ||
         (widget.tokenDiameter - oldWidget.tokenDiameter).abs() > 0.01 ||
@@ -753,6 +762,7 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
         widget.isMoving != oldWidget.isMoving ||
         widget.isMultiToken != oldWidget.isMultiToken ||
         widget.isBlockade != oldWidget.isBlockade ||
+        wasOnSafeSquare != isNowOnSafeSquare ||
         widget.reduceMotion != oldWidget.reduceMotion;
     if (visualChanged) {
       _cachedTokenVisual = _buildTokenVisual();
@@ -845,6 +855,8 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
     final tokenDiameter = widget.tokenDiameter;
     final auraDiameter = tokenDiameter * 1.28;
     final auraPad = (auraDiameter - tokenDiameter) / 2;
+    final isOnSafeSquare = token.absolutePosition != null &&
+        LudoLogic.isSafeSquare(token.absolutePosition!);
 
     final Widget tokenPiece = LudoTokenPiece(
       color: token.color,
@@ -852,9 +864,11 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
       isSelectable: widget.isValid,
       isBlockade: widget.isBlockade,
       isHighlighted: widget.isMultiToken,
+      isOnSafeSquare: isOnSafeSquare,
     );
 
-    final Widget tokenWithAura = widget.isMultiToken
+    final showMultiTokenAura = widget.isMultiToken && !isOnSafeSquare;
+    final Widget tokenWithAura = showMultiTokenAura
         ? SizedBox(
             width: tokenDiameter,
             height: tokenDiameter,
@@ -989,7 +1003,7 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
             height: widget.hitBoxSize,
             child: Semantics(
               button: widget.isValid,
-              label: 'Bidak ${widget.token.color.label.toLowerCase()}',
+              label: LudoStrings.tokenSemanticLabel(widget.token.color.label),
               excludeSemantics: true,
               child: GestureDetector(
                 behavior: widget.isValid
