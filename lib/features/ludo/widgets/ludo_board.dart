@@ -147,9 +147,14 @@ class LudoBoard extends StatelessWidget {
       }
       final hasBlockade = colorCounts.values.any((c) => c >= 2);
 
-      // Urutkan konsisten di dalam grup agar offset tidak melompat-lompat
+      // Urutkan konsisten berdasarkan warna lalu nomor bidak agar saat berkumpul
+      // di satu petak tampak rapi per warna dan tidak bertumpuk.
       final sortedGroup = List<LudoToken>.from(group)
-        ..sort((a, b) => a.id.compareTo(b.id));
+        ..sort((a, b) {
+          final colorCmp = a.color.index.compareTo(b.color.index);
+          if (colorCmp != 0) return colorCmp;
+          return a.index.compareTo(b.index);
+        });
 
       for (var i = 0; i < sortedGroup.length; i++) {
         final token = sortedGroup[i];
@@ -157,31 +162,20 @@ class LudoBoard extends StatelessWidget {
         final isMoving = state.movingTokenId == token.id;
         final (centerRow, centerCol) = LudoBoardData.tokenBoardPosition(token);
 
-        double dx = 0;
-        double dy = 0;
-        if (count > 1) {
-          const offsets = [
-            (-0.21, -0.21),
-            (0.21, -0.21),
-            (-0.21, 0.21),
-            (0.21, 0.21),
-          ];
-          final (ox, oy) = offsets[i % offsets.length];
-          dx = ox * cellSize;
-          dy = oy * cellSize;
-        }
+        final (dx, dy, tokenDiameter, tipLift) = _resolveTokenSlotLayout(
+          token: token,
+          slotIndex: i,
+          groupCount: count,
+          cellSize: cellSize,
+        );
 
-        final tokenDiameter = token.isInYard
-            ? cellSize * 1.36
-            : (count > 1 ? cellSize * 1.06 : cellSize * 1.26);
+        // Gunakan ukuran area sentuh proporsional terhadap ukuran bidak (tanpa bergantung
+        // pada isValid) agar perubahan isValid tidak memicu animasi geser palsu,
+        // namun bidak kecil di dalam kisi multi-bidak tetap mudah diketuk satu per satu.
+        final hitBoxSize = count > 1
+            ? math.max(tokenDiameter * 0.95, cellSize * 0.34)
+            : math.max(tokenDiameter, cellSize * 1.45);
 
-        // Gunakan ukuran area sentuh tetap agar perubahan isValid (true -> false)
-        // tidak mengubah targetOffset atau memicu animasi palsu pada bidak yang diam.
-        final hitBoxSize = math.max(tokenDiameter, cellSize * 1.45);
-
-        // Geser posisi vertikal ke atas saat di lintasan/home/finish agar ujung bawah
-        // pin (tip di 0.90h) berada tepat di tengah petak dan tidak keluar garis bawah.
-        final tipLift = token.isInYard ? 0.0 : tokenDiameter * 0.36;
         final left = margin + (centerCol * cellSize) + dx - (hitBoxSize / 2);
         final top =
             margin + (centerRow * cellSize) + dy - (hitBoxSize / 2) - tipLift;
@@ -199,15 +193,19 @@ class LudoBoard extends StatelessWidget {
             isMultiToken: isMultiToken,
             isBlockade: hasBlockade && (colorCounts[token.color] ?? 0) >= 2,
             zPriority: zPriority,
+            stackOrder: i,
           ),
         );
       }
     }
 
-    // Bidak bergerak selalu di lapisan paling atas, diikuti bidak valid
+    // Bidak bergerak selalu di lapisan paling atas, diikuti bidak valid,
+    // lalu urutan tumpukan (belakang/kiri ke depan/kanan) agar overlapping stack rapi.
     entries.sort((a, b) {
       final cmp = a.zPriority.compareTo(b.zPriority);
       if (cmp != 0) return cmp;
+      final stackCmp = a.stackOrder.compareTo(b.stackOrder);
+      if (stackCmp != 0) return stackCmp;
       return a.token.id.compareTo(b.token.id);
     });
 
@@ -237,6 +235,114 @@ class LudoBoard extends StatelessWidget {
         ),
     ];
   }
+
+  /// Menghitung posisi `(dx, dy)`, `tokenDiameter`, dan `tipLift` menggunakan
+  /// metode **Overlapping Stack** (tumpukan bertingkat sebagian seperti kartu/avatar):
+  /// - Bidak tunggal berdiri proporsional dengan ujung bawah tepat di tengah petak.
+  /// - Saat 2..16 bidak berkumpul di satu petak, bidak disusun saling menumpuk sebagian
+  ///   (overlapping stack) agar menghemat ruang namun ukuran bidak tetap besar dan
+  ///   setiap warna/kepala bidak tetap terlihat jelas di dalam garis petak.
+  /// - Saat berada di segitiga finish, bidak juga menggunakan overlapping stack rapat
+  ///   di tengah segitiga warna masing-masing tanpa keluar garis.
+  static (double, double, double, double) _resolveTokenSlotLayout({
+    required LudoToken token,
+    required int slotIndex,
+    required int groupCount,
+    required double cellSize,
+  }) {
+    if (token.isInYard) {
+      return (0.0, 0.0, cellSize * 1.36, 0.0);
+    }
+
+    if (token.isFinished) {
+      final isHorizontalBase =
+          token.color == LudoColor.red || token.color == LudoColor.yellow;
+      final diameter = groupCount <= 1
+          ? cellSize * 0.66
+          : (isHorizontalBase ? cellSize * 0.58 : cellSize * 0.56);
+      final tipLift = diameter * 0.06;
+
+      if (groupCount <= 1) {
+        final singleShift = switch (token.color) {
+          LudoColor.red => (0.0, -0.05 * cellSize),
+          LudoColor.yellow => (0.0, 0.05 * cellSize),
+          LudoColor.blue => (-0.05 * cellSize, 0.0),
+          LudoColor.green => (0.05 * cellSize, 0.0),
+        };
+        return (singleShift.$1, singleShift.$2, diameter, tipLift);
+      }
+
+      // Overlapping stack rapat sejajar alas segitiga finish (~50% overlap)
+      final overlapStep = isHorizontalBase ? 0.19 : 0.20;
+      final lineOffset = (slotIndex - (groupCount - 1) / 2.0) * overlapStep;
+
+      return switch (token.color) {
+        LudoColor.red => (
+          lineOffset * cellSize,
+          -0.06 * cellSize,
+          diameter,
+          tipLift,
+        ),
+        LudoColor.yellow => (
+          lineOffset * cellSize,
+          0.08 * cellSize,
+          diameter,
+          tipLift,
+        ),
+        LudoColor.blue => (
+          -0.14 * cellSize,
+          lineOffset * cellSize,
+          diameter,
+          tipLift,
+        ),
+        LudoColor.green => (
+          0.14 * cellSize,
+          lineOffset * cellSize,
+          diameter,
+          tipLift,
+        ),
+      };
+    }
+
+    if (groupCount <= 1) {
+      final diameter = cellSize * 1.26;
+      return (0.0, 0.0, diameter, diameter * 0.36);
+    }
+
+    // 2..4 bidak: satu baris overlapping stack horizontal dengan sedikit efek berjenjang
+    if (groupCount <= 4) {
+      final (diameterRatio, stepX) = switch (groupCount) {
+        2 => (0.86, 0.28),
+        3 => (0.78, 0.20),
+        _ => (0.72, 0.15),
+      };
+      final centered = slotIndex - (groupCount - 1) / 2.0;
+      final ox = centered * stepX;
+      final oy = centered * 0.02;
+      final diameter = cellSize * diameterRatio;
+      return (ox * cellSize, oy * cellSize, diameter, diameter * 0.09);
+    }
+
+    // 5..16 bidak: baris-baris overlapping stack bertingkat (shingled stack, maks 4 per baris)
+    const cols = 4;
+    final rows = (groupCount + cols - 1) ~/ cols;
+    final (diameterRatio, stepX, stepY) = switch (rows) {
+      2 => (0.58, 0.165, 0.25),
+      3 => (0.50, 0.175, 0.18),
+      _ => (0.44, 0.185, 0.145),
+    };
+
+    final rIdx = slotIndex ~/ cols;
+    final cIdx = slotIndex % cols;
+    final itemsInRow =
+        (rIdx == rows - 1) ? (groupCount - rIdx * cols) : cols;
+
+    final ox = (cIdx - (itemsInRow - 1) / 2.0) * stepX;
+    final oy = (rIdx - (rows - 1) / 2.0) * stepY;
+    final diameter = cellSize * diameterRatio;
+
+    return (ox * cellSize, oy * cellSize, diameter, diameter * 0.06);
+  }
 }
 
 class _TokenRenderEntry {
@@ -250,6 +356,7 @@ class _TokenRenderEntry {
     required this.isMultiToken,
     required this.isBlockade,
     required this.zPriority,
+    required this.stackOrder,
   });
 
   final LudoToken token;
@@ -261,6 +368,7 @@ class _TokenRenderEntry {
   final bool isMultiToken;
   final bool isBlockade;
   final int zPriority;
+  final int stackOrder;
 }
 
 class _LudoBoardPainter extends CustomPainter {
@@ -751,10 +859,14 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
     super.didUpdateWidget(oldWidget);
 
     final sizeChanged = (widget.cellSize - oldWidget.cellSize).abs() > 0.01;
-    final wasOnSafeSquare = oldWidget.token.absolutePosition != null &&
-        LudoLogic.isSafeSquare(oldWidget.token.absolutePosition!);
-    final isNowOnSafeSquare = widget.token.absolutePosition != null &&
-        LudoLogic.isSafeSquare(widget.token.absolutePosition!);
+    final wasShieldSuppressed = oldWidget.token.isFinished ||
+        oldWidget.token.isInHomeColumn ||
+        (oldWidget.token.absolutePosition != null &&
+            LudoLogic.isSafeSquare(oldWidget.token.absolutePosition!));
+    final isNowShieldSuppressed = widget.token.isFinished ||
+        widget.token.isInHomeColumn ||
+        (widget.token.absolutePosition != null &&
+            LudoLogic.isSafeSquare(widget.token.absolutePosition!));
     final visualChanged =
         widget.token.color != oldWidget.token.color ||
         (widget.tokenDiameter - oldWidget.tokenDiameter).abs() > 0.01 ||
@@ -762,7 +874,7 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
         widget.isMoving != oldWidget.isMoving ||
         widget.isMultiToken != oldWidget.isMultiToken ||
         widget.isBlockade != oldWidget.isBlockade ||
-        wasOnSafeSquare != isNowOnSafeSquare ||
+        wasShieldSuppressed != isNowShieldSuppressed ||
         widget.reduceMotion != oldWidget.reduceMotion;
     if (visualChanged) {
       _cachedTokenVisual = _buildTokenVisual();
@@ -853,10 +965,12 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
   Widget _buildTokenVisual() {
     final token = widget.token;
     final tokenDiameter = widget.tokenDiameter;
-    final auraDiameter = tokenDiameter * 1.28;
+    final auraDiameter = tokenDiameter * 1.14;
     final auraPad = (auraDiameter - tokenDiameter) / 2;
-    final isOnSafeSquare = token.absolutePosition != null &&
-        LudoLogic.isSafeSquare(token.absolutePosition!);
+    final suppressShield = token.isFinished ||
+        token.isInHomeColumn ||
+        (token.absolutePosition != null &&
+            LudoLogic.isSafeSquare(token.absolutePosition!));
 
     final Widget tokenPiece = LudoTokenPiece(
       color: token.color,
@@ -864,10 +978,10 @@ class _AnimatedBoardTokenState extends State<_AnimatedBoardToken>
       isSelectable: widget.isValid,
       isBlockade: widget.isBlockade,
       isHighlighted: widget.isMultiToken,
-      isOnSafeSquare: isOnSafeSquare,
+      isOnSafeSquare: suppressShield,
     );
 
-    final showMultiTokenAura = widget.isMultiToken && !isOnSafeSquare;
+    final showMultiTokenAura = widget.isMultiToken && !suppressShield;
     final Widget tokenWithAura = showMultiTokenAura
         ? SizedBox(
             width: tokenDiameter,
